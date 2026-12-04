@@ -55,6 +55,8 @@ export interface Sale {
   totalUSDT: string | number;
   status: SaleStatus;
   paymentStatus: PaymentStatus;
+  /** Motivo capturado al anular la venta (obligatorio en el backend). */
+  cancelReason?: string | null;
   notes?: string | null;
   client?: { id: string; name: string; phone?: string | null } | null;
   items?: SaleItem[];
