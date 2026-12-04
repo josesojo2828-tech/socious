@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
@@ -24,6 +25,7 @@ import type { Product } from "@/features/products/types/product.type";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { OrderEndpoints } from "@/features/orders/services/orders.endpoints";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
+import { ClientQuickCreateModal } from "@/features/clients/components/ClientQuickCreateModal";
 import type { Client } from "@/features/clients/types/client.type";
 import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { creditSchedule } from "@/features/sales/lib/credit-schedule";
@@ -45,8 +47,10 @@ import {
   cartTotals,
   changeQuantity,
   creditInitialPayment,
+  creditRequiresClient,
   lineTotal,
   normalizeQuantity,
+  resetPosState,
   resolveUnitPrice,
   removeFromCart,
   suggestedAmount,
@@ -146,6 +150,7 @@ const DOT = (
  */
 export default function PosPage() {
   const { addToast } = useToastStore();
+  const { openModal } = useModalStore();
 
   const [loading, setLoading] = useState<boolean>(true);
   const [busy, setBusy] = useState<boolean>(false);
@@ -531,12 +536,64 @@ export default function PosPage() {
     setPickPresentations([]);
   };
 
+  /** After a sale or order the POS returns to a clean sheet. */
+  const resetPos = () => {
+    const firstMethod = methods[0];
+    const reset = resetPosState({
+      methodCode: firstMethod?.code ?? "",
+      currency: firstMethod?.currency ?? "USD",
+      creditCadence: settings?.credit?.cadence ?? "QUINCENAL",
+      creditDays: settings?.credit?.everyNDays ?? 15,
+      creditMonthlyDay: settings?.credit?.monthlyDay ?? 1,
+    });
+
+    setCart(reset.cart);
+    setClientId(reset.clientId);
+    setNotes(reset.notes);
+    setAmount(reset.amount);
+    setMethodCode(reset.methodCode);
+    setCurrency(reset.currency);
+    setMode(reset.mode);
+    setCreditCadence(reset.creditCadence);
+    setCreditInitial(reset.creditInitial);
+    setCreditDays(reset.creditDays);
+    setCreditMonthlyDay(reset.creditMonthlyDay);
+    setIsCashea(reset.isCashea);
+    setCasheaCount(reset.casheaCount);
+    setCasheaFirstDueDate(reset.casheaFirstDueDate);
+    setCasheaInitialAmount(reset.casheaInitialAmount);
+  };
+
+  const handleClientCreated = (client: Client) => {
+    setClients((current) => [
+      client,
+      ...current.filter((item) => item.id !== client.id),
+    ]);
+    setClientId(client.id);
+  };
+
+  const openClientCreate = () => {
+    openModal(
+      <ClientQuickCreateModal onCreated={handleClientCreated} />,
+      { size: "sm" },
+    );
+  };
+
   const handleSubmit = async (): Promise<void> => {
     if (cart.length === 0) {
       addToast({
         type: "warning",
         title: "Punto de venta",
         message: "Agregá al menos un artículo.",
+      });
+      return;
+    }
+
+    if (creditRequiresClient(mode, clientId)) {
+      addToast({
+        type: "error",
+        title: "Crédito",
+        message: "Las ventas a crédito requieren un cliente.",
       });
       return;
     }
@@ -664,8 +721,7 @@ export default function PosPage() {
           title: "Pedido creado",
           message: `${data.orderNumber ?? ""} en la bandeja de pedidos.`,
         });
-        setCart([]);
-        setNotes("");
+        resetPos();
         await loadProducts(kind);
       } catch (error) {
         addToast({
@@ -756,8 +812,7 @@ export default function PosPage() {
                 : `${data.saleNumber} a crédito (${CREDIT_CADENCE_LABELS[creditCadence]}).`
               : `${data.saleNumber} por ${currency} ${paymentAmount.toFixed(2)}.`,
       });
-      setCart([]);
-      setNotes("");
+      resetPos();
       await loadProducts(kind); // stock moved: show it fresh
     } catch (error) {
       addToast({
@@ -1078,9 +1133,13 @@ export default function PosPage() {
                   </option>
                 ))}
               </select>
-              <span className="text-[10px] uppercase tracking-[0.16em] text-[#b2944a] font-semibold shrink-0">
-                Cliente
-              </span>
+              <button
+                type="button"
+                onClick={openClientCreate}
+                className="shrink-0 rounded-full border border-[#b2944a]/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8e7538] transition-colors hover:bg-[#b2944a]/10 dark:text-[#d8bd7a]"
+              >
+                Nuevo cliente
+              </button>
             </div>
 
             {/* ítems */}
@@ -1767,7 +1826,11 @@ export default function PosPage() {
 
               <button
                 type="button"
-                disabled={busy || cart.length === 0}
+                disabled={
+                  busy ||
+                  cart.length === 0 ||
+                  creditRequiresClient(mode, clientId)
+                }
                 onClick={() => void handleSubmit()}
                 className={`w-full h-14 text-sm ${CTA_BRASS}`}
               >

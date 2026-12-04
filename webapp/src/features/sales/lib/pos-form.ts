@@ -4,6 +4,7 @@ import type {
   SalePaymentInput,
 } from "../types/sale.type";
 import type { CasheaPlanPayload } from "./cashea";
+import { defaultCasheaFirstDueDate } from "./cashea";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
 
 /**
@@ -333,5 +334,74 @@ export function buildPosPayload(input: PosPayloadInput): CreateSalePayload {
     ...(input.clientId ? { clientId: input.clientId } : {}),
     ...(input.cashShiftId ? { cashShiftId: input.cashShiftId } : {}),
     ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
+  };
+}
+
+export type PosMode = "now" | "credit" | "order";
+
+/**
+ * The backend rejects credit sales without a client. The POS mirrors that rule
+ * so the cashier sees it before the POST instead of after.
+ */
+export function creditRequiresClient(
+  mode: PosMode,
+  clientId: string,
+): boolean {
+  return mode === "credit" && !clientId;
+}
+
+export type PosCurrency = "USD" | "VES" | "USDT";
+export type PosCreditCadence = NonNullable<PosPayloadInput["credit"]>["cadence"];
+
+export interface PosResetDefaults {
+  methodCode: string;
+  currency: PosCurrency;
+  creditCadence: PosCreditCadence;
+  creditDays: number;
+  creditMonthlyDay: number;
+  /** Injectable "today" so the Cashea due date is deterministic in tests. */
+  today?: Date;
+}
+
+/** Every field the POS form owns, back to its opening value after a sale. */
+export interface PosResetState {
+  cart: CartLine[];
+  clientId: string;
+  notes: string;
+  amount: string;
+  methodCode: string;
+  currency: PosCurrency;
+  mode: "now";
+  creditCadence: PosCreditCadence;
+  creditInitial: string;
+  creditDays: number;
+  creditMonthlyDay: number;
+  isCashea: boolean;
+  casheaCount: number;
+  casheaFirstDueDate: string;
+  casheaInitialAmount: string;
+}
+
+/**
+ * Snapshot of a fresh POS: no cart, no client, no notes, cash mode and the
+ * merchant's configured credit defaults. Kept pure so vitest pins the shape.
+ */
+export function resetPosState(defaults: PosResetDefaults): PosResetState {
+  return {
+    cart: [],
+    clientId: "",
+    notes: "",
+    amount: "",
+    methodCode: defaults.methodCode,
+    currency: defaults.currency,
+    mode: "now",
+    creditCadence: defaults.creditCadence,
+    creditInitial: "",
+    creditDays: defaults.creditDays,
+    creditMonthlyDay: defaults.creditMonthlyDay,
+    isCashea: false,
+    casheaCount: 3,
+    casheaFirstDueDate: defaultCasheaFirstDueDate(defaults.today),
+    casheaInitialAmount: "",
   };
 }

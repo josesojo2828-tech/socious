@@ -5,8 +5,10 @@ import {
   creditInitialPayment,
   cartTotals,
   changeQuantity,
+  creditRequiresClient,
   lineTotal,
   normalizeQuantity,
+  resetPosState,
   resolveUnitPrice,
   removeFromCart,
   roundMoney,
@@ -398,6 +400,52 @@ describe("creditInitialPayment (regresión: ventas a crédito no pagadas)", () =
       amountOriginal: 25.5,
       currency: "VES",
       paymentMethod: "PAGO_MOVIL",
+    });
+  });
+});
+
+describe("creditRequiresClient", () => {
+  it("bloquea el crédito sin cliente", () => {
+    expect(creditRequiresClient("credit", "")).toBe(true);
+  });
+
+  it("permite el crédito cuando hay cliente", () => {
+    expect(creditRequiresClient("credit", "client-1")).toBe(false);
+  });
+
+  it("no bloquea efectivo ni pedido sin cliente", () => {
+    expect(creditRequiresClient("now", "")).toBe(false);
+    expect(creditRequiresClient("order", "")).toBe(false);
+  });
+});
+
+describe("resetPosState", () => {
+  it("vuelve todos los campos del POS a sus valores por defecto", () => {
+    const reset = resetPosState({
+      methodCode: "CASH_USD",
+      currency: "VES",
+      creditCadence: "MONTHLY",
+      creditDays: 30,
+      creditMonthlyDay: 10,
+      today: new Date(2026, 0, 1),
+    });
+
+    expect(reset).toEqual({
+      cart: [],
+      clientId: "",
+      notes: "",
+      amount: "",
+      methodCode: "CASH_USD",
+      currency: "VES",
+      mode: "now",
+      creditCadence: "MONTHLY",
+      creditInitial: "",
+      creditDays: 30,
+      creditMonthlyDay: 10,
+      isCashea: false,
+      casheaCount: 3,
+      casheaFirstDueDate: "2026-01-15",
+      casheaInitialAmount: "",
     });
   });
 });
