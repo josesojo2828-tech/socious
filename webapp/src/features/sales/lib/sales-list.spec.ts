@@ -36,6 +36,19 @@ describe("sales-list (S6/S13)", () => {
         from: "2026-01-01",
       });
     });
+
+    it("sends the sale-state tab as the status filter", () => {
+      expect(buildListParams({ status: "COMPLETED" })).toEqual({
+        page: 1,
+        limit: 10,
+        status: "COMPLETED",
+      });
+      expect(buildListParams({ status: "CANCELLED" })).toEqual({
+        page: 1,
+        limit: 10,
+        status: "CANCELLED",
+      });
+    });
   });
 
   describe("monthLabel", () => {

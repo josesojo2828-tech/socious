@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,6 +9,8 @@ import {
   MessageCircle,
   PlusCircle,
   RotateCcw,
+  Search,
+  Trash2,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
@@ -24,6 +26,8 @@ import {
   INPUT,
 } from "@/shared/lib/maison-style";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
+import { ProductEndpoints } from "@/features/products/services/products.endpoints";
+import type { Product } from "@/features/products/types/product.type";
 import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import {
@@ -31,6 +35,12 @@ import {
   paymentStatusLabel,
   returnableQuantity,
 } from "@/features/sales/lib/sales-list";
+import {
+  addItemLineTotal,
+  buildAddItemsPayload,
+  createAddItemLine,
+  type AddItemLine,
+} from "@/features/sales/lib/sale-items";
 import { todayISO } from "@/features/cash/lib/cash-form";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
@@ -67,6 +77,23 @@ function apiMessage(error: unknown, fallback: string): string {
   return maybe?.response?.data?.message || fallback;
 }
 
+const PRODUCT_PAGE_SIZE = 100;
+const PRODUCT_FETCH_CAP = 1000;
+
+/** Same catalog endpoint/params the POS uses, paged until it is exhausted. */
+async function fetchCatalogProducts(): Promise<Product[]> {
+  const all: Product[] = [];
+  for (let page = 1; all.length < PRODUCT_FETCH_CAP; page += 1) {
+    const { data } = await apiClient.get<{ list: Product[] }>(
+      ProductEndpoints.list,
+      { params: { limit: PRODUCT_PAGE_SIZE, page } },
+    );
+    all.push(...data.list);
+    if (data.list.length < PRODUCT_PAGE_SIZE) break;
+  }
+  return all;
+}
+
 /**
  * Sale detail (S6/S13) as its own page: loads the sale by id, then shows its
  * payments, cancellation and returns. Every action refetches the sale and its
@@ -96,6 +123,12 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
 
   const [cancelOpen, setCancelOpen] = useState<boolean>(false);
   const [cancelReason, setCancelReason] = useState<string>("");
+
+  /** Add products to an active sale (POST /api/sales/:id/items). */
+  const [catalog, setCatalog] = useState<Product[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
+  const [productQuery, setProductQuery] = useState<string>("");
+  const [addLines, setAddLines] = useState<AddItemLine[]>([]);
 
   /**
    * Current rate snapshot. An abono is valued with the rate in force the day
@@ -231,6 +264,48 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // Only an active (COMPLETED) sale can receive new products.
+  useEffect(() => {
+    if (sale?.status !== "COMPLETED") return;
+    let alive = true;
+    setCatalogLoading(true);
+    void fetchCatalogProducts()
+      .then((list) => {
+        if (alive) setCatalog(list);
+      })
+      .catch(() => {
+        if (alive) {
+          addToast({
+            type: "error",
+            title: "Agregar productos",
+            message: "No se pudieron cargar los productos.",
+          });
+        }
+      })
+      .finally(() => {
+        if (alive) setCatalogLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [sale?.status, addToast]);
+
+  const filteredCatalog = useMemo(() => {
+    const term = productQuery.trim().toLowerCase();
+    if (!term) return catalog;
+    return catalog.filter((product) =>
+      [product.name, product.sku, product.barcode ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
+    );
+  }, [catalog, productQuery]);
+
+  const addLinesTotal = useMemo(
+    () => addLines.reduce((sum, line) => sum + addItemLineTotal(line), 0),
+    [addLines],
+  );
 
   const run = async (action: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -377,6 +452,66 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           type: "error",
           title: "Devolución",
           message: apiMessage(returnError, "No se pudo registrar la devolución."),
+        });
+      }
+    });
+
+  const addProduct = (product: Product) => {
+    setAddLines((current) => {
+      const existing = current.find((line) => line.productId === product.id);
+      if (existing) {
+        return current.map((line) =>
+          line.productId === product.id
+            ? { ...line, quantity: line.quantity + 1 }
+            : line,
+        );
+      }
+      return [...current, createAddItemLine(product)];
+    });
+  };
+
+  const updateAddLine = (productId: string, patch: Partial<AddItemLine>) => {
+    setAddLines((current) =>
+      current.map((line) =>
+        line.productId === productId ? { ...line, ...patch } : line,
+      ),
+    );
+  };
+
+  const removeAddLine = (productId: string) => {
+    setAddLines((current) =>
+      current.filter((line) => line.productId !== productId),
+    );
+  };
+
+  const handleAddItems = () =>
+    run(async () => {
+      if (!sale || sale.status !== "COMPLETED") return;
+      const payload = buildAddItemsPayload(addLines);
+      if (payload.items.length === 0) {
+        addToast({
+          type: "warning",
+          title: "Agregar productos",
+          message: "Agregá al menos un producto.",
+        });
+        return;
+      }
+
+      try {
+        await apiClient.post(SaleEndpoints.items(sale.id), payload);
+        addToast({
+          type: "success",
+          title: "Agregar productos",
+          message: `${payload.items.length} artículo(s) agregado(s) a ${sale.saleNumber}.`,
+        });
+        setAddLines([]);
+        setProductQuery("");
+        await reload({ silent: true });
+      } catch (addError) {
+        addToast({
+          type: "error",
+          title: "Agregar productos",
+          message: apiMessage(addError, "No se pudieron agregar los productos."),
         });
       }
     });
@@ -730,6 +865,172 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
             </p>
           </div>
           )}
+
+          {sale.status === "COMPLETED" ? (
+            <div className="mt-4 rounded-xl border border-[#1b1d21]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  Agregar productos
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Sumá artículos a esta venta activa.
+                </p>
+              </div>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  type="search"
+                  value={productQuery}
+                  onChange={(event) => setProductQuery(event.target.value)}
+                  placeholder="Buscar producto por nombre, SKU o código"
+                  className={`w-full pl-9 pr-3 py-2 ${INPUT}`}
+                />
+              </div>
+
+              <div className="mt-2 max-h-56 overflow-y-auto">
+                {catalogLoading ? (
+                  <p className="py-2 text-xs text-slate-400">
+                    Cargando productos…
+                  </p>
+                ) : filteredCatalog.length === 0 ? (
+                  <p className="py-2 text-xs text-slate-400">
+                    Sin productos para esa búsqueda.
+                  </p>
+                ) : (
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    {filteredCatalog.map((product) => {
+                      const stockLabel = product.isService
+                        ? "Servicio"
+                        : product.madeToOrder
+                          ? "Bajo pedido"
+                          : `Stock ${Number(product.stock)}${product.unit ? ` ${product.unit}` : ""}`;
+                      return (
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() => addProduct(product)}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#1b1d21]/10 bg-white/60 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[#1a2a46]/[0.05] dark:border-white/10 dark:bg-slate-900/40 dark:hover:bg-white/5"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-[#111018] dark:text-slate-100">
+                              {product.name}
+                            </span>
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                              {stockLabel}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                            ${Number(product.salePriceUSD).toFixed(2)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {addLines.length > 0 ? (
+                <div className="mt-3 space-y-2">
+                  {addLines.map((line) => (
+                    <div
+                      key={line.productId}
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#1b1d21]/10 bg-white/60 px-2.5 py-2 dark:border-white/10 dark:bg-slate-900/40"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-sm text-[#111018] dark:text-slate-100">
+                        {line.productName}
+                      </span>
+                      <label className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        Cant.
+                        <DecimalInput
+                          mode="quantity"
+                          value={line.quantity}
+                          onValueChange={(text) =>
+                            updateAddLine(line.productId, {
+                              quantity: Math.max(0, Number(text) || 0),
+                            })
+                          }
+                          aria-label={`Cantidad de ${line.productName}`}
+                          className={`w-14 font-mono tabular-nums ${INLINE_INPUT}`}
+                        />
+                      </label>
+                      <label className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        Precio
+                        <DecimalInput
+                          mode="money"
+                          allowEmpty
+                          value={line.unitPriceUSD}
+                          onValueChange={(text) =>
+                            updateAddLine(line.productId, {
+                              unitPriceUSD: Math.max(0, Number(text) || 0),
+                            })
+                          }
+                          aria-label={`Precio de ${line.productName}`}
+                          className={`w-20 font-mono tabular-nums ${INLINE_INPUT}`}
+                        />
+                      </label>
+                      <label className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        Desc.
+                        <DecimalInput
+                          mode="money"
+                          allowEmpty
+                          value={line.discountUSD}
+                          onValueChange={(text) =>
+                            updateAddLine(line.productId, {
+                              discountUSD: Math.max(0, Number(text) || 0),
+                            })
+                          }
+                          aria-label={`Descuento de ${line.productName}`}
+                          className={`w-16 font-mono tabular-nums ${INLINE_INPUT}`}
+                        />
+                      </label>
+                      <label className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        IVA %
+                        <DecimalInput
+                          mode="quantity"
+                          value={line.taxRate}
+                          onValueChange={(text) =>
+                            updateAddLine(line.productId, {
+                              taxRate: Math.max(0, Number(text) || 0),
+                            })
+                          }
+                          aria-label={`IVA de ${line.productName}`}
+                          className={`w-14 font-mono tabular-nums ${INLINE_INPUT}`}
+                        />
+                      </label>
+                      <span className="w-20 text-right font-mono text-xs font-medium tabular-nums text-[#111018] dark:text-slate-100">
+                        ${addItemLineTotal(line).toFixed(2)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Quitar ${line.productName}`}
+                        onClick={() => removeAddLine(line.productId)}
+                        className="rounded p-1 text-slate-400 transition-colors hover:text-red-500"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="text-sm text-slate-600 dark:text-slate-300">
+                      Subtotal a agregar:{" "}
+                      <span className="font-mono font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                        ${addLinesTotal.toFixed(2)}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleAddItems()}
+                      className={`px-3 py-2 text-sm disabled:opacity-50 ${CTA_BRASS}`}
+                    >
+                      <PlusCircle className="h-4 w-4" /> Agregar a la venta
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {sale.returns && sale.returns.length > 0 ? (
             <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">

@@ -31,7 +31,7 @@ import {
 } from "@/shared/lib/maison-style";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { SaleImportModal } from "@/features/sales/components/SaleImportModal";
-import type { SalesReport, Sale } from "@/features/sales/types/sale.type";
+import type { SalesReport, Sale, SaleStatus } from "@/features/sales/types/sale.type";
 import {
   agingTotal,
   buildListParams,
@@ -51,6 +51,13 @@ const PAYMENT_STATUS_OPTIONS = [
   { value: "PARTIAL", label: "Parciales" },
   { value: "PAID", label: "Pagadas" },
 ] as const;
+
+/** Sale-state tabs: the list shows active sales or, separately, voided ones. */
+const DEFAULT_SALE_STATUS: SaleStatus = "COMPLETED";
+const SALE_TABS: { value: SaleStatus; label: string }[] = [
+  { value: "COMPLETED", label: "Ventas" },
+  { value: "CANCELLED", label: "Anuladas" },
+];
 
 /** Pills del cobro, en el lenguaje de borde/tono de las demás listas. */
 const PAYMENT_TONE: Record<string, string> = {
@@ -76,6 +83,7 @@ export default function SalesPage() {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [q, setQ] = useState<string>("");
+  const [status, setStatus] = useState<SaleStatus>(DEFAULT_SALE_STATUS);
   const [paymentStatus, setPaymentStatus] = useState<string>("");
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string>("");
@@ -84,40 +92,52 @@ export default function SalesPage() {
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
   const loadList = useCallback(
-    async (targetPage = page, filters?: { q?: string; paymentStatus?: string; from?: string; to?: string }) => {
+    async (
+      targetPage = page,
+      filters?: {
+        q?: string;
+        paymentStatus?: string;
+        from?: string;
+        to?: string;
+        status?: SaleStatus;
+      },
+    ) => {
       const { data } = await apiClient.get<Paged<Sale>>(SaleEndpoints.list, {
         params: buildListParams({
           page: targetPage,
-          ...(filters ?? { q, paymentStatus, from, to }),
+          ...(filters ?? { q, paymentStatus, from, to, status }),
         }),
       });
       setRows(data.list);
       setTotal(data.total);
     },
-    [page, q, paymentStatus, from, to],
+    [page, q, paymentStatus, from, to, status],
   );
 
-  const bootstrap = useCallback(async () => {
-    setLoading(true);
-    try {
-      const salePage = await apiClient.get<Paged<Sale>>(SaleEndpoints.list, {
-        params: buildListParams({ page: 1 }),
-      });
-      setRows(salePage.data.list);
-      setTotal(salePage.data.total);
-    } catch {
-      addToast({
-        type: "error",
-        title: "Ventas",
-        message: "No se pudo cargar el listado de ventas.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [addToast]);
+  const bootstrap = useCallback(
+    async (targetStatus: SaleStatus) => {
+      setLoading(true);
+      try {
+        const salePage = await apiClient.get<Paged<Sale>>(SaleEndpoints.list, {
+          params: buildListParams({ page: 1, status: targetStatus }),
+        });
+        setRows(salePage.data.list);
+        setTotal(salePage.data.total);
+      } catch {
+        addToast({
+          type: "error",
+          title: "Ventas",
+          message: "No se pudo cargar el listado de ventas.",
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [addToast],
+  );
 
   useEffect(() => {
-    void bootstrap();
+    void bootstrap(DEFAULT_SALE_STATUS);
   }, [bootstrap]);
 
   const loadReport = useCallback(async () => {
@@ -128,6 +148,15 @@ export default function SalesPage() {
   const handleSearch = () => {
     setPage(1);
     void loadList(1).catch(() => undefined);
+  };
+
+  const changeStatus = (next: SaleStatus) => {
+    if (next === status) return;
+    setStatus(next);
+    setPage(1);
+    void loadList(1, { q, paymentStatus, from, to, status: next }).catch(
+      () => undefined,
+    );
   };
 
   const changePage = (next: number) => {
@@ -201,6 +230,24 @@ export default function SalesPage() {
           </button>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {SALE_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            aria-pressed={status === tab.value}
+            onClick={() => changeStatus(tab.value)}
+            className={
+              status === tab.value
+                ? "rounded-full bg-[#1a2a46] px-3.5 py-1.5 text-xs font-semibold text-[#f0ede4] transition-colors"
+                : "rounded-full border border-[#1a2a46]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+            }
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       <div className={`rounded-2xl p-4 ${GLASS}`}>
         <div className="flex flex-wrap items-end gap-3">
@@ -368,7 +415,7 @@ export default function SalesPage() {
             </thead>
             <tbody>
               {rows.map((sale) => {
-                const status = paymentStatusLabel(sale.paymentStatus);
+                const paymentLabel = paymentStatusLabel(sale.paymentStatus);
                 return (
                   <tr key={sale.id} className={TABLE_ROW}>
                     <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#111018] dark:text-slate-100">
@@ -385,13 +432,19 @@ export default function SalesPage() {
                     </td>
                     <td className="px-4 py-2.5">
                       <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${
-                            PAYMENT_TONE[sale.paymentStatus] ?? PAYMENT_TONE.UNPAID
-                          }`}
-                        >
-                          {status.text}
-                        </span>
+                        {sale.status === "CANCELLED" ? (
+                          <span className="inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
+                            Anulada
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${
+                              PAYMENT_TONE[sale.paymentStatus] ?? PAYMENT_TONE.UNPAID
+                            }`}
+                          >
+                            {paymentLabel.text}
+                          </span>
+                        )}
                         {sale.returns && sale.returns.length > 0 ? (
                           (() => {
                             const returnedUSD = sale.returns!.reduce(

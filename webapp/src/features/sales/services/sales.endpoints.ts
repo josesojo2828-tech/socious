@@ -3,6 +3,7 @@ export const SaleEndpoints = {
   list: "/api/sales",
   create: "/api/sales",
   detail: (saleId: string) => `/api/sales/${saleId}`,
+  items: (saleId: string) => `/api/sales/${saleId}/items`,
   payments: (saleId: string) => `/api/sales/${saleId}/payments`,
   cancel: (saleId: string) => `/api/sales/${saleId}/cancel`,
   returns: "/api/sales/returns",
