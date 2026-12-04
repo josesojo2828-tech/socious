@@ -751,6 +751,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: issueDate.toISOString(),
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -770,6 +771,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: issueDate.toISOString(),
+          clientId: "c-1",
           creditCadence: "EVERY_N_DAYS",
           creditEveryNDays: 30,
           items: item,
@@ -791,6 +793,7 @@ describe("SaleService", () => {
         {
           issueDate: new Date(2026, 0, 10, 12, 0, 0).toISOString(),
           dueDate: explicit.toISOString(),
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -809,6 +812,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: new Date(2026, 0, 10, 12, 0, 0).toISOString(),
+          clientId: "c-1",
           creditCadence: "FREE",
           items: item,
         },
@@ -825,6 +829,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: "not-a-date",
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -859,6 +864,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: issueDate.toISOString(),
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -878,6 +884,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: issueDate.toISOString(),
+          clientId: "c-1",
           creditCadence: "EVERY_N_DAYS",
           creditEveryNDays: 30,
           items: item,
@@ -899,6 +906,7 @@ describe("SaleService", () => {
         {
           issueDate: new Date(2026, 0, 10, 12, 0, 0).toISOString(),
           dueDate: explicit.toISOString(),
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -917,6 +925,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: new Date(2026, 0, 10, 12, 0, 0).toISOString(),
+          clientId: "c-1",
           creditCadence: "FREE",
           items: item,
         },
@@ -933,6 +942,7 @@ describe("SaleService", () => {
         { organizationId: ORG_A, createdById: "u-1" },
         {
           issueDate: "not-a-date",
+          clientId: "c-1",
           creditCadence: "QUINCENAL",
           items: item,
         },
@@ -1387,7 +1397,7 @@ describe("SaleService", () => {
       tx.salePayment.aggregate.mockResolvedValue({ _sum: { amountUSD: "5.00" } });
       tx.product.findFirst.mockResolvedValue(productOnShelf(47));
 
-      await service.cancel({ organizationId: ORG_A, createdById: "u-1" }, "s-1");
+      await service.cancel({ organizationId: ORG_A, createdById: "u-1" }, "s-1", "motivo de prueba");
 
       expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
         type: "RETURN",
@@ -1424,7 +1434,7 @@ describe("SaleService", () => {
         stock: "8.00",
       });
 
-      await service.cancel({ organizationId: ORG_A, createdById: "u-1" }, "s-1");
+      await service.cancel({ organizationId: ORG_A, createdById: "u-1" }, "s-1", "motivo de prueba");
 
       expect(tx.stockMovement.create).toHaveBeenCalledTimes(1);
       expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
@@ -1686,7 +1696,7 @@ describe("SaleService", () => {
         _sum: { amountUSD: "40.00" },
       });
 
-      await service.cancel({ organizationId: ORG_A }, "s-1");
+      await service.cancel({ organizationId: ORG_A }, "s-1", "motivo de prueba");
 
       expect(tx.client.update).not.toHaveBeenCalled();
     });
@@ -1745,7 +1755,7 @@ describe("SaleService", () => {
         _sum: { amountUSD: "10.00" },
       });
 
-      await service.cancel({ organizationId: ORG_A }, "s-1");
+      await service.cancel({ organizationId: ORG_A }, "s-1", "motivo de prueba");
 
       expect(tx.salePayment.aggregate.mock.calls[0][0].where).toMatchObject({
         paymentMethod: { not: "CASHEA" },
@@ -1771,11 +1781,189 @@ describe("SaleService", () => {
         _sum: { amountUSD: "40.00" },
       });
 
-      await service.cancel({ organizationId: ORG_A }, "s-1");
+      await service.cancel({ organizationId: ORG_A }, "s-1", "motivo de prueba");
 
       expect(tx.client.update.mock.calls[0][0].data).toEqual({
         currentBalanceUSD: { increment: 60 },
       });
+    });
+  });
+
+  describe("credit sales require a client", () => {
+    const item = [
+      {
+        productId: "prod-1",
+        productName: "Arroz 1kg",
+        quantity: 1,
+        unitPriceUSD: 2,
+      },
+    ];
+
+    it("rejects a credit sale with no client", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+
+      await expect(
+        service.create(
+          { organizationId: ORG_A, createdById: "u-1" },
+          { creditCadence: "QUINCENAL", items: item },
+        ),
+      ).rejects.toThrow("Las ventas a crédito requieren un cliente.");
+    });
+
+    it("rejects an explicit due date with no client", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+
+      await expect(
+        service.create(
+          { organizationId: ORG_A, createdById: "u-1" },
+          {
+            dueDate: new Date(2026, 0, 25, 12, 0, 0).toISOString(),
+            items: item,
+          },
+        ),
+      ).rejects.toThrow("Las ventas a crédito requieren un cliente.");
+    });
+
+    it("accepts a credit sale when a client is provided", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+
+      const sale = await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        { clientId: "c-1", creditCadence: "QUINCENAL", items: item },
+      );
+
+      expect(sale).toBeTruthy();
+      expect(tx.sale.create.mock.calls[0][0].data.clientId).toBe("c-1");
+    });
+
+    it("still accepts a cash sale without a client", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+
+      const sale = await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        {
+          items: item,
+          payments: [
+            { amountOriginal: 2, currency: "USD", paymentMethod: "CASH_USD" },
+          ],
+        },
+      );
+
+      expect(sale).toBeTruthy();
+      expect(tx.sale.create.mock.calls[0][0].data.clientId).toBeNull();
+    });
+  });
+
+  describe("made-to-order products", () => {
+    it("sells a made-to-order product at stock 0 and keeps it ACTIVE", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(
+        productOnShelf(0, { name: "Torta a pedido", madeToOrder: true }),
+      );
+
+      await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        {
+          items: [
+            {
+              productId: "prod-1",
+              productName: "Torta a pedido",
+              quantity: 1,
+              unitPriceUSD: 20,
+            },
+          ],
+        },
+      );
+
+      expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+        type: "SALE",
+        quantity: 1,
+        previousStock: 0,
+        newStock: -1,
+      });
+      expect(tx.product.update.mock.calls[0][0].data.stock).toBe(-1);
+      // Made-to-order is never flagged OUT_OF_STOCK: it stays sellable.
+      expect(tx.product.update.mock.calls[0][0].data.status).toBe("ACTIVE");
+    });
+
+    it("sells a made-to-order presentation at stock 0", async () => {
+      const { service, tx } = makeService();
+      tx.productPresentation.findFirst.mockResolvedValue({
+        id: "pres-1",
+        productId: "prod-1",
+        name: "Torta 1 kg",
+        stock: "0.00",
+        salePriceUSD: null,
+        product: { tracksLots: false, madeToOrder: true },
+      });
+
+      await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        {
+          items: [
+            {
+              productId: "prod-1",
+              presentationId: "pres-1",
+              productName: "Torta 1 kg",
+              quantity: 1,
+              unitPriceUSD: 20,
+            },
+          ],
+        },
+      );
+
+      expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+        productId: "prod-1",
+        presentationId: "pres-1",
+        type: "SALE",
+        quantity: 1,
+        previousStock: 0,
+        newStock: -1,
+      });
+    });
+  });
+
+  describe("cancel reason", () => {
+    const saleForCancel = () => ({
+      id: "s-1",
+      saleNumber: "VTA-00001",
+      status: "COMPLETED",
+      totalUSD: "10.00",
+      clientId: null,
+      organizationId: ORG_A,
+      items: [],
+    });
+
+    it("persists the trimmed reason on the cancelled sale", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(saleForCancel());
+      tx.salePayment.aggregate.mockResolvedValue({ _sum: { amountUSD: "0" } });
+
+      await service.cancel(
+        { organizationId: ORG_A, createdById: "u-1" },
+        "s-1",
+        "  cliente devolvió el pedido  ",
+      );
+
+      expect(tx.sale.update.mock.calls[0][0].data).toMatchObject({
+        status: "CANCELLED",
+        cancelReason: "cliente devolvió el pedido",
+      });
+    });
+
+    it("rejects an empty reason without touching the sale", async () => {
+      const { service, tx } = makeService();
+
+      await expect(
+        service.cancel({ organizationId: ORG_A }, "s-1", "   "),
+      ).rejects.toThrow("El motivo de anulación es obligatorio.");
+
+      expect(tx.sale.findFirst).not.toHaveBeenCalled();
+      expect(tx.sale.update).not.toHaveBeenCalled();
     });
   });
 });

@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -222,6 +223,21 @@ export class CreateSaleDto {
 }
 
 export class AddSalePaymentDto extends SalePaymentInputDto {}
+
+export class CancelSaleDto {
+  /**
+   * Motivo de la anulación: obligatorio para dejar rastro de por qué se
+   * anuló la venta. El `Transform` recorta espacios, así un texto en blanco
+   * cae en el `IsNotEmpty` con el mismo mensaje.
+   */
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString({ message: "El motivo de anulación es obligatorio." })
+  @IsNotEmpty({ message: "El motivo de anulación es obligatorio." })
+  @MaxLength(500, {
+    message: "El motivo de anulación no puede superar los 500 caracteres.",
+  })
+  reason: string;
+}
 
 export class ListSalesQueryDto {
   @IsOptional()

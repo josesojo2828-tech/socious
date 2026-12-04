@@ -148,6 +148,17 @@ export class SaleService {
       throw new BadRequestException("La venta necesita al menos un artículo.");
     }
 
+    // A credit sale (any credit terms or an explicit due date) is a debt
+    // against a client: without one there is nobody to charge, so the document
+    // is refused instead of becoming an anonymous receivable. Cash sales keep
+    // working without a client.
+    const isCreditSale = Boolean(data.creditCadence) || Boolean(data.dueDate);
+    if (isCreditSale && !data.clientId?.trim()) {
+      throw new BadRequestException(
+        "Las ventas a crédito requieren un cliente.",
+      );
+    }
+
     await this.assertCashShiftAllowed(scope, data.cashShiftId);
 
     for (const payment of data.payments ?? []) {
@@ -773,8 +784,17 @@ export class SaleService {
   /**
    * Cancels a sale and returns its stock. Collections already made stay as
    * they are: the money moved, so the report must keep showing it.
+   *
+   * The reason is mandatory (defense in depth on top of the DTO validation):
+   * a void without a motive is not auditable, so the trimmed text is persisted
+   * on the document.
    */
-  async cancel(scope: SaleScope, id: string) {
+  async cancel(scope: SaleScope, id: string, reason: string) {
+    const cancelReason = typeof reason === "string" ? reason.trim() : "";
+    if (!cancelReason) {
+      throw new BadRequestException("El motivo de anulación es obligatorio.");
+    }
+
     return this.prisma.$transaction(async (tx) => {
       const sale = await tx.sale.findFirst({
         where: { id, ...this.scopeWhere(scope.organizationId) },
@@ -906,7 +926,7 @@ export class SaleService {
 
       const cancelled = await tx.sale.update({
         where: { id: sale.id },
-        data: { status: SaleStatus.CANCELLED },
+        data: { status: SaleStatus.CANCELLED, cancelReason },
         include: { items: true, payments: true },
       });
 
@@ -914,7 +934,7 @@ export class SaleService {
         "erp.sale.cancelled",
         scope.createdById,
         scope.organizationId,
-        { saleId: sale.id, saleNumber: sale.saleNumber },
+        { saleId: sale.id, saleNumber: sale.saleNumber, reason: cancelReason },
       );
 
       return cancelled;
@@ -965,7 +985,7 @@ export class SaleService {
             name: true,
             stock: true,
             salePriceUSD: true,
-            product: { select: { tracksLots: true } },
+            product: { select: { tracksLots: true, madeToOrder: true } },
           },
         });
         if (!presentation) {
@@ -976,7 +996,14 @@ export class SaleService {
             "La presentación no pertenece a ese producto.",
           );
         }
-        if (!skipStock && Number(presentation.stock ?? 0) < quantity) {
+        // Hecho a pedido: sin stock disponible se vende igual (el stock puede
+        // quedar negativo y se contabiliza en el kardex, solo se salta el
+        // bloqueo por insuficiencia).
+        if (
+          !skipStock &&
+          !presentation.product?.madeToOrder &&
+          Number(presentation.stock ?? 0) < quantity
+        ) {
           throw new BadRequestException(
             `Stock insuficiente para "${presentation.name}": hay ${Number(presentation.stock ?? 0)} y se piden ${quantity}.`,
           );
@@ -1004,6 +1031,7 @@ export class SaleService {
             isService: true,
             salePriceUSD: true,
             tracksLots: true,
+            madeToOrder: true,
             wholesalePriceUSD: true,
             wholesaleMinQuantity: true,
           },
@@ -1035,7 +1063,7 @@ export class SaleService {
           unitPriceUSD = wholesalePrice;
         }
 
-        if (!isService && !skipStock) {
+        if (!isService && !skipStock && !product.madeToOrder) {
           const stock = await tx.product.findFirst({
             where: { id: product.id },
             select: { stock: true },
@@ -1198,7 +1226,13 @@ export class SaleService {
 
       const product = await tx.product.findFirst({
         where: { id: item.productId },
-        select: { id: true, stock: true, status: true, isService: true },
+        select: {
+          id: true,
+          stock: true,
+          status: true,
+          isService: true,
+          madeToOrder: true,
+        },
       });
       if (!product) continue;
 
@@ -1223,8 +1257,12 @@ export class SaleService {
         where: { id: item.productId },
         data: {
           stock: nextStock,
+          // Made-to-order products may go negative on purpose: they are never
+          // flagged OUT_OF_STOCK, they stay sellable while they are produced.
           status:
-            nextStock <= 0 && product.status !== ("ON_SALE" as any)
+            nextStock <= 0 &&
+            !product.madeToOrder &&
+            product.status !== ("ON_SALE" as any)
               ? ("OUT_OF_STOCK" as any)
               : product.status,
         },

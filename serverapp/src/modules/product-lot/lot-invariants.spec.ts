@@ -142,7 +142,7 @@ describe("invariante: Product.stock === suma de lotes activos", () => {
       },
     };
     const service = saleService(state);
-    await service.cancel({ organizationId: ORG } as any, "s-1");
+    await service.cancel({ organizationId: ORG } as any, "s-1", "motivo de prueba");
     const lotsSum = Math.round(state.lots.reduce((s: number, l: any) => s + Number(l.remainingQuantity), 0) * 100) / 100;
     // The invariant the spec promises:
     expect(Number(state.products[0].stock)).toBe(lotsSum);
