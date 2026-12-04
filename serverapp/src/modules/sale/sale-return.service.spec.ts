@@ -32,6 +32,7 @@ const makeTx = (opts: {
   sale?: any;
   previousReturns?: any[];
   product?: any;
+  presentation?: any;
   client?: any;
   shift?: any;
 } = {}) => ({
@@ -61,6 +62,10 @@ const makeTx = (opts: {
         status: "ACTIVE",
       },
     ),
+    update: jest.fn(),
+  },
+  productPresentation: {
+    findFirst: jest.fn().mockResolvedValue(opts.presentation ?? null),
     update: jest.fn(),
   },
   stockMovement: {
@@ -155,6 +160,78 @@ describe("SaleReturnService", () => {
 
     await service.create({ organizationId: ORG_A, createdById: "u-1" }, "sale-1", threeArroz());
 
+    expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+      type: "RETURN",
+      quantity: 3,
+      previousStock: 10,
+      newStock: 13,
+      reference: "DEV-00001",
+    });
+    expect(tx.product.update.mock.calls[0][0].data.stock).toBe(13);
+  });
+
+  it("returns a presentation line to the presentation's own stock", async () => {
+    const presentationLine = {
+      ...LINE,
+      id: "li-pres",
+      presentationId: "pres-1",
+    };
+    const { service, tx } = makeService({
+      sale: makeSale({ items: [presentationLine] }),
+      product: {
+        id: "p-1",
+        stock: "10.00",
+        isService: false,
+        status: "ACTIVE",
+        tracksLots: false,
+      },
+      presentation: { id: "pres-1", name: "Bolsa 1kg", stock: "5.00" },
+    });
+
+    await service.create({ organizationId: ORG_A }, "sale-1", {
+      items: [{ saleItemId: "li-pres", quantity: 3 }],
+    });
+
+    expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+      type: "RETURN",
+      presentationId: "pres-1",
+      productId: "p-1",
+      quantity: 3,
+      previousStock: 5,
+      newStock: 8,
+      reference: "DEV-00001",
+    });
+    expect(tx.productPresentation.update).toHaveBeenCalledWith({
+      where: { id: "pres-1" },
+      data: { stock: 8 },
+    });
+    // The parent product's stock is untouched for a presentation line.
+    expect(tx.product.update).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the parent product when the presentation is missing", async () => {
+    const presentationLine = {
+      ...LINE,
+      id: "li-pres",
+      presentationId: "pres-missing",
+    };
+    const { service, tx } = makeService({
+      sale: makeSale({ items: [presentationLine] }),
+      product: {
+        id: "p-1",
+        stock: "10.00",
+        isService: false,
+        status: "ACTIVE",
+        tracksLots: false,
+      },
+      presentation: null,
+    });
+
+    await service.create({ organizationId: ORG_A }, "sale-1", {
+      items: [{ saleItemId: "li-pres", quantity: 3 }],
+    });
+
+    expect(tx.productPresentation.update).not.toHaveBeenCalled();
     expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
       type: "RETURN",
       quantity: 3,

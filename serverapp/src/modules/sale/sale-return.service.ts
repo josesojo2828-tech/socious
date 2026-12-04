@@ -414,6 +414,42 @@ export class SaleReturnService {
         continue;
       }
 
+      // Presentation sale: its own stock is the one that comes back (the
+      // product bulk stays untouched), and the kardex books a row per
+      // presentation. If the row is gone, fall through to the parent product
+      // so the returned units are not lost.
+      if (item.saleItem.presentationId) {
+        const presentation = await tx.productPresentation.findFirst({
+          where: { id: item.saleItem.presentationId },
+          select: { id: true, name: true, stock: true },
+        });
+        if (presentation) {
+          const previousStock = Number(presentation.stock ?? 0);
+          const nextStock = round2(previousStock + item.quantity);
+
+          await tx.stockMovement.create({
+            data: {
+              productId: item.saleItem.productId,
+              presentationId: item.saleItem.presentationId,
+              organizationId: scope.organizationId,
+              createdById: scope.createdById ?? null,
+              type: "RETURN",
+              quantity: item.quantity,
+              previousStock,
+              newStock: nextStock,
+              reference,
+              notes: `Devolución de venta (presentación ${presentation.name})`,
+            },
+          });
+
+          await tx.productPresentation.update({
+            where: { id: item.saleItem.presentationId },
+            data: { stock: nextStock },
+          });
+          continue;
+        }
+      }
+
       const previousStock = Number(product.stock ?? 0);
       const nextStock = round2(previousStock + item.quantity);
 
