@@ -30,6 +30,7 @@ const form = (overrides: Partial<ProductForm> = {}): ProductForm => ({
   stock: 40,
   components: [],
   tracksLots: false,
+  madeToOrder: false,
   ...overrides,
 });
 
@@ -48,6 +49,7 @@ const product = (overrides: Partial<Product> = {}): Product =>
     isPublic: true,
     status: "ACTIVE",
     organizationId: null,
+    madeToOrder: false,
     ...overrides,
   }) as Product;
 
@@ -76,6 +78,16 @@ describe("product-form (S7)", () => {
       expect(buildProductPayload(form(), "create").tracksLots).toBe(false);
       expect(
         buildProductPayload(form({ tracksLots: true }), "update").tracksLots,
+      ).toBe(true);
+    });
+
+    it("envía madeToOrder al crear y al editar", () => {
+      expect(buildProductPayload(form(), "create").madeToOrder).toBe(false);
+      expect(
+        buildProductPayload(
+          form({ madeToOrder: true }),
+          "update",
+        ).madeToOrder,
       ).toBe(true);
     });
 
@@ -231,6 +243,7 @@ describe("product-form (S7)", () => {
         taxRate: 16,
         isService: false,
         isPublic: true,
+        madeToOrder: false,
         status: "ACTIVE",
         categoryId: "c-1",
         supplierId: "s-1",
@@ -251,6 +264,18 @@ describe("product-form (S7)", () => {
     it("maps the stored color, or empty when the product has none (S6)", () => {
       expect(toForm(product({ color: "#1a2a46" })).color).toBe("#1a2a46");
       expect(toForm(product()).color).toBe("");
+    });
+
+    it("mapea madeToOrder y lo conserva en el payload (bajo pedido)", () => {
+      expect(toForm(product({ madeToOrder: true })).madeToOrder).toBe(true);
+      expect(toForm(product({ madeToOrder: false })).madeToOrder).toBe(false);
+      expect(toForm(product()).madeToOrder).toBe(false);
+
+      const roundTrip = buildProductPayload(
+        toForm(product({ madeToOrder: true })),
+        "update",
+      );
+      expect(roundTrip.madeToOrder).toBe(true);
     });
   });
 
@@ -298,6 +323,10 @@ describe("product-form (S7)", () => {
 describe("components (BOM, S1)", () => {
   it("starts with an empty component list", () => {
     expect(EMPTY_PRODUCT_FORM.components).toEqual([]);
+  });
+
+  it("starts without madeToOrder (bajo pedido)", () => {
+    expect(EMPTY_PRODUCT_FORM.madeToOrder).toBe(false);
   });
 
   it("rejects a component with a non-positive quantity", () => {

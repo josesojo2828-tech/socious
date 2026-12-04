@@ -38,6 +38,8 @@ export interface Product {
   taxRate: string | number;
   isService: boolean;
   isPublic: boolean;
+  /** Bajo pedido: se vende sin stock (el backend lo mantiene ACTIVE). */
+  madeToOrder: boolean;
   /** Alta desde Materiales (S6): elegible como componente de BOM. */
   isRawMaterial?: boolean;
   /** Control por rollos (S3): el stock es la suma de sus lotes. */

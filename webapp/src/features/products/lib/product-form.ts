@@ -26,6 +26,8 @@ export interface ProductForm {
   taxRate?: number;
   isService: boolean;
   isPublic: boolean;
+  /** Bajo pedido: se puede vender sin stock (el backend lo deja ACTIVE). */
+  madeToOrder: boolean;
   status: string;
   imageUrl?: string;
   categoryId?: string;
@@ -61,6 +63,7 @@ export const EMPTY_PRODUCT_FORM: ProductForm = {
   taxRate: 0,
   isService: false,
   isPublic: false,
+  madeToOrder: false,
   status: "ACTIVE",
   categoryId: "",
   supplierId: "",
@@ -102,6 +105,7 @@ export function toForm(product: Product): ProductForm {
     taxRate: Number(product.taxRate),
     isService: product.isService,
     isPublic: product.isPublic,
+    madeToOrder: product.madeToOrder ?? false,
     status: product.status,
     categoryId: product.categoryId ?? "",
     supplierId: product.supplierId ?? "",
@@ -183,6 +187,7 @@ export function buildProductPayload(
     taxRate: Number(form.taxRate) || 0,
     isService: form.isService,
     isPublic: form.isPublic,
+    madeToOrder: form.madeToOrder,
     tracksLots: form.tracksLots,
     status: form.status,
     imageUrl: trim(form.imageUrl) ?? null,

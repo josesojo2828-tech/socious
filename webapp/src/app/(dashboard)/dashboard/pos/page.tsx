@@ -477,7 +477,11 @@ export default function PosPage() {
   };
 
   const handleSelectProduct = (product: Product) => {
-    if (!product.isService && Number(product.stock) <= 0) {
+    if (
+      !product.isService &&
+      !product.madeToOrder &&
+      Number(product.stock) <= 0
+    ) {
       addToast({
         type: "warning",
         title: "Sin stock",
@@ -951,10 +955,15 @@ export default function PosPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => {
-              const out = !product.isService && Number(product.stock) <= 0;
+              const out =
+                !product.isService &&
+                !product.madeToOrder &&
+                Number(product.stock) <= 0;
               const stockLabel = product.isService
                 ? "Servicio"
-                : `${Number(product.stock)} ${product.unit}`;
+                : product.madeToOrder
+                  ? "Bajo pedido"
+                  : `${Number(product.stock)} ${product.unit}`;
               return (
                 <button
                   key={product.id}

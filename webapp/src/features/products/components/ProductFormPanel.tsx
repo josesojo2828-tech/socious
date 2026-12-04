@@ -461,6 +461,16 @@ export function ProductFormPanel({
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
           <input
             type="checkbox"
+            checked={form.madeToOrder}
+            onChange={(event) =>
+              patchForm({ madeToOrder: event.target.checked })
+            }
+          />
+          Bajo pedido (vender sin stock)
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <input
+            type="checkbox"
             checked={form.tracksLots}
             onChange={(event) =>
               patchForm({ tracksLots: event.target.checked })
