@@ -43,6 +43,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { emitEvent } from "src/shared/event/event-envelope";
 import type { EventName } from "src/shared/event/event-taxonomy";
 import {
+  AddSaleItemsDto,
   AddSalePaymentDto,
   CreateSaleDto,
   ListSalesQueryDto,
@@ -452,6 +453,143 @@ export class SaleService {
       );
 
       return { payment, paymentStatus, paidUSD };
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Append items to an existing sale
+  // ------------------------------------------------------------------
+
+  /**
+   * Appends products to an existing sale. The document identity (`saleNumber`,
+   * `issueDate`) is frozen; only the lines, stock, totals and payment status
+   * move. New lines reuse the same resolver and stock booking as `create`, so
+   * the pre-check, made-to-order, lots and wholesale rules stay identical.
+   */
+  async addItems(scope: SaleScope, saleId: string, data: AddSaleItemsDto) {
+    if (!data.items?.length) {
+      throw new BadRequestException("La venta necesita al menos un artículo.");
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const sale = await tx.sale.findFirst({
+        where: { id: saleId, ...this.scopeWhere(scope.organizationId) },
+        include: { items: true },
+      });
+      if (!sale) throw new NotFoundException("Venta no encontrada.");
+      if (sale.status !== SaleStatus.COMPLETED) {
+        throw new ConflictException(
+          "Solo se pueden agregar productos a ventas activas.",
+        );
+      }
+
+      const items = await this.resolveItems(scope, data.items, tx);
+      await this.applyStock(scope, tx, items, sale.saleNumber);
+      await this.persistItems(tx, sale.id, items);
+
+      // Recompute from ALL lines (existing + appended) with the sale's own
+      // frozen rate snapshot, never today's rates.
+      const rates: RateSnapshot = {
+        rateBcv: Number(sale.rateBcv),
+        rateUsdt: Number(sale.rateUsdt),
+      };
+      const lines = [...sale.items, ...items];
+      const subtotalUSD = round2(
+        lines.reduce(
+          (sum, line) => sum + Number(line.quantity) * Number(line.unitPriceUSD),
+          0,
+        ),
+      );
+      const taxUSD = round2(
+        lines.reduce((sum, line) => {
+          const gross = round2(
+            Number(line.quantity) * Number(line.unitPriceUSD) -
+              Number(line.discountUSD ?? 0),
+          );
+          return sum + round2((gross * Number(line.taxRate ?? 0)) / 100);
+        }, 0),
+      );
+      const totals = buildDocumentTotals(
+        {
+          subtotalUSD,
+          discountUSD: Number(sale.discountUSD ?? 0),
+          taxUSD,
+        },
+        rates,
+      );
+
+      // Mirror `create`: every payment counts against the total, but only the
+      // client's own money (not a Cashea settlement) counts against the debt.
+      const payments = await tx.salePayment.findMany({
+        where: { saleId: sale.id },
+        select: { amountUSD: true, paymentMethod: true },
+      });
+      const paidUSD = round2(
+        payments.reduce((sum, payment) => sum + Number(payment.amountUSD), 0),
+      );
+      const clientPaidUSD = round2(
+        payments
+          .filter(
+            (payment) => payment.paymentMethod !== CASHEA_PAYMENT_METHOD,
+          )
+          .reduce((sum, payment) => sum + Number(payment.amountUSD), 0),
+      );
+      const paymentStatus = derivePaymentStatus(totals.totalUSD, paidUSD);
+
+      if (sale.clientId) {
+        // `create` charges the client `remainingBalance(total, clientPaid)`
+        // minus the financed Cashea part. Appending lines only raises the
+        // outstanding amount, so apply that delta instead of the whole balance.
+        const financed = Number(sale.casheaFinancedUSD ?? 0);
+        const owedBefore = Math.max(
+          0,
+          remainingBalance(Number(sale.totalUSD), clientPaidUSD) - financed,
+        );
+        const owedAfter = Math.max(
+          0,
+          remainingBalance(totals.totalUSD, clientPaidUSD) - financed,
+        );
+        await this.addToClientBalance(
+          tx,
+          sale.clientId,
+          round2(owedAfter - owedBefore),
+        );
+      }
+
+      return tx.sale.update({
+        where: { id: sale.id },
+        data: {
+          subtotalUSD: totals.subtotalUSD,
+          discountUSD: totals.discountUSD,
+          taxUSD: totals.taxUSD,
+          totalUSD: totals.totalUSD,
+          totalVES: totals.totalVES,
+          totalUSDT: totals.totalUSDT,
+          paymentStatus,
+        },
+        include: {
+          items: {
+            include: {
+              product: { select: { unit: true } },
+              lot: { select: { code: true } },
+            },
+          },
+          payments: { orderBy: { paidAt: "desc" } },
+          client: true,
+          order: true,
+          returns: {
+            orderBy: { issueDate: "desc" },
+            select: {
+              id: true,
+              returnNumber: true,
+              totalUSD: true,
+              issueDate: true,
+              reason: true,
+              items: { select: { saleItemId: true, quantity: true } },
+            },
+          },
+        },
+      });
     });
   }
 

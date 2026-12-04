@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, ConflictException } from "@nestjs/common";
 import { SaleService } from "./sale.service";
 
 const ORG_A = "org-a";
@@ -1373,6 +1373,157 @@ describe("SaleService", () => {
       ).rejects.toThrow(/supera lo que resta/);
 
       expect(tx.salePayment.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("addItems", () => {
+    const saleWithItems = (overrides: any = {}) => ({
+      id: "s-1",
+      saleNumber: "VTA-00001",
+      status: "COMPLETED",
+      totalUSD: "10.00",
+      subtotalUSD: "10.00",
+      discountUSD: "0.00",
+      rateBcv: "795.0000",
+      rateUsdt: "938.0000",
+      clientId: null,
+      casheaInitialUSD: null,
+      casheaFinancedUSD: null,
+      items: [
+        {
+          productName: "Arroz 1kg",
+          quantity: "2.00",
+          unitPriceUSD: "5.00",
+          discountUSD: "0.00",
+          taxRate: "0.00",
+        },
+      ],
+      ...overrides,
+    });
+
+    const newItem = {
+      productId: "prod-1",
+      productName: "Arroz 1kg",
+      quantity: 2,
+      unitPriceUSD: 5,
+    };
+
+    it("appends the line, books SALE stock and recomputes total/status", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(saleWithItems());
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+      tx.salePayment.findMany.mockResolvedValue([
+        { amountUSD: "10.00", paymentMethod: "CASH_USD" },
+      ]);
+
+      await service.addItems({ organizationId: ORG_A }, "s-1", {
+        items: [newItem],
+      });
+
+      expect(tx.saleItem.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ saleId: "s-1", quantity: 2 }),
+        }),
+      );
+      expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+        type: "SALE",
+        quantity: 2,
+        previousStock: 50,
+        newStock: 48,
+        reference: "VTA-00001",
+      });
+      // $10 existing + $10 appended = $20; the $10 already collected is only
+      // a partial payment of the new total.
+      expect(tx.sale.update.mock.calls[0][0].data).toMatchObject({
+        subtotalUSD: 20,
+        totalUSD: 20,
+        totalVES: 15900,
+        totalUSDT: 16.95,
+        paymentStatus: "PARTIAL",
+      });
+    });
+
+    it("rejects adding items to a cancelled sale", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(
+        saleWithItems({ status: "CANCELLED" }),
+      );
+
+      await expect(
+        service.addItems({ organizationId: ORG_A }, "s-1", {
+          items: [newItem],
+        }),
+      ).rejects.toThrow(
+        new ConflictException(
+          "Solo se pueden agregar productos a ventas activas.",
+        ),
+      );
+
+      expect(tx.saleItem.create).not.toHaveBeenCalled();
+      expect(tx.stockMovement.create).not.toHaveBeenCalled();
+    });
+
+    it("rejects a line that exceeds the available stock", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(saleWithItems());
+      tx.product.findFirst.mockResolvedValue(productOnShelf(2));
+
+      await expect(
+        service.addItems({ organizationId: ORG_A }, "s-1", {
+          items: [{ ...newItem, quantity: 5 }],
+        }),
+      ).rejects.toThrow(/Stock insuficiente/);
+
+      expect(tx.saleItem.create).not.toHaveBeenCalled();
+      expect(tx.stockMovement.create).not.toHaveBeenCalled();
+    });
+
+    it("accepts a made-to-order product at zero stock", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(
+        saleWithItems({ totalUSD: "0.00", subtotalUSD: "0.00", items: [] }),
+      );
+      tx.product.findFirst.mockResolvedValue(
+        productOnShelf(0, { name: "Torta a pedido", madeToOrder: true }),
+      );
+
+      await service.addItems({ organizationId: ORG_A }, "s-1", {
+        items: [
+          {
+            productId: "prod-1",
+            productName: "Torta a pedido",
+            quantity: 1,
+            unitPriceUSD: 20,
+          },
+        ],
+      });
+
+      expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+        type: "SALE",
+        quantity: 1,
+        previousStock: 0,
+        newStock: -1,
+      });
+    });
+
+    it("charges the client only the delta in the outstanding amount", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(
+        saleWithItems({ clientId: "c-1" }),
+      );
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+      tx.salePayment.findMany.mockResolvedValue([
+        { amountUSD: "4.00", paymentMethod: "CASH_USD" },
+      ]);
+
+      await service.addItems({ organizationId: ORG_A }, "s-1", {
+        items: [newItem],
+      });
+
+      // Before: $10 − $4 = $6 owed. After: $20 − $4 = $16 owed. Delta = $10.
+      expect(tx.client.update.mock.calls[0][0].data).toEqual({
+        currentBalanceUSD: { increment: 10 },
+      });
     });
   });
 

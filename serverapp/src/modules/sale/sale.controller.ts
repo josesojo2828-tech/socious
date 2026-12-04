@@ -18,6 +18,7 @@ import { SaleImportService } from "./import/sale-import.service";
 import type { ImportSalesDto } from "./import/sale-import.dto";
 import { CreateSaleReturnDto, ListSaleReturnsQueryDto } from "./dto/sale-return.dto";
 import {
+  AddSaleItemsDto,
   AddSalePaymentDto,
   CancelSaleDto,
   CreateSaleDto,
@@ -178,6 +179,16 @@ export class SaleController {
   ) {
     const scope = await this.resolveScope(request);
     return this.saleService.addPayment(scope, id, body);
+  }
+
+  @Post(":id/items")
+  async addItems(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: AddSaleItemsDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.saleService.addItems(scope, id, body);
   }
 
   @Post(":id/cancel")

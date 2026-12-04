@@ -222,6 +222,14 @@ export class CreateSaleDto {
   cashea?: CasheaPlanInputDto;
 }
 
+export class AddSaleItemsDto {
+  @IsArray({ message: "La venta necesita al menos un artículo." })
+  @ArrayNotEmpty({ message: "La venta necesita al menos un artículo." })
+  @ValidateNested({ each: true })
+  @Type(() => SaleItemInputDto)
+  items: SaleItemInputDto[];
+}
+
 export class AddSalePaymentDto extends SalePaymentInputDto {}
 
 export class CancelSaleDto {
