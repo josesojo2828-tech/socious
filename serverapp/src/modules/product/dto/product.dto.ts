@@ -117,6 +117,11 @@ export class CreateProductDto {
   @IsBoolean()
   isService?: boolean;
 
+  /** Allows selling without stock (made-to-order / bajo pedido). */
+  @IsOptional()
+  @IsBoolean()
+  madeToOrder?: boolean;
+
   /** Shown in the public storefront cart. */
   @IsOptional()
   @IsBoolean()
@@ -240,6 +245,11 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isService?: boolean;
+
+  /** Allows selling without stock (made-to-order / bajo pedido). */
+  @IsOptional()
+  @IsBoolean()
+  madeToOrder?: boolean;
 
   @IsOptional()
   @IsBoolean()

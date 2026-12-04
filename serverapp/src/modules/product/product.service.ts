@@ -29,17 +29,19 @@ export interface ProductScope {
 
 /**
  * Status stays explicit when the merchant chose one (INACTIVE / ON_SALE);
- * otherwise stock drives ACTIVE <-> OUT_OF_STOCK. Services ignore stock.
+ * otherwise stock drives ACTIVE <-> OUT_OF_STOCK. Services and made-to-order
+ * products ignore stock (they are sellable without inventory).
  */
 export function deriveProductStatus(
   current: ProductStatus,
   isService: boolean,
   stock: number,
+  madeToOrder = false,
 ): ProductStatus {
   if (current === ProductStatus.INACTIVE || current === ProductStatus.ON_SALE) {
     return current;
   }
-  if (isService) return ProductStatus.ACTIVE;
+  if (isService || madeToOrder) return ProductStatus.ACTIVE;
   return stock <= 0 ? ProductStatus.OUT_OF_STOCK : ProductStatus.ACTIVE;
 }
 
@@ -275,7 +277,12 @@ export class ProductService {
     const stock = data.isService ? 0 : (data.stock ?? 0);
     const status =
       data.status ??
-      deriveProductStatus(ProductStatus.ACTIVE, data.isService ?? false, stock);
+      deriveProductStatus(
+        ProductStatus.ACTIVE,
+        data.isService ?? false,
+        stock,
+        data.madeToOrder ?? false,
+      );
 
     const created = await tx.product.create({
       data: {
@@ -293,6 +300,7 @@ export class ProductService {
         unit: data.unit?.trim() || "UND",
         taxRate: data.taxRate ?? 0,
         isService: data.isService ?? false,
+        madeToOrder: data.madeToOrder ?? false,
         isPublic: data.isPublic ?? false,
         isRawMaterial: data.isRawMaterial ?? false,
         tracksLots: data.tracksLots ?? false,
@@ -350,12 +358,14 @@ export class ProductService {
     }
 
     const isService = data.isService ?? product.isService;
+    const madeToOrder = data.madeToOrder ?? product.madeToOrder;
     const nextStatus =
       data.status ??
       deriveProductStatus(
         product.status,
         isService,
         Number(product.stock ?? 0),
+        madeToOrder,
       );
 
     await this.prisma.product.update({
@@ -380,6 +390,9 @@ export class ProductService {
         ...(data.unit !== undefined && { unit: data.unit?.trim() || "UND" }),
         ...(data.taxRate !== undefined && { taxRate: data.taxRate }),
         ...(data.isService !== undefined && { isService: data.isService }),
+        ...(data.madeToOrder !== undefined && {
+          madeToOrder: data.madeToOrder,
+        }),
         ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
         ...(data.isRawMaterial !== undefined && {
           isRawMaterial: data.isRawMaterial,
@@ -590,7 +603,12 @@ export class ProductService {
         where: { id: product.id },
         data: {
           stock: nextStock,
-          status: deriveProductStatus(product.status, false, nextStock),
+          status: deriveProductStatus(
+            product.status,
+            false,
+            nextStock,
+            product.madeToOrder,
+          ),
         },
       });
 

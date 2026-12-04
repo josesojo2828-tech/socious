@@ -1060,6 +1060,8 @@ model Product {
   unit                 String        @default("UND")
   taxRate              Decimal       @default(0.00) @db.Decimal(5, 2)
   isService            Boolean       @default(false)
+  /// Permite vender sin stock: producto hecho a pedido / bajo pedido.
+  madeToOrder          Boolean       @default(false)
   /**
    * Producto compuesto (BOM): al vender descuenta sus componentes (S1).
    */
@@ -1698,6 +1700,8 @@ model Sale {
   status        SaleStatus    @default(COMPLETED)
   paymentStatus PaymentStatus @default(PAID) // PAID, PARTIAL, UNPAID (ventas a crédito)
   notes         String?
+  /// Motivo capturado al anular/voidar una venta.
+  cancelReason  String?
   createdById   String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

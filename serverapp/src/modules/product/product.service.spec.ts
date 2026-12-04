@@ -138,6 +138,21 @@ describe("ProductService", () => {
       });
     });
 
+    it("persists madeToOrder and keeps a made-to-order product ACTIVE without stock", async () => {
+      const { service, tx, prisma } = makeService();
+      prisma.product.findFirst.mockResolvedValue(null);
+
+      const created = await service.create(
+        { organizationId: ORG_A },
+        { sku: "TORTA-1", name: "Torta a pedido", madeToOrder: true },
+      );
+
+      expect(tx.product.create.mock.calls[0][0].data).toMatchObject({
+        madeToOrder: true,
+      });
+      expect(created.status).toBe(ProductStatus.ACTIVE);
+    });
+
     it("persiste el mínimo y el precio de mayoreo", async () => {
       const { service, tx, prisma } = makeService();
       prisma.product.findFirst.mockResolvedValue(null);
@@ -210,6 +225,21 @@ describe("ProductService", () => {
 
       expect(tx.product.create.mock.calls[0][0].data.stock).toBe(0);
       expect(tx.stockMovement.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("update", () => {
+    it("persists madeToOrder when the payload defines it", async () => {
+      const { service, prisma } = makeService();
+      prisma.product.findFirst.mockResolvedValue(PRODUCT);
+
+      await service.update({ organizationId: ORG_A }, "p-1", {
+        madeToOrder: true,
+      });
+
+      expect(prisma.product.update.mock.calls[0][0].data).toMatchObject({
+        madeToOrder: true,
+      });
     });
   });
 
@@ -302,6 +332,24 @@ describe("ProductService", () => {
 
       expect(tx.product.update.mock.calls[0][0].data.status).toBe(
         ProductStatus.OUT_OF_STOCK,
+      );
+    });
+
+    it("keeps a made-to-order product ACTIVE when stock hits zero", async () => {
+      const { service, prisma, tx } = makeService();
+      prisma.product.findFirst.mockResolvedValue({
+        ...PRODUCT,
+        madeToOrder: true,
+      });
+
+      await service.adjustStock({ organizationId: ORG_A }, "p-1", {
+        type: "OUT",
+        quantity: 10,
+      });
+
+      expect(tx.product.update.mock.calls[0][0].data.stock).toBe(0);
+      expect(tx.product.update.mock.calls[0][0].data.status).toBe(
+        ProductStatus.ACTIVE,
       );
     });
   });
