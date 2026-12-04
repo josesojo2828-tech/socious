@@ -33,6 +33,8 @@ export interface PublicProduct {
   /** Uploaded catalog photos (ProductImage); the first one wins. */
   images?: { key: string }[];
   stock: string | number;
+  /** Vende sin stock: se puede agregar aunque `stock` sea <= 0. */
+  madeToOrder?: boolean;
   categoryId?: string | null;
 }
 

@@ -28,6 +28,7 @@ import {
   buildPublicOrderPayload,
   validateCheckout,
 } from "@/features/checkout/lib/order-checkout";
+import { storefrontAvailability } from "@/features/checkout/lib/storefront-availability";
 import type {
   CheckoutConfig,
   CheckoutForm,
@@ -287,7 +288,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {products.map((product) => {
-                    const out = Number(product.stock) <= 0;
+                    const availability = storefrontAvailability(product);
                     return (
                       <article key={product.id} className={`${CARD} overflow-hidden`}>
                         {product.images?.[0]?.key || product.imageUrl ? (
@@ -325,14 +326,17 @@ export function PublicStorefront({ slug }: { slug: string }) {
                               {bs(Number(product.salePriceUSD), rateBcv)}
                             </p>
                           ) : null}
+                          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            {availability.quantityLabel}
+                          </p>
                           <button
                             type="button"
-                            disabled={out}
+                            disabled={availability.out}
                             onClick={() => add(product)}
                             className={`mt-3 w-full py-2 text-xs ${CTA_BRASS} disabled:opacity-40`}
                           >
                             <Plus className="h-3.5 w-3.5" />
-                            {out ? "Agotado" : "Agregar"}
+                            {availability.buttonLabel}
                           </button>
                         </div>
                       </article>

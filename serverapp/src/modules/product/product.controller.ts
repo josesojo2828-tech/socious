@@ -138,6 +138,9 @@ export class ProductController {
             select: { key: true },
           },
           stock: true,
+          // Producto bajo pedido: la tienda lo deja comprar aunque el stock
+          // sea <= 0.
+          madeToOrder: true,
           categoryId: true,
         },
       }),
