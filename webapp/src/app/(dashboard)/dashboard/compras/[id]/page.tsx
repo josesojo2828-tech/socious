@@ -15,6 +15,7 @@ import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
+import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -30,6 +31,7 @@ import {
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
+import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { isImageInvoiceKey } from "@/features/purchases/lib/purchase-invoice";
 import type {
   Purchase,
@@ -134,6 +136,10 @@ export default function PurchaseDetailPage() {
   const [payMethod, setPayMethod] = useState<string>("CASH_USD");
   const [payDate, setPayDate] = useState<string>(todayISO);
   const [payReference, setPayReference] = useState<string>("");
+  const [rates, setRates] = useState<{
+    rateBcv: number;
+    rateUsdt: number;
+  } | null>(null);
 
   /**
    * Invoice attachment (S14 #5): the key is PRIVATE — the view downloads the
@@ -210,6 +216,24 @@ export default function PurchaseDetailPage() {
   useEffect(() => {
     void loadDetail();
   }, [loadDetail]);
+
+  useEffect(() => {
+    let alive = true;
+    void apiClient
+      .get<{ rateBcv: number | string; rateUsdt: number | string }>(
+        ExchangeEndpoints.latest,
+      )
+      .then(({ data }) => {
+        if (!alive) return;
+        const rateBcv = Number(data?.rateBcv) || 0;
+        const rateUsdt = Number(data?.rateUsdt) || 0;
+        if (rateBcv > 0) setRates({ rateBcv, rateUsdt: rateUsdt || 1 });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   /** Drawer logic, verbatim: toast + refetch the detail on success. */
   const runAction = async (
@@ -582,6 +606,12 @@ export default function PurchaseDetailPage() {
                 value={payAmount}
                 onValueChange={setPayAmount}
                 className={`mt-1 ${INPUT}`}
+              />
+              <AmountEquivalents
+                amount={Number(payAmount)}
+                currency={paymentCurrencyForMethod(payMethod)}
+                rates={rates}
+                className="mt-1 text-[11px] text-slate-500 dark:text-slate-400"
               />
             </label>
             <label className={LABEL_SM}>

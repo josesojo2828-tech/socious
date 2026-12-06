@@ -17,6 +17,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { SectionRow } from "@/shared/components/molecules/SectionCard";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
+import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import {
   BTN_GHOST,
@@ -859,6 +860,12 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                 <PlusCircle className="h-4 w-4" /> Abonar
               </button>
             </div>
+            <AmountEquivalents
+              amount={Number(payAmount)}
+              currency={payCurrency}
+              rates={liveRates}
+              className="mt-1 text-xs text-slate-500 dark:text-slate-400"
+            />
             <p className="mt-2 text-xs text-slate-400">
               La fecha es la del cobro real: un cobro de mayo sobre una venta de
               enero sigue siendo cobro de mayo.

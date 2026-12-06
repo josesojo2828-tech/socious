@@ -5,6 +5,7 @@ import { Banknote, Loader2, PlusCircle } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
+import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
@@ -267,8 +268,6 @@ export function ClientAbonoCard({
     })();
   };
 
-  const methodOption = methods.find((item) => item.code === method);
-
   return (
     <div className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
@@ -388,12 +387,12 @@ export function ClientAbonoCard({
                 </button>
               </div>
 
-              {currency !== "USD" && amountUSD > 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Equivale a <span className="font-mono">{money(amountUSD)}</span>
-                  {methodOption ? ` · ${methodOption.label}` : ""}
-                </p>
-              ) : null}
+              <AmountEquivalents
+                amount={Number(amount)}
+                currency={currency}
+                rates={rates}
+                className="text-xs text-slate-500 dark:text-slate-400"
+              />
 
               {missingRates ? (
                 <p className="text-xs text-amber-700 dark:text-amber-300">

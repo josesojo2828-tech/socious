@@ -17,6 +17,7 @@ import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
+import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
@@ -1808,6 +1809,12 @@ export default function PosPage() {
                       value={amount}
                       onValueChange={setAmount}
                       className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-lg tabular-nums"
+                    />
+                    <AmountEquivalents
+                      amount={Number(amount)}
+                      currency={currency}
+                      rates={rates}
+                      className="mt-1 text-[11px] text-slate-500 dark:text-slate-400"
                     />
                   </label>
                 </div>
