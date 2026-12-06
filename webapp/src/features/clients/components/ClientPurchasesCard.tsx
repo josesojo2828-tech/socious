@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Package, ShoppingBag } from "lucide-react";
+import { Package, ShoppingBag } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
@@ -10,6 +10,8 @@ import { ProductEndpoints } from "@/features/products/services/products.endpoint
 import type { Product } from "@/features/products/types/product.type";
 import { publicFileUrl } from "@/features/products/lib/product-images";
 import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
+import { EmptyState } from "@/shared/components/molecules/EmptyState";
+import { SkeletonRows } from "@/shared/components/atoms/Skeleton";
 
 interface Paged<T> {
   list: T[];
@@ -143,13 +145,16 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+        <div className="px-5 py-6">
+          <SkeletonRows rows={3} columns={3} />
         </div>
       ) : sales.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-slate-500 dark:text-slate-400">
-          Este cliente todavía no tiene compras registradas.
-        </p>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Sin compras registradas"
+          description="Cuando el cliente compre, acá vas a ver el detalle con fotos."
+          className="px-5"
+        />
       ) : (
         <div className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
           {sales.map((sale) => {

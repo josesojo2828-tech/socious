@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, Loader2, PlusCircle } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
+import { EmptyState } from "@/shared/components/molecules/EmptyState";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
@@ -324,9 +325,12 @@ export function ClientAbonoCard({
             <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
           </div>
         ) : openSales.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Sin ventas a crédito pendientes.
-          </p>
+          <EmptyState
+            icon={Banknote}
+            title="Sin cuentas por cobrar"
+            description="Todas las ventas de este cliente están saldadas."
+            className="py-6"
+          />
         ) : (
           <>
             <ul className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">

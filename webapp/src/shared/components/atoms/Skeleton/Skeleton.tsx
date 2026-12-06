@@ -24,3 +24,31 @@ export const Skeleton = ({
     />
   );
 };
+
+/** Skeleton rows for lists and tables (avatar + text columns). */
+export function SkeletonRows({
+  rows = 5,
+  columns = 4,
+  className,
+}: {
+  rows?: number;
+  columns?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('space-y-3', className)}>
+      {Array.from({ length: rows }).map((_, row) => (
+        <div key={row} className="flex items-center gap-3">
+          <Skeleton variant="circle" className="h-9 w-9 shrink-0" />
+          {Array.from({ length: columns }).map((_, column) => (
+            <Skeleton
+              key={column}
+              variant="text"
+              className={cn('h-4', column === 0 ? 'w-1/3' : 'flex-1')}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
