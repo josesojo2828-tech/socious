@@ -21,6 +21,7 @@ import type { Client, ClientBalance } from "@/features/clients/types/client.type
 import { balanceState } from "@/features/clients/lib/client-form";
 import { clientSections } from "@/features/clients/lib/client-detail";
 import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
+import { ClientPurchasesCard } from "@/features/clients/components/ClientPurchasesCard";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -255,6 +256,8 @@ export default function ClientDetailPage() {
       </div>
 
       <ClientAbonoCard clientId={client.id} onPaid={() => void load(true)} />
+
+      <ClientPurchasesCard clientId={client.id} />
 
       {/* Secciones de la ficha */}
       <div className="grid gap-4 sm:grid-cols-2">
