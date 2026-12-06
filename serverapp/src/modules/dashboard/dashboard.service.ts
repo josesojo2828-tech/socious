@@ -178,7 +178,7 @@ export class DashboardService {
             link: "/dashboard/pos",
           },
           {
-            title: "Historial",
+            title: "Ventas",
             icon: "receipt",
             link: "/dashboard/ventas",
           },
@@ -238,11 +238,6 @@ export class DashboardService {
             icon: "credit-card-fill",
             link: "/dashboard/cuentas-por-pagar",
           },
-          {
-            title: "Finanzas",
-            icon: "wallet",
-            link: "/dashboard/finanzas",
-          },
         ];
         sections.push({
           title: "CRM",
@@ -256,11 +251,6 @@ export class DashboardService {
             title: "Productos",
             icon: "package",
             link: "/dashboard/productos",
-          },
-          {
-            title: "Movimientos",
-            icon: "arrows-down-up",
-            link: "/dashboard/inventario",
           },
         ];
         // Materiales y Servicios son opcionales por negocio: solo aparecen si

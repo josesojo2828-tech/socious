@@ -317,7 +317,9 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     expect(links).toContain('/dashboard/compras');
     expect(links).toContain('/dashboard/cuentas-por-cobrar');
     expect(links).toContain('/dashboard/cuentas-por-pagar');
-    expect(links).toContain('/dashboard/finanzas');
+    // Finanzas y Movimientos se ocultaron del sidebar por pedido del negocio.
+    expect(links).not.toContain('/dashboard/finanzas');
+    expect(links).not.toContain('/dashboard/inventario');
   });
 
   it("keeps POS, sales, orders and cash together under Ventas (S grouping)", async () => {
@@ -450,10 +452,9 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     expect(titles).toEqual(
       expect.arrayContaining([
         "Punto de venta",
-        "Historial",
+        "Ventas",
         "Pedidos",
         "Productos",
-        "Movimientos",
         "Negocio",
       ]),
     );
