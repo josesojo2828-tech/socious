@@ -46,7 +46,8 @@
 ### P2 — long tail
 
 - [ ] **T12** Replace hardcoded Spanish copy that should be i18n.
-- [ ] **T13** Accessibility pass: aria-labels, focus-visible, contrast, 40px targets.
+- [x] **T13a** Add brand `focus-visible` rings to `Button`, `IconButton` and `Toggle`.
+- [ ] **T13b** Full accessibility pass: aria-labels, contrast, 40px targets.
 - [ ] **T14** Responsive pass: POS, Caja, lists and tables (card mode on mobile).
 - [ ] **T15** Migrate the remaining `DynamicRenderForm` screens to shared fields.
 
@@ -62,5 +63,6 @@
 - **2026-12-06 · `abf4742`** — T05b2/T10: `PageHeader` in POS, Caja, Ventas, Productos, Compras, Clientes and Proveedores; `docs/ux-glossary.md` published.
 - **2026-12-06 · `244b91b`** — T05c1/T08b1: `PageHeader` in admin/organizations, admin/settings, admin/countries, wallet and profile; brand palette in admin settings; client cards use the shared money/date helpers.
 - **2026-12-06 · `70526fa`** — T05c2/T08b2: Subscription header migrated; supplier and purchase screens use `formatMoneyUSD` (local formatters removed).
-- **Next**: P2 — accessibility (T13), responsive (T14), i18n (T12) and `DynamicRenderForm` (T15).
+- **2026-12-06 · next** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
+- **Next**: P2 — accessibility (T13b), responsive (T14), i18n (T12) and `DynamicRenderForm` (T15).
 

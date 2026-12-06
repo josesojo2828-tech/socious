@@ -55,6 +55,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         disabled={disabled || loading}
         className={cn(
           'btn', // Base DaisyUI
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]/40 focus-visible:ring-offset-2',
           variant && variantMap[variant],
           sizeMap[size],
           shapeMap[shape],
