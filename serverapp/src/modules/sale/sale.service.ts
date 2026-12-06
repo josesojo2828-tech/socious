@@ -49,6 +49,7 @@ import {
   ListSalesQueryDto,
   SaleItemInputDto,
   SalesReportQueryDto,
+  WaiveSaleDto,
 } from "./dto/sale.dto";
 
 const DEFAULT_LIMIT = 10;
@@ -393,7 +394,11 @@ export class SaleService {
       const paidBefore = round2(
         existing.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
-      const remaining = remainingBalance(Number(sale.totalUSD), paidBefore);
+      const remaining = remainingBalance(
+        Number(sale.totalUSD),
+        paidBefore,
+        Number(sale.waivedUSD ?? 0),
+      );
       const incoming = buildPaymentAmounts(
         Number(data.amountOriginal),
         data.currency,
@@ -422,7 +427,11 @@ export class SaleService {
         payments.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
       const totalUSD = Number(sale.totalUSD);
-      const paymentStatus = derivePaymentStatus(totalUSD, paidUSD);
+      const paymentStatus = derivePaymentStatus(
+        totalUSD,
+        paidUSD,
+        Number(sale.waivedUSD ?? 0),
+      );
 
       await tx.sale.update({
         where: { id: sale.id },
@@ -453,6 +462,72 @@ export class SaleService {
       );
 
       return { payment, paymentStatus, paidUSD };
+    });
+  }
+
+  /**
+   * Waives (forgives) the remaining balance of an active sale.
+   *
+   * This is NOT a collection: the amount is stored on `waivedUSD` (with an
+   * optional reason), the sale becomes PAID, and the client's balance shrinks.
+   * Payment reports keep counting only real payments, so "cobrado" stays honest.
+   */
+  async waive(
+    scope: SaleScope,
+    saleId: string,
+    data: WaiveSaleDto,
+    actorId?: string | null,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const sale = await tx.sale.findFirst({
+        where: { id: saleId, ...this.scopeWhere(scope.organizationId) },
+      });
+      if (!sale) throw new NotFoundException("Venta no encontrada.");
+      if (sale.status !== SaleStatus.COMPLETED) {
+        throw new ConflictException(
+          "Solo se pueden exonerar ventas activas (no anuladas).",
+        );
+      }
+
+      const payments = await tx.salePayment.findMany({
+        where: { saleId: sale.id },
+        select: { amountUSD: true },
+      });
+      const paidUSD = round2(
+        payments.reduce((sum, row) => sum + Number(row.amountUSD), 0),
+      );
+      const waivedBefore = round2(Number(sale.waivedUSD ?? 0));
+      const remaining = remainingBalance(
+        Number(sale.totalUSD),
+        paidUSD,
+        waivedBefore,
+      );
+      if (remaining <= 0) {
+        throw new ConflictException(
+          "La venta no tiene saldo pendiente para exonerar.",
+        );
+      }
+
+      const waivedUSD = round2(waivedBefore + remaining);
+      await tx.sale.update({
+        where: { id: sale.id },
+        data: {
+          waivedUSD,
+          waiveReason: data.concept?.trim() ? data.concept.trim() : null,
+          waivedAt: new Date(),
+          waivedById: actorId ?? null,
+          paymentStatus: PaymentStatus.PAID,
+        },
+      });
+
+      if (sale.clientId) {
+        await this.addToClientBalance(tx, sale.clientId, -remaining);
+      }
+
+      return tx.sale.findUnique({
+        where: { id: sale.id },
+        include: { items: true, payments: true, client: true },
+      });
     });
   }
 

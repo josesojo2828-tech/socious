@@ -22,6 +22,7 @@ import {
   CARD,
   CARD_HEADER,
   CTA_BRASS,
+  INPUT,
   LABEL_SM,
 } from "@/shared/lib/maison-style";
 
@@ -93,6 +94,10 @@ export function ClientAbonoCard({
   const [method, setMethod] = useState<string>("");
   const [payDate, setPayDate] = useState<string>(() => todayISO());
   const [submitting, setSubmitting] = useState<boolean>(false);
+  /** Inline exoneration per open sale. */
+  const [waivingId, setWaivingId] = useState<string | null>(null);
+  const [waiverConcept, setWaiverConcept] = useState<string>("");
+  const [waiverBusy, setWaiverBusy] = useState<boolean>(false);
 
   const loadSales = useCallback(async () => {
     setLoading(true);
@@ -164,7 +169,12 @@ export function ClientAbonoCard({
         return {
           ...sale,
           paidUSD,
-          remainingUSD: Math.max(0, round2(Number(sale.totalUSD) - paidUSD)),
+          remainingUSD: Math.max(
+            0,
+            round2(
+              Number(sale.totalUSD) - paidUSD - Number(sale.waivedUSD ?? 0),
+            ),
+          ),
         };
       })
       .filter((sale) => sale.remainingUSD > 0.005)
@@ -268,6 +278,34 @@ export function ClientAbonoCard({
     })();
   };
 
+  const confirmWaiver = (sale: OpenSale) => {
+    setWaiverBusy(true);
+    void (async () => {
+      try {
+        await apiClient.post(SaleEndpoints.waive(sale.id), {
+          ...(waiverConcept.trim() ? { concept: waiverConcept.trim() } : {}),
+        });
+        addToast({
+          type: "success",
+          title: "Exoneración",
+          message: `Se exoneraron ${money(sale.remainingUSD)} de ${sale.saleNumber}.`,
+        });
+        setWaivingId(null);
+        setWaiverConcept("");
+        await loadSales();
+        onPaid?.();
+      } catch (error) {
+        addToast({
+          type: "error",
+          title: "Exoneración",
+          message: apiMessage(error, "No se pudo exonerar el saldo."),
+        });
+      } finally {
+        setWaiverBusy(false);
+      }
+    })();
+  };
+
   return (
     <div className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
@@ -293,28 +331,74 @@ export function ClientAbonoCard({
           <>
             <ul className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
               {openSales.map((sale) => (
-                <li
-                  key={sale.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
-                      {sale.saleNumber}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                      {dateLabel(sale.issueDate)} · total {money(Number(sale.totalUSD))}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-mono text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-                      debe {money(sale.remainingUSD)}
-                    </p>
-                    {sale.paidUSD > 0 ? (
-                      <p className="font-mono text-[10px] text-slate-400">
-                        abonado {money(sale.paidUSD)}
+                <li key={sale.id} className="py-2 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+                        {sale.saleNumber}
                       </p>
-                    ) : null}
+                      <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        {dateLabel(sale.issueDate)} · total{" "}
+                        {money(Number(sale.totalUSD))}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="font-mono text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                          debe {money(sale.remainingUSD)}
+                        </p>
+                        {sale.paidUSD > 0 ? (
+                          <p className="font-mono text-[10px] text-slate-400">
+                            abonado {money(sale.paidUSD)}
+                          </p>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaivingId(sale.id);
+                          setWaiverConcept("");
+                        }}
+                        className="shrink-0 text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
+                      >
+                        Exonerar
+                      </button>
+                    </div>
                   </div>
+
+                  {waivingId === sale.id ? (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
+                      <input
+                        value={waiverConcept}
+                        onChange={(event) => setWaiverConcept(event.target.value)}
+                        placeholder="Concepto (opcional)"
+                        maxLength={500}
+                        className={`${INPUT} flex-1 min-w-[180px]`}
+                      />
+                      <button
+                        type="button"
+                        disabled={waiverBusy}
+                        onClick={() => confirmWaiver(sale)}
+                        className={`px-3 py-2 text-xs ${CTA_BRASS}`}
+                      >
+                        {waiverBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : null}
+                        Exonerar {money(sale.remainingUSD)}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={waiverBusy}
+                        onClick={() => {
+                          setWaivingId(null);
+                          setWaiverConcept("");
+                        }}
+                        className="px-3 py-2 text-xs font-semibold text-slate-500 hover:underline"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

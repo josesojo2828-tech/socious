@@ -192,11 +192,22 @@ export class ClientService {
       },
     });
 
+    // Forgiveness (exoneración) settles debt without being a collection.
+    const waivedAgg = await this.prisma.sale.aggregate({
+      _sum: { waivedUSD: true },
+      where: {
+        clientId: id,
+        organizationId: scope.organizationId,
+        deletedAt: null,
+      },
+    });
+
     const totalUSD = Number(dueAgg._sum.totalUSD ?? 0);
     const financedUSD = Number(casheaAgg._sum.casheaFinancedUSD ?? 0);
     const paidUSD = Number(paidAgg._sum.amountUSD ?? 0);
+    const waivedUSD = Number(waivedAgg._sum.waivedUSD ?? 0);
     const currentBalanceUSD = round2(
-      Math.max(0, totalUSD - financedUSD - paidUSD),
+      Math.max(0, totalUSD - financedUSD - paidUSD - waivedUSD),
     );
     const creditLimitUSD = Number(client.creditLimitUSD ?? 0);
 
@@ -204,6 +215,7 @@ export class ClientService {
       clientId: id,
       totalUSD,
       paidUSD,
+      waivedUSD: round2(waivedUSD),
       casheaFinancedUSD: round2(financedUSD),
       currentBalanceUSD,
       creditLimitUSD,

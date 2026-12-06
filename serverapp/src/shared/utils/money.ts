@@ -161,19 +161,27 @@ export type PaymentProgress = "UNPAID" | "PARTIAL" | "PAID";
 export function derivePaymentStatus(
   totalUSD: number,
   paidUSD: number,
+  waivedUSD: number = 0,
 ): PaymentProgress {
   const total = round2(totalUSD ?? 0);
-  const paid = round2(paidUSD ?? 0);
+  const settled = round2((paidUSD ?? 0) + (waivedUSD ?? 0));
 
   if (total <= 0) return "PAID";
-  if (paid <= 0) return "UNPAID";
-  if (paid + 0.01 >= total) return "PAID";
+  if (settled <= 0) return "UNPAID";
+  if (settled + 0.01 >= total) return "PAID";
   return "PARTIAL";
 }
 
-/** Remaining balance never goes negative. */
-export function remainingBalance(totalUSD: number, paidUSD: number): number {
-  return Math.max(0, round2((totalUSD ?? 0) - (paidUSD ?? 0)));
+/** Remaining balance never goes negative. Waived amounts settle the debt. */
+export function remainingBalance(
+  totalUSD: number,
+  paidUSD: number,
+  waivedUSD: number = 0,
+): number {
+  return Math.max(
+    0,
+    round2((totalUSD ?? 0) - (paidUSD ?? 0) - (waivedUSD ?? 0)),
+  );
 }
 
 /** Prisma `Decimal` accepts a numeric string; avoid passing raw floats. */

@@ -146,12 +146,23 @@ describe("money utils", () => {
     it("treats a zero-total document as paid", () => {
       expect(derivePaymentStatus(0, 0)).toBe("PAID");
     });
+
+    it("counts a waived balance as settled", () => {
+      expect(derivePaymentStatus(100, 40, 60)).toBe("PAID");
+      expect(derivePaymentStatus(100, 40, 30)).toBe("PARTIAL");
+      expect(derivePaymentStatus(100, 0, 100)).toBe("PAID");
+    });
   });
 
   describe("remainingBalance", () => {
     it("never returns a negative balance", () => {
       expect(remainingBalance(100, 40)).toBe(60);
       expect(remainingBalance(100, 150)).toBe(0);
+    });
+
+    it("subtracts the waived amount", () => {
+      expect(remainingBalance(5, 4, 1)).toBe(0);
+      expect(remainingBalance(5, 0, 1)).toBe(4);
     });
   });
 

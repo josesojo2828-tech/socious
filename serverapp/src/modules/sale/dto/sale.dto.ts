@@ -232,6 +232,17 @@ export class AddSaleItemsDto {
 
 export class AddSalePaymentDto extends SalePaymentInputDto {}
 
+/** Optional reason for waiving (forgiving) the remaining balance of a sale. */
+export class WaiveSaleDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString({ message: "El concepto debe ser texto." })
+  @MaxLength(500, {
+    message: "El concepto de la exoneración no puede superar los 500 caracteres.",
+  })
+  concept?: string;
+}
+
 export class CancelSaleDto {
   /**
    * Motivo de la anulación: obligatorio para dejar rastro de por qué se

@@ -189,6 +189,13 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                   </div>
                 </div>
 
+                {Number(sale.waivedUSD ?? 0) > 0 ? (
+                  <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                    Exonerado ${Number(sale.waivedUSD).toFixed(2)}
+                    {sale.waiveReason ? ` · ${sale.waiveReason}` : ""}
+                  </p>
+                ) : null}
+
                 <ul className="space-y-2">
                   {(sale.items ?? []).map((item) => {
                     const cover = item.productId

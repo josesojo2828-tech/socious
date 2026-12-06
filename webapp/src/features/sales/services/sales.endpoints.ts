@@ -5,6 +5,8 @@ export const SaleEndpoints = {
   detail: (saleId: string) => `/api/sales/${saleId}`,
   items: (saleId: string) => `/api/sales/${saleId}/items`,
   payments: (saleId: string) => `/api/sales/${saleId}/payments`,
+  /** Condona el saldo pendiente (no es un cobro). */
+  waive: (saleId: string) => `/api/sales/${saleId}/waive`,
   cancel: (saleId: string) => `/api/sales/${saleId}/cancel`,
   returns: "/api/sales/returns",
   returnsOfSale: (saleId: string) => `/api/sales/${saleId}/returns`,

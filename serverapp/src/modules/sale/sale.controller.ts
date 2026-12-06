@@ -24,6 +24,7 @@ import {
   CreateSaleDto,
   ListSalesQueryDto,
   SalesReportQueryDto,
+  WaiveSaleDto,
 } from "./dto/sale.dto";
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
@@ -179,6 +180,16 @@ export class SaleController {
   ) {
     const scope = await this.resolveScope(request);
     return this.saleService.addPayment(scope, id, body);
+  }
+
+  @Post(":id/waive")
+  async waive(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: WaiveSaleDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.saleService.waive(scope, id, body, request.user?.id);
   }
 
   @Post(":id/items")

@@ -1702,6 +1702,11 @@ model Sale {
   notes         String?
   /// Motivo capturado al anular/voidar una venta.
   cancelReason  String?
+  /// Condonación del saldo pendiente: no es un cobro, se resta del saldo.
+  waivedUSD     Decimal       @default(0.00) @db.Decimal(14, 2)
+  waiveReason   String?
+  waivedAt      DateTime?
+  waivedById    String?
   createdById   String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

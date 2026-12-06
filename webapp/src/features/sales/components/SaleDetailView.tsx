@@ -125,6 +125,11 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
   const [cancelOpen, setCancelOpen] = useState<boolean>(false);
   const [cancelReason, setCancelReason] = useState<string>("");
 
+  /** Condonar el saldo pendiente (no es un cobro). */
+  const [waiveOpen, setWaiveOpen] = useState<boolean>(false);
+  const [waiveConcept, setWaiveConcept] = useState<string>("");
+  const [waiveBusy, setWaiveBusy] = useState<boolean>(false);
+
   /** Add products to an active sale (POST /api/sales/:id/items). */
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
@@ -154,7 +159,15 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
     0,
   );
   const remainingUSD = sale
-    ? Math.max(0, Math.round((Number(sale.totalUSD) - paidUSD) * 100) / 100)
+    ? Math.max(
+        0,
+        Math.round(
+          (Number(sale.totalUSD) -
+            paidUSD -
+            Number(sale.waivedUSD ?? 0)) *
+            100,
+        ) / 100,
+      )
     : 0;
 
   useEffect(() => {
@@ -384,6 +397,34 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
         });
       }
     });
+
+  const handleWaive = () => {
+    if (!sale || remainingUSD <= 0) return;
+    setWaiveBusy(true);
+    void (async () => {
+      try {
+        await apiClient.post(SaleEndpoints.waive(sale.id), {
+          ...(waiveConcept.trim() ? { concept: waiveConcept.trim() } : {}),
+        });
+        addToast({
+          type: "success",
+          title: "Exoneración",
+          message: `Se exoneraron $${remainingUSD.toFixed(2)} de ${sale.saleNumber}.`,
+        });
+        setWaiveOpen(false);
+        setWaiveConcept("");
+        await reload({ silent: true });
+      } catch (waiveError) {
+        addToast({
+          type: "error",
+          title: "Exoneración",
+          message: apiMessage(waiveError, "No se pudo exonerar el saldo."),
+        });
+      } finally {
+        setWaiveBusy(false);
+      }
+    })();
+  };
 
   const handleCancel = () =>
     run(async () => {
@@ -783,7 +824,11 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
             </p>
           ) : sale.paymentStatus === "PAID" ? (
             <p className="rounded-xl bg-emerald-500/10 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400">
-              Venta saldada: no hay nada por abonar.
+              {Number(sale.waivedUSD ?? 0) > 0
+                ? `Venta saldada: se exoneraron $${Number(
+                    sale.waivedUSD,
+                  ).toFixed(2)}${sale.waiveReason ? ` · ${sale.waiveReason}` : ""}.`
+                : "Venta saldada: no hay nada por abonar."}
             </p>
           ) : (
           <div className="rounded-xl border border-[#1b1d21]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
@@ -870,6 +915,50 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
               La fecha es la del cobro real: un cobro de mayo sobre una venta de
               enero sigue siendo cobro de mayo.
             </p>
+
+            <div className="mt-2 border-t border-[#1b1d21]/12 pt-2 dark:border-white/10">
+              {waiveOpen ? (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
+                  <input
+                    value={waiveConcept}
+                    onChange={(event) => setWaiveConcept(event.target.value)}
+                    placeholder="Concepto (opcional)"
+                    maxLength={500}
+                    className={`flex-1 min-w-[180px] ${INLINE_INPUT}`}
+                  />
+                  <button
+                    type="button"
+                    disabled={waiveBusy}
+                    onClick={handleWaive}
+                    className={`px-3 py-2 text-sm ${CTA_BRASS}`}
+                  >
+                    {waiveBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : null}
+                    Exonerar ${remainingUSD.toFixed(2)}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={waiveBusy}
+                    onClick={() => {
+                      setWaiveOpen(false);
+                      setWaiveConcept("");
+                    }}
+                    className={BTN_GHOST}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setWaiveOpen(true)}
+                  className="text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
+                >
+                  Exonerar saldo (${remainingUSD.toFixed(2)})
+                </button>
+              )}
+            </div>
           </div>
           )}
 

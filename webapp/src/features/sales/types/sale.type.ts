@@ -55,6 +55,10 @@ export interface Sale {
   totalUSDT: string | number;
   status: SaleStatus;
   paymentStatus: PaymentStatus;
+  /** Saldo condonado (no es un cobro): se resta de la deuda. */
+  waivedUSD?: string | number | null;
+  waiveReason?: string | null;
+  waivedAt?: string | null;
   /** Motivo capturado al anular la venta (obligatorio en el backend). */
   cancelReason?: string | null;
   notes?: string | null;
