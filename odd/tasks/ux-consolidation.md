@@ -60,5 +60,6 @@
 - **2026-12-06 · `33e2257`** — T07: `SkeletonRows` added on top of the existing `Skeleton`; `EmptyState` + skeleton rows adopted in the client abono/purchases cards.
 - **2026-12-06 · `476879b`** — T05b1/T09/T11: `PageHeader` in supplier/client fichas + new supplier/product pages, `Tabs` default `lifted`, and every `window.confirm` replaced by `useConfirm` + `ConfirmDialog`.
 - **2026-12-06 · `abf4742`** — T05b2/T10: `PageHeader` in POS, Caja, Ventas, Productos, Compras, Clientes and Proveedores; `docs/ux-glossary.md` published.
-- **Next**: T05c (admin/personal headers), T08b (format adoption), then P2.
+- **2026-12-06 · `244b91b`** — T05c1/T08b1: `PageHeader` in admin/organizations, admin/settings, admin/countries, wallet and profile; brand palette in admin settings; client cards use the shared money/date helpers.
+- **Next**: T05c2 (personal/admin wrappers), T08b2 (broad format adoption), then P2.
 
