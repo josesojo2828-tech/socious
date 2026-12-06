@@ -478,6 +478,45 @@
     "sections": {
         "basic_info": "Información Básica"
     },
+    "ux": {
+        "confirm": "Confirmar",
+        "cancel": "Cancelar",
+        "equivalents_prefix": "Equivale a",
+        "receivables": {
+            "title": "Cuentas por cobrar",
+            "empty_title": "Sin cuentas por cobrar",
+            "empty_description": "Todas las ventas de este cliente están saldadas.",
+            "amount": "Monto del abono",
+            "method": "Método",
+            "date": "Fecha",
+            "exonerate": "Exonerar",
+            "concept": "Concepto (opcional)",
+            "cancel": "Cancelar",
+            "pending": "debe",
+            "paid": "abonado",
+            "total": "total",
+            "apply": "Se aplicará así",
+            "full": "completa",
+            "partial": "abono",
+            "overpay": "El abono supera la deuda total",
+            "missing_rates": "No hay tasa disponible para convertir",
+            "submit": "Abonar",
+            "note": "El abono paga primero las ventas más antiguas y el resto pasa a la siguiente."
+        },
+        "purchases": {
+            "title": "Compras del cliente",
+            "empty_title": "Sin compras registradas",
+            "empty_description": "Cuando el cliente compre, acá vas a ver el detalle con fotos.",
+            "completed": "Completada",
+            "cancelled": "Anulada",
+            "paid": "Pagada",
+            "partial": "Parcial",
+            "unpaid": "Sin pagar",
+            "waived": "Exonerado",
+            "lines": "línea(s)",
+            "count": "{count} compra(s) · {items} artículo(s)"
+        }
+    },
     "common": {
         "subscription": {
             "plan": "Plan",

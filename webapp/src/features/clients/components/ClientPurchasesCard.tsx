@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Package, ShoppingBag } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useTranslation } from "@/context/i18n.context";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
@@ -28,32 +29,32 @@ function apiMessage(error: unknown, fallback: string): string {
   return maybe?.response?.data?.message || fallback;
 }
 
-const SALE_STATUS: Record<string, { label: string; className: string }> = {
+const SALE_STATUS: Record<string, { labelKey: string; className: string }> = {
   COMPLETED: {
-    label: "Completada",
+    labelKey: "common.ux.purchases.completed",
     className:
       "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
   CANCELLED: {
-    label: "Anulada",
+    labelKey: "common.ux.purchases.cancelled",
     className:
       "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400",
   },
 };
 
-const PAYMENT_STATUS: Record<string, { label: string; className: string }> = {
+const PAYMENT_STATUS: Record<string, { labelKey: string; className: string }> = {
   PAID: {
-    label: "Pagada",
+    labelKey: "common.ux.purchases.paid",
     className:
       "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
   PARTIAL: {
-    label: "Parcial",
+    labelKey: "common.ux.purchases.partial",
     className:
       "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   },
   UNPAID: {
-    label: "Sin pagar",
+    labelKey: "common.ux.purchases.unpaid",
     className: "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400",
   },
 };
@@ -71,6 +72,7 @@ function productCover(product: Product): string | null {
  */
 export function ClientPurchasesCard({ clientId }: { clientId: string }) {
   const { addToast } = useToastStore();
+  const { t } = useTranslation();
   const [sales, setSales] = useState<Sale[]>([]);
   const [covers, setCovers] = useState<Map<string, string>>(new Map());
   const [loading, setLoading] = useState<boolean>(true);
@@ -126,10 +128,13 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
       <div className={CARD_HEADER}>
         <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
           <ShoppingBag className="h-4 w-4 text-[#b2944a]" />
-          Compras del cliente
+          {t("common.ux.purchases.title")}
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-          {sales.length} compra(s) · {itemCount} artículo(s)
+          {t("common.ux.purchases.count", {
+            count: sales.length,
+            items: itemCount,
+          })}
         </span>
       </div>
 
@@ -140,21 +145,25 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
       ) : sales.length === 0 ? (
         <EmptyState
           icon={ShoppingBag}
-          title="Sin compras registradas"
-          description="Cuando el cliente compre, acá vas a ver el detalle con fotos."
+          title={t("common.ux.purchases.empty_title")}
+          description={t("common.ux.purchases.empty_description")}
           className="px-5"
         />
       ) : (
         <div className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
           {sales.map((sale) => {
-            const saleStatus = SALE_STATUS[sale.status] ?? {
-              label: sale.status,
-              className: "border-slate-500/30 bg-slate-500/10 text-slate-500",
-            };
-            const paymentStatus = PAYMENT_STATUS[sale.paymentStatus] ?? {
-              label: sale.paymentStatus,
-              className: "border-slate-500/30 bg-slate-500/10 text-slate-500",
-            };
+            const saleStatus = SALE_STATUS[sale.status];
+            const saleStatusLabel = saleStatus ? t(saleStatus.labelKey) : sale.status;
+            const saleStatusClass =
+              saleStatus?.className ??
+              "border-slate-500/30 bg-slate-500/10 text-slate-500";
+            const paymentStatus = PAYMENT_STATUS[sale.paymentStatus];
+            const paymentStatusLabel = paymentStatus
+              ? t(paymentStatus.labelKey)
+              : sale.paymentStatus;
+            const paymentStatusClass =
+              paymentStatus?.className ??
+              "border-slate-500/30 bg-slate-500/10 text-slate-500";
             return (
               <div key={sale.id} className="px-5 py-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -163,19 +172,20 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                       {sale.saleNumber}
                     </p>
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                      {formatDateVE(sale.issueDate)} · {sale.items?.length ?? 0} línea(s)
+                      {formatDateVE(sale.issueDate)} · {sale.items?.length ?? 0}{" "}
+                      {t("common.ux.purchases.lines")}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${saleStatus.className}`}
+                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${saleStatusClass}`}
                     >
-                      {saleStatus.label}
+                      {saleStatusLabel}
                     </span>
                     <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${paymentStatus.className}`}
+                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${paymentStatusClass}`}
                     >
-                      {paymentStatus.label}
+                      {paymentStatusLabel}
                     </span>
                     <span className="font-mono text-sm font-semibold tabular-nums text-[#111018] dark:text-slate-100">
                       {formatMoneyUSD(Number(sale.totalUSD))}
@@ -185,7 +195,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
 
                 {Number(sale.waivedUSD ?? 0) > 0 ? (
                   <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                    Exonerado ${Number(sale.waivedUSD).toFixed(2)}
+                    {t("common.ux.purchases.waived")} ${Number(sale.waivedUSD).toFixed(2)}
                     {sale.waiveReason ? ` · ${sale.waiveReason}` : ""}
                   </p>
                 ) : null}

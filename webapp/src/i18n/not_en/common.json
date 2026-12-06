@@ -304,5 +304,44 @@
         "created": "Permission Created",
         "updated": "Permission Updated",
         "deleted": "Permission Deleted"
+    },
+    "ux": {
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "equivalents_prefix": "Equivalent to",
+        "receivables": {
+            "title": "Accounts receivable",
+            "empty_title": "No open balances",
+            "empty_description": "Every sale for this client is settled.",
+            "amount": "Payment amount",
+            "method": "Method",
+            "date": "Date",
+            "exonerate": "Waive",
+            "concept": "Reason (optional)",
+            "cancel": "Cancel",
+            "pending": "owes",
+            "paid": "paid",
+            "total": "total",
+            "apply": "It will be applied as",
+            "full": "full",
+            "partial": "partial",
+            "overpay": "The payment exceeds the total debt",
+            "missing_rates": "No exchange rate available to convert",
+            "submit": "Pay",
+            "note": "A payment settles the oldest sales first and the rest moves to the next one."
+        },
+        "purchases": {
+            "title": "Client purchases",
+            "empty_title": "No purchases yet",
+            "empty_description": "When the client buys, the detail and photos will show here.",
+            "completed": "Completed",
+            "cancelled": "Cancelled",
+            "paid": "Paid",
+            "partial": "Partial",
+            "unpaid": "Unpaid",
+            "waived": "Waived",
+            "lines": "line(s)",
+            "count": "{count} purchase(s) · {items} item(s)"
+        }
     }
 }

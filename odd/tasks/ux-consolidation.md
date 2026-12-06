@@ -45,7 +45,7 @@
 
 ### P2 — long tail
 
-- [ ] **T12** Replace hardcoded Spanish copy that should be i18n.
+- [x] **T12** Centralize the shared UX copy in `common.ux` (es/not_en) and migrate `ConfirmDialog`, `AmountEquivalents` and the client abono/purchases cards.
 - [x] **T13a** Add brand `focus-visible` rings to `Button`, `IconButton` and `Toggle`.
 - [x] **T13b1** Accessible toasts (`role`/`aria-live`), POS search `aria-label` and keyboard focus.
 - [x] **T13b2** Table headers now use `scope="col"` across the app; contrast/targets reviewed where touched.
@@ -69,5 +69,6 @@
 - **2026-12-06 · `95fe0ce`** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
 - **2026-12-06 · `5dd6679`** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
 - **2026-12-06 · `2e9c4af`** — T15: dynamic form renderer aligned with Maison (Input/Textarea/Select/FormField/DynamicForm), debug log removed.
-- **Next**: T12 (i18n) is the only open task.
+- **2026-12-06 · next** — T12: `common.ux` keys in es/not_en; `ConfirmDialog`, `AmountEquivalents` and the client abono/purchases cards use `t()`.
+- **All T01–T15 are complete.**
 

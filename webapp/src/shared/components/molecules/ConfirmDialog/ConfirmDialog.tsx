@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { BTN_GHOST, CARD, CTA_BRASS } from "@/shared/lib/maison-style";
+import { useTranslation } from "@/context/i18n.context";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -30,14 +31,18 @@ export function ConfirmDialog({
   title,
   description,
   children,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel,
+  cancelLabel,
   tone = "primary",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   if (!open) return null;
+
+  const resolvedConfirm = confirmLabel ?? t("common.ux.confirm");
+  const resolvedCancel = cancelLabel ?? t("common.ux.cancel");
 
   return (
     <div
@@ -63,7 +68,7 @@ export function ConfirmDialog({
             disabled={loading}
             className={BTN_GHOST}
           >
-            {cancelLabel}
+            {resolvedCancel}
           </button>
           <button
             type="button"
@@ -74,7 +79,7 @@ export function ConfirmDialog({
             }
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {confirmLabel}
+            {resolvedConfirm}
           </button>
         </div>
       </div>

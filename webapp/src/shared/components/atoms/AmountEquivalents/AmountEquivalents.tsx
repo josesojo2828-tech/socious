@@ -5,6 +5,7 @@ import {
   convertToUSD,
 } from "@/features/products/lib/price-currency";
 import { formatMoneyUSD, formatMoneyVES, formatUSDT } from "@/shared/lib/format";
+import { useTranslation } from "@/context/i18n.context";
 
 export type MoneyCurrency = "USD" | "VES" | "USDT";
 
@@ -28,8 +29,9 @@ export function AmountEquivalents({
   currency,
   rates,
   className,
-  prefix = "Equivale a",
+  prefix,
 }: AmountEquivalentsProps) {
+  const { t } = useTranslation();
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0) return null;
   if (!rates || !(rates.rateBcv > 0)) return null;
@@ -49,7 +51,7 @@ export function AmountEquivalents({
 
   return (
     <p className={className ?? "text-xs text-slate-500 dark:text-slate-400"}>
-      {prefix}{" "}
+      {prefix ?? t("common.ux.equivalents_prefix")}{" "}
       <span className="font-mono tabular-nums">{parts.join(" · ")}</span>
     </p>
   );

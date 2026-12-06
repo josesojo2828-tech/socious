@@ -5,6 +5,7 @@ import { Banknote, Loader2, PlusCircle } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { EmptyState } from "@/shared/components/molecules/EmptyState";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useTranslation } from "@/context/i18n.context";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
@@ -71,6 +72,7 @@ export function ClientAbonoCard({
   onPaid?: () => void;
 }) {
   const { addToast } = useToastStore();
+  const { t } = useTranslation();
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [methods, setMethods] = useState<PaymentOption[]>([]);
@@ -301,7 +303,7 @@ export function ClientAbonoCard({
       <div className={CARD_HEADER}>
         <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
           <Banknote className="h-4 w-4 text-[#b2944a]" />
-          Cuentas por cobrar
+          {t("common.ux.receivables.title")}
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
           {formatMoneyUSD(totalOpen)} · {openSales.length} venta(s)
@@ -316,8 +318,8 @@ export function ClientAbonoCard({
         ) : openSales.length === 0 ? (
           <EmptyState
             icon={Banknote}
-            title="Sin cuentas por cobrar"
-            description="Todas las ventas de este cliente están saldadas."
+            title={t("common.ux.receivables.empty_title")}
+            description={t("common.ux.receivables.empty_description")}
             className="py-6"
           />
         ) : (
@@ -331,18 +333,18 @@ export function ClientAbonoCard({
                         {sale.saleNumber}
                       </p>
                       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {formatDateVE(sale.issueDate)} · total{" "}
+                        {formatDateVE(sale.issueDate)} · {t("common.ux.receivables.total")}{" "}
                         {formatMoneyUSD(Number(sale.totalUSD))}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="font-mono text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-                          debe {formatMoneyUSD(sale.remainingUSD)}
+                          {t("common.ux.receivables.pending")} {formatMoneyUSD(sale.remainingUSD)}
                         </p>
                         {sale.paidUSD > 0 ? (
                           <p className="font-mono text-[10px] text-slate-400">
-                            abonado {formatMoneyUSD(sale.paidUSD)}
+                            {t("common.ux.receivables.paid")} {formatMoneyUSD(sale.paidUSD)}
                           </p>
                         ) : null}
                       </div>
@@ -354,7 +356,7 @@ export function ClientAbonoCard({
                         }}
                         className="shrink-0 text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
                       >
-                        Exonerar
+                        {t("common.ux.receivables.exonerate")}
                       </button>
                     </div>
                   </div>
@@ -364,7 +366,7 @@ export function ClientAbonoCard({
                       <input
                         value={waiverConcept}
                         onChange={(event) => setWaiverConcept(event.target.value)}
-                        placeholder="Concepto (opcional)"
+                        placeholder={t("common.ux.receivables.concept")}
                         maxLength={500}
                         className={`${INPUT} flex-1 min-w-[180px]`}
                       />
@@ -377,7 +379,7 @@ export function ClientAbonoCard({
                         {waiverBusy ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : null}
-                        Exonerar {formatMoneyUSD(sale.remainingUSD)}
+                        {t("common.ux.receivables.exonerate")} {formatMoneyUSD(sale.remainingUSD)}
                       </button>
                       <button
                         type="button"
@@ -388,7 +390,7 @@ export function ClientAbonoCard({
                         }}
                         className="px-3 py-2 text-xs font-semibold text-slate-500 hover:underline"
                       >
-                        Cancelar
+                        {t("common.ux.receivables.cancel")}
                       </button>
                     </div>
                   ) : null}
@@ -399,7 +401,7 @@ export function ClientAbonoCard({
             <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3 space-y-3">
               <div className="flex flex-wrap items-end gap-2">
                 <label className={`${LABEL_SM} font-medium`}>
-                  Monto del abono
+                  {t("common.ux.receivables.amount")}
                   <div className="mt-1 flex items-center gap-2">
                     <DecimalInput
                       mode="money"
@@ -416,7 +418,7 @@ export function ClientAbonoCard({
                 </label>
 
                 <label className={`${LABEL_SM} font-medium`}>
-                  Método
+                  {t("common.ux.receivables.method")}
                   <select
                     value={method}
                     onChange={(event) => {
@@ -428,7 +430,7 @@ export function ClientAbonoCard({
                     className="mt-1 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100"
                   >
                     {methods.length === 0 ? (
-                      <option value="">Cargando…</option>
+                      <option value="">{t("common.status.loading")}</option>
                     ) : (
                       methods.map((option) => (
                         <option key={option.code} value={option.code}>
@@ -440,7 +442,7 @@ export function ClientAbonoCard({
                 </label>
 
                 <label className={`${LABEL_SM} font-medium`}>
-                  Fecha
+                  {t("common.ux.receivables.date")}
                   <input
                     type="date"
                     value={payDate}
@@ -460,7 +462,7 @@ export function ClientAbonoCard({
                   ) : (
                     <PlusCircle className="h-4 w-4" />
                   )}
-                  Abonar
+                  {t("common.ux.receivables.submit")}
                 </button>
               </div>
 
@@ -473,21 +475,21 @@ export function ClientAbonoCard({
 
               {missingRates ? (
                 <p className="text-xs text-amber-700 dark:text-amber-300">
-                  No hay tasa disponible para convertir {currency}: usá USD o
+                  {t("common.ux.receivables.missing_rates")} {currency}: usá USD o
                   cargá la tasa.
                 </p>
               ) : null}
 
               {overpay ? (
                 <p className="text-xs text-red-600 dark:text-red-400">
-                  El abono supera la deuda total ({formatMoneyUSD(totalOpen)}).
+                  {t("common.ux.receivables.overpay")} ({formatMoneyUSD(totalOpen)}).
                 </p>
               ) : null}
 
               {!overpay && allocations.length > 0 ? (
                 <div className="rounded-xl bg-slate-50 dark:bg-slate-950/40 px-3 py-2">
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                    Se aplicará así
+                    {t("common.ux.receivables.apply")}
                   </p>
                   <ul className="space-y-1">
                     {allocations.map((allocation) => (
@@ -506,7 +508,9 @@ export function ClientAbonoCard({
                           }`}
                         >
                           {formatMoneyUSD(allocation.amountUSD)}{" "}
-                          {allocation.full ? "· completa" : "· abono"}
+                          {allocation.full
+                            ? `· ${t("common.ux.receivables.full")}`
+                            : `· ${t("common.ux.receivables.partial")}`}
                         </span>
                       </li>
                     ))}
@@ -515,8 +519,7 @@ export function ClientAbonoCard({
               ) : null}
 
               <p className="text-[11px] text-slate-400">
-                El abono paga primero las ventas más antiguas y el resto pasa a
-                la siguiente.
+                {t("common.ux.receivables.note")}
               </p>
             </div>
           </>
