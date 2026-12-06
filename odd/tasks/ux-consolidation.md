@@ -55,6 +55,6 @@
 
 - **2026-12-06 · `a568b55`** — T01–T06: brass/navy palette, light/dark radii, brand `Button`, consolidated `SectionCard`, POS/Caja shared tokens, `PageShell`/`PageHeader` (Settings + `/dashboard`), `ConfirmDialog` in client/supplier fichas, `format.ts` + tests.
 - **2026-12-06 · `33e2257`** — T07: `SkeletonRows` added on top of the existing `Skeleton`; `EmptyState` + skeleton rows adopted in the client abono/purchases cards.
-- **2026-12-06 · next commit** — T05b1/T09/T11: `PageHeader` in supplier/client fichas + new supplier/product pages, `Tabs` default `lifted`, and every `window.confirm` replaced by `useConfirm` + `ConfirmDialog`.
+- **2026-12-06 · `476879b`** — T05b1/T09/T11: `PageHeader` in supplier/client fichas + new supplier/product pages, `Tabs` default `lifted`, and every `window.confirm` replaced by `useConfirm` + `ConfirmDialog`.
 - **Next**: T05b2 (remaining page headers), T08b (format adoption), T10 (terminology), then P2.
 
