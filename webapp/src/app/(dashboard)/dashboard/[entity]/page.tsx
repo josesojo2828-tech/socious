@@ -108,10 +108,6 @@ interface EntityConfig {
   renderRow: (item: CrudItem) => ReactNode;
 }
 
-/** Cuerpo de INPUT para controles en línea (sin el ancho completo). */
-const INLINE_INPUT =
-  "rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100";
-
 interface GenericCrudPageProps {
   entity?: string;
 }
@@ -736,34 +732,56 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
         )}
       </div>
 
-      {/* TOOLBAR GENÉRICO */}
-      <div className={`rounded-2xl p-4 ${GLASS}`}>
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" size={18} />
-            <input
-              type="text"
-              placeholder={`${t('dashboard.entities.common.search_in')} ${ensureString(config.title)}...`}
-              className={`pl-10 pr-4 py-2 ${INPUT}`}
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPage(1);
-              }}
-            />
+      {/* TOOLBAR / FILTROS */}
+      <div className={`rounded-2xl p-4 sm:p-5 space-y-4 ${GLASS}`}>
+        <div className="flex flex-col md:flex-row md:items-end gap-3">
+          <div className="flex-1 min-w-0">
+            <label
+              htmlFor="entity-search"
+              className={`${LABEL_SM} mb-1 font-semibold uppercase tracking-wider`}
+            >
+              Buscar
+            </label>
+            <div className="relative">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={18}
+              />
+              <input
+                id="entity-search"
+                type="text"
+                placeholder={`${t('dashboard.entities.common.search_in')} ${ensureString(config.title)}...`}
+                className={`pl-10 ${INPUT}`}
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-3 w-full md:w-auto justify-end">
-            <div className="flex items-center gap-2">
-              <Filter size={16} className="text-slate-400 dark:text-slate-500" />
+          <div className="w-full md:w-56">
+            <label
+              htmlFor="entity-status"
+              className={`${LABEL_SM} mb-1 font-semibold uppercase tracking-wider`}
+            >
+              Estado
+            </label>
+            <div className="relative">
+              <Filter
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={16}
+              />
               <select
-                className={INLINE_INPUT}
+                id="entity-status"
+                className={`pl-9 ${INPUT}`}
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
               >
-                <option value="">Todos los Estados</option>
+                <option value="">Todos los estados</option>
                 {entity === 'users' && (
                   <>
                     <option value="ACTIVE">Activo</option>
@@ -787,80 +805,98 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
             </div>
           </div>
         </div>
-      </div>
 
-      {/* FILTROS AVANZADOS DE USUARIOS */}
-      {entity === "users" && (
-        <div className={`rounded-2xl p-4 flex flex-col gap-4 ${GLASS}`}>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`${LABEL_SM} mr-1 font-semibold uppercase tracking-wider`}>
-              Tipo de usuario
-            </span>
-            {permitOptions.length === 0 ? (
-              <span className="text-xs text-slate-400 dark:text-slate-500">Cargando roles...</span>
-            ) : (
-              permitOptions.map((permit) => {
-                const active = permitNames.includes(permit.name);
-                return (
-                  <button
-                    key={permit.name}
-                    type="button"
-                    onClick={() => {
-                      setPage(1);
-                      setPermitNames((prev) =>
-                        prev.includes(permit.name)
-                          ? prev.filter((name) => name !== permit.name)
-                          : [...prev, permit.name],
-                      );
-                    }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#1a2a46] bg-[#1a2a46] text-[#f0ede4]"
-                        : "border-[#1a2a46]/15 bg-transparent text-[#1a2a46]/70 hover:border-[#b2944a]/60 hover:text-[#1a2a46] dark:border-white/15 dark:text-slate-300"
-                    }`}
-                  >
-                    {permit.label}
-                  </button>
-                );
-              })
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
-              <span className={`${LABEL_SM} font-semibold uppercase tracking-wider`}>
-                Correo verificado
-              </span>
-              <select
-                className={INLINE_INPUT}
-                value={emailVerified}
-                onChange={(e) => {
-                  setEmailVerified(e.target.value as "" | "true" | "false");
-                  setPage(1);
-                }}
-              >
-                <option value="">Todos</option>
-                <option value="true">Verificado</option>
-                <option value="false">No verificado</option>
-              </select>
+        {/* FILTROS AVANZADOS DE USUARIOS */}
+        {entity === "users" && (
+          <div className="border-t border-[#1a2a46]/10 dark:border-white/10 pt-4 space-y-4">
+            <div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className={`${LABEL_SM} font-semibold uppercase tracking-wider`}>
+                  Tipo de usuario
+                </span>
+                {permitNames.length > 0 ? (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8e7538] dark:text-[#d8c084]">
+                    {permitNames.length} seleccionado(s)
+                  </span>
+                ) : null}
+              </div>
+              {permitOptions.length === 0 ? (
+                <span className="text-xs text-slate-400 dark:text-slate-500">
+                  Cargando roles...
+                </span>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {permitOptions.map((permit) => {
+                    const active = permitNames.includes(permit.name);
+                    return (
+                      <button
+                        key={permit.name}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setPage(1);
+                          setPermitNames((prev) =>
+                            prev.includes(permit.name)
+                              ? prev.filter((name) => name !== permit.name)
+                              : [...prev, permit.name],
+                          );
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-[var(--brand-accent-contrast)]"
+                            : "border-[#1a2a46]/15 bg-transparent text-[#1a2a46]/70 hover:border-[var(--brand-primary)]/60 hover:text-[#1a2a46] dark:border-white/15 dark:text-slate-300 dark:hover:text-slate-100"
+                        }`}
+                      >
+                        {active ? <Check size={12} /> : null}
+                        {permit.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            {(permitNames.length > 0 || emailVerified !== "") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPermitNames([]);
-                  setEmailVerified("");
-                  setPage(1);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-red-600 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition-colors cursor-pointer dark:text-red-400"
-              >
-                <X size={14} /> Limpiar filtros
-              </button>
-            )}
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="w-full sm:w-56">
+                <label
+                  htmlFor="entity-email-verified"
+                  className={`${LABEL_SM} mb-1 font-semibold uppercase tracking-wider`}
+                >
+                  Correo verificado
+                </label>
+                <select
+                  id="entity-email-verified"
+                  className={INPUT}
+                  value={emailVerified}
+                  onChange={(e) => {
+                    setEmailVerified(e.target.value as "" | "true" | "false");
+                    setPage(1);
+                  }}
+                >
+                  <option value="">Todos</option>
+                  <option value="true">Verificado</option>
+                  <option value="false">No verificado</option>
+                </select>
+              </div>
+
+              {(permitNames.length > 0 || emailVerified !== "" || statusFilter !== "") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPermitNames([]);
+                    setEmailVerified("");
+                    setStatusFilter("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-500/20 cursor-pointer dark:text-red-400"
+                >
+                  <X size={14} /> Limpiar filtros
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* ERROR MESSAGE */}
       {error && (
