@@ -68,6 +68,6 @@
 - **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
 - **2026-12-06 · `95fe0ce`** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
 - **2026-12-06 · `5dd6679`** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
-- **2026-12-06 · next** — T15: dynamic form renderer aligned with Maison (Input/Textarea/Select/FormField/DynamicForm), debug log removed.
+- **2026-12-06 · `2e9c4af`** — T15: dynamic form renderer aligned with Maison (Input/Textarea/Select/FormField/DynamicForm), debug log removed.
 - **Next**: T12 (i18n) is the only open task.
 
