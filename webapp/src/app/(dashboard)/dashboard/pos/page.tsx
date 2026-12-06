@@ -938,6 +938,7 @@ export default function PosPage() {
               <Search className="h-4 w-4 text-slate-500 dark:text-slate-400" />
               <input
                 type="search"
+                aria-label="Buscar productos"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar por nombre, SKU o código…"

@@ -47,8 +47,10 @@
 
 - [ ] **T12** Replace hardcoded Spanish copy that should be i18n.
 - [x] **T13a** Add brand `focus-visible` rings to `Button`, `IconButton` and `Toggle`.
-- [ ] **T13b** Full accessibility pass: aria-labels, contrast, 40px targets.
-- [ ] **T14** Responsive pass: POS, Caja, lists and tables (card mode on mobile).
+- [x] **T13b1** Accessible toasts (`role`/`aria-live`), POS search `aria-label` and keyboard focus.
+- [ ] **T13b2** Full aria-label/contrast/40px target audit.
+- [x] **T14a** Horizontal scroll for the meat tables and the POS search label.
+- [ ] **T14b** Mobile card mode for the remaining wide tables (analytics, imports, modals).
 - [ ] **T15** Migrate the remaining `DynamicRenderForm` screens to shared fields.
 
 ## Log
@@ -64,5 +66,6 @@
 - **2026-12-06 · `244b91b`** — T05c1/T08b1: `PageHeader` in admin/organizations, admin/settings, admin/countries, wallet and profile; brand palette in admin settings; client cards use the shared money/date helpers.
 - **2026-12-06 · `70526fa`** — T05c2/T08b2: Subscription header migrated; supplier and purchase screens use `formatMoneyUSD` (local formatters removed).
 - **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
-- **Next**: P2 — accessibility (T13b), responsive (T14), i18n (T12) and `DynamicRenderForm` (T15).
+- **2026-12-06 · next** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
+- **Next**: P2 — T13b2 (full a11y), T14b (mobile tables), T12 (i18n), T15 (`DynamicRenderForm`).
 
