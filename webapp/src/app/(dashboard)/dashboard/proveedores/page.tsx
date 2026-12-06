@@ -9,6 +9,7 @@ import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
+import { formatMoneyUSD } from "@/shared/lib/format";
 import {
   BRASS_DOT,
   CARD,
@@ -29,10 +30,6 @@ interface Paged<T> {
   list: T[];
   total: number;
   totalPages: number;
-}
-
-function formatUSD(value: number): string {
-  return `$${value.toFixed(2)}`;
 }
 
 /**
@@ -158,7 +155,7 @@ export default function SuppliersPage() {
             Por pagar (página)
           </p>
           <p className="mt-2 font-mono text-2xl tabular-nums text-amber-600 dark:text-amber-400">
-            {formatUSD(totalPending)}
+            {formatMoneyUSD(totalPending)}
           </p>
         </div>
       </div>
@@ -237,7 +234,7 @@ export default function SuppliersPage() {
                           : "text-slate-500 dark:text-slate-400"
                       }`}
                     >
-                      {formatUSD(pending)}
+                      {formatMoneyUSD(pending)}
                     </td>
                   </tr>
                 );

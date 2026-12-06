@@ -8,6 +8,7 @@ import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
+import { formatMoneyUSD } from "@/shared/lib/format";
 import {
   BRASS_DOT,
   CARD,
@@ -47,10 +48,6 @@ const PAYMENT_TONE: Record<PurchasePaymentStatus, string> = {
   PARTIAL: "bg-amber-500/10 text-amber-600 border-amber-500/20",
   PAID: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
 };
-
-function money(value: string | number): string {
-  return `$${Number(value).toFixed(2)}`;
-}
 
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
@@ -194,7 +191,7 @@ export default function PurchasesPage() {
             Compras del mes en página
           </p>
           <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
-            {money(monthTotalUSD)}
+            {formatMoneyUSD(monthTotalUSD)}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {monthRows.length} factura{monthRows.length === 1 ? "" : "s"} ·
@@ -206,7 +203,7 @@ export default function PurchasesPage() {
             Pendientes de pago en página
           </p>
           <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
-            {money(openUnpaidUSD)}
+            {formatMoneyUSD(openUnpaidUSD)}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {openRows.length} factura{openRows.length === 1 ? "" : "s"} sin
@@ -291,7 +288,7 @@ export default function PurchasesPage() {
                       {new Date(purchase.issueDate).toLocaleDateString("es-VE")}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
-                      {money(purchase.totalUSD)}
+                      {formatMoneyUSD(purchase.totalUSD)}
                     </td>
                     <td className="px-4 py-2.5">
                       <span

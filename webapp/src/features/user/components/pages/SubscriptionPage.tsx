@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { UserEndpoints } from '../../services/user.endpoints';
 import { useModalStore } from '@/shared/store/ui/useModalStore';
-import { Text } from '@/shared/components/atoms/Text';
+import { PageHeader } from '@/shared/components/organisms/PageShell';
 import { useUniqueObject } from '@/shared/hooks/crud/useUniqueObject';
 import { Subscription } from '@/types/backend/schema.types';
 import { ScreenPlans } from '../subscription/ScreenPlans';
@@ -133,9 +133,7 @@ function NutritionistSubscriptionPage() {
 
   return loading ? <div>{t('common.status.loading')}</div> : (
     <div className="w-full max-w-6xl mx-auto p-6 md:p-8 space-y-10 animate-fade-in">
-      <div className="flex flex-col gap-2">
-        <Text as={'h2'} variant={'h1'}>{t('common.subscription.title')}</Text>
-      </div>
+      <PageHeader eyebrow="Cuenta" title={t('common.subscription.title')} />
 
       {renderStatusAlert()}
 
@@ -321,16 +319,17 @@ function ClinicSubscriptionSelection() {
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 md:p-8 space-y-8 animate-fade-in">
-      <div className="flex flex-col gap-2">
-        <Text as={'h2'} variant={'h1'}>
-          Su plan
-        </Text>
-        <p className="text-base-content/70 text-sm">
-          Elegí el plan para <strong>{activeWorkspace?.name}</strong>. La
-          suscripción habilita los módulos del negocio y los asientos del
-          equipo.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Cuenta · Plan"
+        title="Su plan"
+        description={
+          <>
+            Elegí el plan para <strong>{activeWorkspace?.name}</strong>. La
+            suscripción habilita los módulos del negocio y los asientos del
+            equipo.
+          </>
+        }
+      />
 
       {/* Current Subscription Info */}
       {activeWorkspace?.subscriptionStatus && activeWorkspace.subscriptionStatus !== 'NONE' && (

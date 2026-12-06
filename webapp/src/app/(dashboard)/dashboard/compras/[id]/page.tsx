@@ -31,6 +31,7 @@ import {
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
+import { formatMoneyUSD } from "@/shared/lib/format";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { isImageInvoiceKey } from "@/features/purchases/lib/purchase-invoice";
@@ -60,10 +61,6 @@ const PAYMENT_TONE: Record<PurchasePaymentStatus, string> = {
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
-}
-
-function money(value: string | number): string {
-  return `$${Number(value).toFixed(2)}`;
 }
 
 function apiMessage(error: unknown, fallback: string): string {
@@ -513,7 +510,7 @@ export default function PurchaseDetailPage() {
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-slate-500 dark:text-slate-400">Total</span>
               <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
-                {money(total)}
+                {formatMoneyUSD(total)}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-3">
@@ -521,7 +518,7 @@ export default function PurchaseDetailPage() {
                 Pagado
               </span>
               <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
-                {money(paid)}
+                {formatMoneyUSD(paid)}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-2">
@@ -529,7 +526,7 @@ export default function PurchaseDetailPage() {
                 Pendiente
               </span>
               <span className="font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
-                {money(outstanding)}
+                {formatMoneyUSD(outstanding)}
               </span>
             </div>
           </div>
@@ -573,10 +570,10 @@ export default function PurchaseDetailPage() {
                     {Number(item.quantity)}
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                    {money(item.unitCostUSD)}
+                    {formatMoneyUSD(item.unitCostUSD)}
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
-                    {money(item.totalUSD)}
+                    {formatMoneyUSD(item.totalUSD)}
                   </td>
                 </tr>
               ))}
@@ -588,7 +585,7 @@ export default function PurchaseDetailPage() {
             Total
           </span>
           <span className="font-mono tabular-nums font-semibold text-[#111018] dark:text-slate-100">
-            {money(total)}
+            {formatMoneyUSD(total)}
           </span>
         </div>
       </div>
@@ -601,7 +598,7 @@ export default function PurchaseDetailPage() {
               Pago
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-              Saldo pendiente {money(outstanding)}
+              Saldo pendiente {formatMoneyUSD(outstanding)}
             </span>
           </div>
           <form onSubmit={submitPayment} className="grid gap-3 sm:grid-cols-2">
@@ -698,7 +695,7 @@ export default function PurchaseDetailPage() {
                   ) : null}
                 </span>
                 <span className="font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
-                  {money(payment.amountUSD)}
+                  {formatMoneyUSD(payment.amountUSD)}
                 </span>
               </li>
             ))}

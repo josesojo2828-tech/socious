@@ -26,6 +26,7 @@ import { Tabs } from "@/shared/components/organisms/Tabs";
 import type { TabEntry } from "@/shared/components/organisms/Tabs/Tabs.types";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
+import { formatMoneyUSD } from "@/shared/lib/format";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -53,10 +54,6 @@ import type {
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
   return maybe?.response?.data?.message || fallback;
-}
-
-function formatUSD(value: number): string {
-  return `$${value.toFixed(2)}`;
 }
 
 function IdentityRow({
@@ -503,7 +500,7 @@ export default function SupplierDetailPage() {
                       Total comprado
                     </span>
                     <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
-                      {formatUSD(Number(balance.totalUSD))}
+                      {formatMoneyUSD(Number(balance.totalUSD))}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
@@ -511,7 +508,7 @@ export default function SupplierDetailPage() {
                       Pagado
                     </span>
                     <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
-                      {formatUSD(Number(balance.paidUSD))}
+                      {formatMoneyUSD(Number(balance.paidUSD))}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-2">
@@ -519,7 +516,7 @@ export default function SupplierDetailPage() {
                       Pendiente
                     </span>
                     <span className="font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
-                      {formatUSD(Number(balance.currentBalanceUSD))}
+                      {formatMoneyUSD(Number(balance.currentBalanceUSD))}
                     </span>
                   </div>
                 </div>
@@ -820,7 +817,7 @@ export default function SupplierDetailPage() {
                     Sumar al inventario ahora
                   </label>
                   <p className="font-mono text-base font-semibold text-[#111018] dark:text-slate-100">
-                    Total: {formatUSD(incomeTotal)}
+                    Total: {formatMoneyUSD(incomeTotal)}
                   </p>
                 </div>
 
@@ -907,7 +904,7 @@ export default function SupplierDetailPage() {
                           )}
                         </td>
                         <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
-                          {formatUSD(Number(purchase.totalUSD))}
+                          {formatMoneyUSD(Number(purchase.totalUSD))}
                         </td>
                         <td className="px-4 py-2.5">
                           <span
