@@ -37,6 +37,7 @@ export function CategoriesPanel() {
   const [loading, setLoading] = useState<boolean>(true);
   const [name, setName] = useState<string>("");
   const [saving, setSaving] = useState<boolean>(false);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
   const fetchList = useCallback(async () => {
     setLoading(true);
@@ -79,17 +80,32 @@ export function CategoriesPanel() {
     }
   };
 
+  const setActive = (id: string, isActive: boolean) =>
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, isActive } : row)),
+    );
+
   const toggleActive = async (category: CategoryNode) => {
+    const next = !category.isActive;
+    // Optimista: solo cambia esta fila; la lista no se recarga.
+    setActive(category.id, next);
+    setPendingIds((current) => new Set(current).add(category.id));
     try {
       await api.patch(CategoryEndpoints.detail(category.id), {
-        isActive: !category.isActive,
+        isActive: next,
       });
-      void fetchList();
     } catch (error) {
+      setActive(category.id, category.isActive);
       addToast({
         type: "error",
         title: "Categorías",
         message: apiMessage(error, "No se pudo actualizar la categoría."),
+      });
+    } finally {
+      setPendingIds((current) => {
+        const updated = new Set(current);
+        updated.delete(category.id);
+        return updated;
       });
     }
   };
@@ -156,6 +172,7 @@ export function CategoriesPanel() {
               <div className="flex items-center gap-3 shrink-0">
                 <Toggle
                   checked={category.isActive}
+                  disabled={pendingIds.has(category.id)}
                   onChange={() => void toggleActive(category)}
                 />
                 {!category.isSystem ? (

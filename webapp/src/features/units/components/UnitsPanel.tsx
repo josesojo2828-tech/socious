@@ -31,6 +31,7 @@ export function UnitsPanel() {
   const [abbreviation, setAbbreviation] = useState<string>("");
   const [kind, setKind] = useState<UnitKind>("COUNT");
   const [saving, setSaving] = useState<boolean>(false);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
   const fetchList = useCallback(async () => {
     setLoading(true);
@@ -84,17 +85,30 @@ export function UnitsPanel() {
     }
   };
 
+  const setActive = (id: string, active: boolean) =>
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, active } : row)),
+    );
+
   const toggleActive = async (unit: UnitOfMeasure) => {
+    const next = !unit.active;
+    // Optimista: solo cambia esta fila; la lista no se recarga.
+    setActive(unit.id, next);
+    setPendingIds((current) => new Set(current).add(unit.id));
     try {
-      await api.patch(UnitEndpoints.detail(unit.id), {
-        active: !unit.active,
-      });
-      void fetchList();
+      await api.patch(UnitEndpoints.detail(unit.id), { active: next });
     } catch (error) {
+      setActive(unit.id, unit.active);
       addToast({
         type: "error",
         title: "Unidades",
         message: apiMessage(error, "No se pudo actualizar la unidad."),
+      });
+    } finally {
+      setPendingIds((current) => {
+        const updated = new Set(current);
+        updated.delete(unit.id);
+        return updated;
       });
     }
   };
@@ -185,6 +199,7 @@ export function UnitsPanel() {
               <div className="flex items-center gap-3 shrink-0">
                 <Toggle
                   checked={unit.active}
+                  disabled={pendingIds.has(unit.id)}
                   onChange={() => void toggleActive(unit)}
                 />
                 {unit.organizationId !== null ? (

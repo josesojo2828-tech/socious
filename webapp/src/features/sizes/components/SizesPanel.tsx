@@ -26,6 +26,7 @@ export function SizesPanel() {
   const [label, setLabel] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
   const fetchList = useCallback(async () => {
     setLoading(true);
@@ -73,17 +74,30 @@ export function SizesPanel() {
     }
   };
 
+  const setActive = (id: string, active: boolean) =>
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, active } : row)),
+    );
+
   const toggleActive = async (size: ProductSize) => {
+    const next = !size.active;
+    // Optimista: solo cambia esta fila; la lista no se recarga.
+    setActive(size.id, next);
+    setPendingIds((current) => new Set(current).add(size.id));
     try {
-      await api.patch(SizeEndpoints.detail(size.id), {
-        active: !size.active,
-      });
-      void fetchList();
+      await api.patch(SizeEndpoints.detail(size.id), { active: next });
     } catch (error) {
+      setActive(size.id, size.active);
       addToast({
         type: "error",
         title: "Tallas",
         message: apiMessage(error, "No se pudo actualizar la talla."),
+      });
+    } finally {
+      setPendingIds((current) => {
+        const updated = new Set(current);
+        updated.delete(size.id);
+        return updated;
       });
     }
   };
@@ -152,6 +166,7 @@ export function SizesPanel() {
                   <>
                     <Toggle
                       checked={size.active}
+                      disabled={pendingIds.has(size.id)}
                       onChange={() => void toggleActive(size)}
                     />
                     <button
