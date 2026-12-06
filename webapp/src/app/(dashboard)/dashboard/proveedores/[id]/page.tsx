@@ -116,6 +116,8 @@ export default function SupplierDetailPage() {
   const [busy, setBusy] = useState<boolean>(false);
   const [supplied, setSupplied] = useState<Product[]>([]);
   const [candidates, setCandidates] = useState<Product[]>([]);
+  const [linkQuery, setLinkQuery] = useState<string>("");
+  const [linkSelection, setLinkSelection] = useState<string[]>([]);
 
   // --- Cuentas por pagar / ingreso de mercancía -----------------------------
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -316,21 +318,27 @@ export default function SupplierDetailPage() {
     })();
   };
 
-  const linkProduct = (productId: string) => {
-    if (!supplierId) return;
+  const linkProducts = (productIds: string[]) => {
+    if (!supplierId || productIds.length === 0) return;
     setBusy(true);
     void (async () => {
       try {
         const { data } = await apiClient.post<Product[]>(
           SupplierEndpoints.suppliedProducts(supplierId),
-          { productIds: [productId] },
+          { productIds },
         );
         setSupplied(data);
-        setCandidates((rows) => rows.filter((row) => row.id !== productId));
+        setCandidates((rows) =>
+          rows.filter((row) => !productIds.includes(row.id)),
+        );
+        setLinkSelection([]);
         addToast({
           type: "success",
           title: "Proveedores",
-          message: "Producto vinculado.",
+          message:
+            productIds.length === 1
+              ? "Producto vinculado."
+              : `${productIds.length} productos vinculados.`,
         });
       } catch (linkError) {
         addToast({
@@ -555,7 +563,8 @@ export default function SupplierDetailPage() {
 
           {supplied.length === 0 ? (
             <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-              Todavía no hay productos vinculados con este proveedor.
+              Todavía no hay productos vinculados con este proveedor. Elegí
+              del catálogo de abajo los que te provee.
             </p>
           ) : (
             <ul className="mb-4 divide-y divide-[#1b1d21]/10 dark:divide-white/10">
@@ -586,40 +595,79 @@ export default function SupplierDetailPage() {
             </ul>
           )}
 
-          <div className="flex flex-wrap items-end gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
-            <label className="block text-xs text-slate-500 dark:text-slate-400 flex-1 min-w-[220px]">
-              Agregar producto
-              <select
-                id="link-product"
-                defaultValue=""
-                className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
-              >
-                <option value="" disabled>
-                  {candidates.length === 0
-                    ? "Todos los productos ya tienen proveedor"
-                    : "Elegí un producto…"}
-                </option>
-                {candidates.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name} ({product.sku})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              disabled={busy || candidates.length === 0}
-              onClick={() => {
-                const select = document.getElementById(
-                  "link-product",
-                ) as HTMLSelectElement | null;
-                const productId = select?.value;
-                if (productId) linkProduct(productId);
-              }}
-              className="rounded-xl bg-[#b2944a] hover:bg-[#bf9f54] text-[#111018] font-semibold px-4 py-2 text-sm disabled:opacity-50 transition-colors shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)]"
-            >
-              Vincular
-            </button>
+          <div className="border-t border-[#1a2a46]/10 dark:border-white/10 pt-4 space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+                Productos del catálogo
+              </p>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                {linkSelection.length} elegido(s)
+              </span>
+            </div>
+
+            {candidates.length === 0 ? (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Todos los productos del catálogo ya están vinculados a un
+                proveedor.
+              </p>
+            ) : (
+              <>
+                <input
+                  type="search"
+                  value={linkQuery}
+                  onChange={(event) => setLinkQuery(event.target.value)}
+                  placeholder="Buscar producto por nombre o SKU…"
+                  className={`${INPUT}`}
+                />
+                <ul className="max-h-64 overflow-y-auto rounded-xl border border-[#1a2a46]/10 dark:border-white/10 divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+                  {candidates
+                    .filter((product) => {
+                      const term = linkQuery.trim().toLowerCase();
+                      if (!term) return true;
+                      return `${product.name} ${product.sku}`
+                        .toLowerCase()
+                        .includes(term);
+                    })
+                    .map((product) => (
+                      <li
+                        key={product.id}
+                        className="flex items-center gap-3 px-3 py-2"
+                      >
+                        <input
+                          type="checkbox"
+                          className="accent-[#b2944a]"
+                          checked={linkSelection.includes(product.id)}
+                          onChange={(event) =>
+                            setLinkSelection((current) =>
+                              event.target.checked
+                                ? [...current, product.id]
+                                : current.filter((id) => id !== product.id),
+                            )
+                          }
+                        />
+                        <span className="flex-1 min-w-0 text-sm text-[#111018] dark:text-slate-100 truncate">
+                          {product.name}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                          {product.sku}
+                        </span>
+                        <span className="hidden sm:inline font-mono text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                          {Number(product.stock)} {product.unit}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+                <button
+                  type="button"
+                  disabled={busy || linkSelection.length === 0}
+                  onClick={() => linkProducts(linkSelection)}
+                  className={`px-4 py-2 text-sm ${CTA_BRASS}`}
+                >
+                  <Check className="h-4 w-4" />
+                  Vincular seleccionados
+                </button>
+              </>
+            )}
           </div>
         </div>
       ),
