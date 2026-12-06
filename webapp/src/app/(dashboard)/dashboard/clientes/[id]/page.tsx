@@ -20,6 +20,7 @@ import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import type { Client, ClientBalance } from "@/features/clients/types/client.type";
 import { balanceState } from "@/features/clients/lib/client-form";
 import { clientSections } from "@/features/clients/lib/client-detail";
+import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -58,9 +59,9 @@ export default function ClientDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!clientId) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const { data } = await apiClient.get<Client>(
@@ -252,6 +253,8 @@ export default function ClientDetailPage() {
           </div>
         </div>
       </div>
+
+      <ClientAbonoCard clientId={client.id} onPaid={() => void load(true)} />
 
       {/* Secciones de la ficha */}
       <div className="grid gap-4 sm:grid-cols-2">
