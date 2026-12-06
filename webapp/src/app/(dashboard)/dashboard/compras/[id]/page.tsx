@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
@@ -126,6 +127,7 @@ export default function PurchaseDetailPage() {
   const params = useParams();
   const purchaseId = params?.id as string | undefined;
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
 
   const [purchase, setPurchase] = useState<Purchase | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -264,11 +266,16 @@ export default function PurchaseDetailPage() {
     );
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     if (!purchase) return;
-    const confirmed = window.confirm(
-      `¿Anular ${purchase.purchaseNumber}? La compra queda cancelada y no se puede deshacer.`,
-    );
+    const confirmed = await confirm({
+      title: `¿Anular ${purchase.purchaseNumber}?`,
+      description:
+        "La compra queda cancelada y no se puede deshacer.",
+      tone: "danger",
+      confirmLabel: "Anular compra",
+      cancelLabel: "Volver",
+    });
     if (!confirmed) return;
     void runAction(
       () => apiClient.post(PurchaseEndpoints.cancel(purchase.id)),
@@ -706,6 +713,7 @@ export default function PurchaseDetailPage() {
           cuenta por pagar del proveedor
         </p>
       </div>
+      {dialog}
     </div>
   );
 }

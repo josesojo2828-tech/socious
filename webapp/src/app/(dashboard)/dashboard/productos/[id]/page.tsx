@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import {
   BRASS_DOT,
@@ -111,6 +112,7 @@ export default function ProductDetailPage() {
   const params = useParams();
   const productId = params?.id as string | undefined;
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const router = useRouter();
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
 
@@ -176,9 +178,13 @@ export default function ProductDetailPage() {
 
   const handleDelete = async (): Promise<void> => {
     if (!product) return;
-    const confirmed = window.confirm(
-      `¿Eliminar ${product.name}? Si tiene ventas o compras el backend lo va a negar.`,
-    );
+    const confirmed = await confirm({
+      title: `¿Eliminar ${product.name}?`,
+      description:
+        "Si tiene ventas o compras el backend va a rechazar la eliminación.",
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
     if (!confirmed) return;
     setBusy(true);
     try {
@@ -523,6 +529,7 @@ export default function ProductDetailPage() {
         </section>
       )}
 
+      {dialog}
     </div>
   );
 }

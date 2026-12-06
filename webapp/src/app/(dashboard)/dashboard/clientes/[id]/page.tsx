@@ -23,14 +23,13 @@ import { clientSections } from "@/features/clients/lib/client-detail";
 import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
 import { ClientPurchasesCard } from "@/features/clients/components/ClientPurchasesCard";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   BTN_GHOST,
   CARD,
   CARD_HEADER,
   CTA_NAVY,
-  EYEBROW,
-  PAGE_TITLE,
 } from "@/shared/lib/maison-style";
 
 function apiMessage(error: unknown, fallback: string): string {
@@ -153,18 +152,9 @@ export default function ClientDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <button
-        type="button"
-        className={`${BTN_GHOST} self-start`}
-        onClick={() => router.push("/dashboard/clientes")}
-      >
-        <ArrowLeft className="h-4 w-4" /> Volver a clientes
-      </button>
-
-      {/* Encabezado Maison: eyebrow + identidad + acciones */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">Clientes</span>
             <span className={BRASS_DOT} />
             <span>Ficha</span>
@@ -176,30 +166,35 @@ export default function ClientDetailPage() {
                 </span>
               </>
             ) : null}
-          </div>
-          <h1 className={`${PAGE_TITLE} truncate`}>{client.name}</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 font-mono">
-            {client.taxId ?? "sin documento"}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={CTA_NAVY + " h-11 px-4 text-sm"}
-            onClick={() => router.push(`/dashboard/clientes/${client.id}/editar`)}
-          >
-            <Pencil className="h-4 w-4" /> Editar
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-300/60 dark:border-red-500/40 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-50"
-          >
-            <Trash2 className="h-4 w-4" /> Eliminar
-          </button>
-        </div>
-      </header>
+          </>
+        }
+        title={client.name}
+        description={
+          <span className="font-mono">{client.taxId ?? "sin documento"}</span>
+        }
+        back={{ href: "/dashboard/clientes", label: "Volver a clientes" }}
+        actions={
+          <>
+            <button
+              type="button"
+              className={CTA_NAVY + " h-11 px-4 text-sm"}
+              onClick={() =>
+                router.push(`/dashboard/clientes/${client.id}/editar`)
+              }
+            >
+              <Pencil className="h-4 w-4" /> Editar
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-300/60 dark:border-red-500/40 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" /> Eliminar
+            </button>
+          </>
+        }
+      />
 
       {/* Saldo como héroe (S3: énfasis en crédito) */}
       <div className="relative overflow-hidden rounded-3xl bg-[#1a2a46] p-6 sm:p-7 text-[#f0ede4]">

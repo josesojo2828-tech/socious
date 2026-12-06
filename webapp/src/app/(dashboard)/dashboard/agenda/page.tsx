@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import {
   BADGE,
   BTN_GHOST,
@@ -105,6 +106,7 @@ function dayNumber(dateISO: string): number {
  */
 export default function StudioAgendaPage() {
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const [view, setView] = useState<AgendaView>("month");
   const [date, setDate] = useState<string>(() => todayISO());
   const [stations, setStations] = useState<StudioStation[]>([]);
@@ -282,7 +284,13 @@ export default function StudioAgendaPage() {
   };
 
   const cancel = async (appointment: StudioAppointment): Promise<void> => {
-    if (!window.confirm("¿Cancelar esta cita?")) return;
+    const confirmed = await confirm({
+      title: "¿Cancelar esta cita?",
+      tone: "danger",
+      confirmLabel: "Cancelar cita",
+      cancelLabel: "Volver",
+    });
+    if (!confirmed) return;
     try {
       await apiClient.delete(StudioEndpoints.appointment(appointment.id));
       await loadRange();
@@ -659,6 +667,7 @@ export default function StudioAgendaPage() {
           </div>
         </div>
       ) : null}
+      {dialog}
     </div>
   );
 }

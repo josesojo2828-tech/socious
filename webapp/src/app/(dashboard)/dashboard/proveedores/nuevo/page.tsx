@@ -2,21 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
-import { InternalLink } from "@/shared/components/atoms/InternalLink";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   BTN_GHOST,
   CTA_BRASS,
   CTA_NAVY,
-  EYEBROW,
   GLASS,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
 } from "@/shared/lib/maison-style";
 import { SupplierEndpoints } from "@/features/suppliers/services/suppliers.endpoints";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
@@ -142,26 +140,18 @@ export default function NewSupplierPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
-      <InternalLink
-        href="/dashboard/proveedores"
-        variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
-      >
-        <ArrowLeft size={16} />
-        Volver a proveedores
-      </InternalLink>
-
-      <header>
-        <div className={EYEBROW}>
-          <span>Proveedores</span>
-          <span className={BRASS_DOT} aria-hidden />
-          <span>Nuevo</span>
-        </div>
-        <h1 className={PAGE_TITLE}>Nuevo proveedor</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Nombre y contacto: lo mínimo para comprar.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow={
+          <>
+            <span>Proveedores</span>
+            <span className={BRASS_DOT} aria-hidden />
+            <span>Nuevo</span>
+          </>
+        }
+        title="Nuevo proveedor"
+        description="Nombre y contacto: lo mínimo para comprar."
+        back={{ href: "/dashboard/proveedores", label: "Volver a proveedores" }}
+      />
 
       <form
         className={`rounded-3xl p-6 space-y-5 ${GLASS}`}

@@ -27,7 +27,8 @@
 - [x] **T03** Consolidate `SectionCard` (shared + settings + user detail) and restyle `Field`/`StatusPill`.
 - [x] **T04** Remove local `GLASS`/`CTA_BRASS` copies from POS and Caja.
 - [x] **T05a** Add `PageShell`/`PageHeader` and migrate SettingsSurface + `/dashboard` empty state.
-- [ ] **T05b** Migrate the remaining dashboard screens to `PageHeader`.
+- [x] **T05b1** Migrate `proveedores/nuevo`, `productos/nuevo` and the client/supplier fichas to `PageHeader` (back included).
+- [ ] **T05b2** Migrate the remaining screens (POS, Caja, Ventas, Compras, lists, admin) to `PageHeader`.
 - [x] **T06** Add `ConfirmDialog` and migrate `window.confirm` in client/supplier fichas.
 
 ### P1 — primitives and consistency
@@ -35,9 +36,9 @@
 - [x] **T07** Reuse the existing `IconButton`/`EmptyState` primitives and add `SkeletonRows`; adopt `EmptyState` + skeletons in the client cards.
 - [x] **T08** Add `shared/lib/format.ts` with money/date helpers + tests.
 - [ ] **T08b** Adopt the format helpers across the existing screens.
-- [ ] **T09** Standardize tabs (one variant per level) and back links.
+- [x] **T09** Default `Tabs` to `lifted` and use `PageHeader`'s `back` in fichas/altas.
 - [ ] **T10** Terminology pass (Clientes/Pacientes, Compras/Ventas, Caja/Turno, Exonerar).
-- [ ] **T11** Migrate the remaining `window.confirm` calls.
+- [x] **T11** Migrate every `window.confirm` to the shared `ConfirmDialog`/`useConfirm`.
 
 ### P2 — long tail
 
@@ -54,5 +55,6 @@
 
 - **2026-12-06 · `a568b55`** — T01–T06: brass/navy palette, light/dark radii, brand `Button`, consolidated `SectionCard`, POS/Caja shared tokens, `PageShell`/`PageHeader` (Settings + `/dashboard`), `ConfirmDialog` in client/supplier fichas, `format.ts` + tests.
 - **2026-12-06 · `33e2257`** — T07: `SkeletonRows` added on top of the existing `Skeleton`; `EmptyState` + skeleton rows adopted in the client abono/purchases cards.
-- **Next**: T05b (remaining page headers), T09 (tabs/back), T11 (remaining confirms), T08b (format adoption), then P2.
+- **2026-12-06 · next commit** — T05b1/T09/T11: `PageHeader` in supplier/client fichas + new supplier/product pages, `Tabs` default `lifted`, and every `window.confirm` replaced by `useConfirm` + `ConfirmDialog`.
+- **Next**: T05b2 (remaining page headers), T08b (format adoption), T10 (terminology), then P2.
 

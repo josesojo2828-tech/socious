@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Armchair, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import {
   BADGE,
   CARD,
@@ -37,6 +38,7 @@ function apiMessage(error: unknown, fallback: string): string {
  */
 export default function StudioSpacesPage() {
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const [rows, setRows] = useState<StudioStation[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [form, setForm] = useState<SpaceForm | null>(null);
@@ -131,7 +133,12 @@ export default function StudioSpacesPage() {
   };
 
   const remove = async (space: StudioStation): Promise<void> => {
-    if (!window.confirm(`¿Eliminar "${space.name}"?`)) return;
+    const confirmed = await confirm({
+      title: `¿Eliminar "${space.name}"?`,
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
+    if (!confirmed) return;
     try {
       await apiClient.delete(StudioEndpoints.station(space.id));
       addToast({
@@ -336,6 +343,7 @@ export default function StudioSpacesPage() {
           </div>
         </div>
       ) : null}
+      {dialog}
     </div>
   );
 }

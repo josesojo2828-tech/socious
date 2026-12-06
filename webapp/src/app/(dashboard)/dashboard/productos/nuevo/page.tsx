@@ -7,11 +7,10 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   CARD,
-  EYEBROW,
-  PAGE_TITLE,
 } from "@/shared/lib/maison-style";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import type { Category, Product } from "@/features/products/types/product.type";
@@ -199,32 +198,34 @@ function NewProductContent() {
 
   return (
     <div className="px-4 py-6 space-y-6">
-      <header className="min-w-0">
-        <div className={EYEBROW}>
-          <span className="truncate max-w-[180px]">
-            {activeWorkspace?.name ?? "Socius ERP"}
-          </span>
-          <span className={BRASS_DOT} />
-          <Link
-            href="/dashboard/productos"
-            className="inline-flex items-center gap-1 hover:text-[#111018] dark:hover:text-slate-100 transition-colors"
-          >
-            <ArrowLeft className="h-3 w-3" /> Productos
-          </Link>
-          <span className={BRASS_DOT} />
-          <span>Nuevo</span>
-        </div>
-        <h1 className={PAGE_TITLE}>
-          {variantForm ? "Nueva variante" : "Nuevo producto"}
-        </h1>
-        {variantForm ? (
-          <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">
-            {variantSource?.sku?.trim()
-              ? `Copia de ${variantSource.sku}: revise el SKU (sufijo -V), regenere el código de barras y ajuste lo que cambie antes de guardar.`
-              : `Copia de ${variantSource?.name ?? "otro producto"}: regenere el código de barras y ajuste lo que cambie antes de guardar.`}
-          </p>
-        ) : null}
-      </header>
+      <PageHeader
+        eyebrow={
+          <>
+            <span className="truncate max-w-[180px]">
+              {activeWorkspace?.name ?? "Socius ERP"}
+            </span>
+            <span className={BRASS_DOT} />
+            <Link
+              href="/dashboard/productos"
+              className="inline-flex items-center gap-1 hover:text-[#111018] dark:hover:text-slate-100 transition-colors"
+            >
+              <ArrowLeft className="h-3 w-3" /> Productos
+            </Link>
+            <span className={BRASS_DOT} />
+            <span>Nuevo</span>
+          </>
+        }
+        title={variantForm ? "Nueva variante" : "Nuevo producto"}
+        description={
+          variantForm ? (
+            <span className="text-amber-600 dark:text-amber-400">
+              {variantSource?.sku?.trim()
+                ? `Copia de ${variantSource.sku}: revise el SKU (sufijo -V), regenere el código de barras y ajuste lo que cambie antes de guardar.`
+                : `Copia de ${variantSource?.name ?? "otro producto"}: regenere el código de barras y ajuste lo que cambie antes de guardar.`}
+            </span>
+          ) : undefined
+        }
+      />
 
       <section className={`rounded-2xl p-6 ${CARD}`}>
         <ProductFormPanel

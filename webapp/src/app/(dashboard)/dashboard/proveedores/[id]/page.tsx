@@ -25,17 +25,16 @@ import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { Tabs } from "@/shared/components/organisms/Tabs";
 import type { TabEntry } from "@/shared/components/organisms/Tabs/Tabs.types";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   BTN_GHOST,
   CARD,
   CARD_HEADER,
   CTA_BRASS,
-  EYEBROW,
   GLASS,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
 } from "@/shared/lib/maison-style";
 import { SupplierEndpoints } from "@/features/suppliers/services/suppliers.endpoints";
 import { SupplierLocationsCard } from "@/features/suppliers/components/SupplierLocationsCard";
@@ -948,19 +947,9 @@ export default function SupplierDetailPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
-      <InternalLink
-        href="/dashboard/proveedores"
-        variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
-      >
-        <ArrowLeft size={16} />
-        Volver a proveedores
-      </InternalLink>
-
-      {/* ===== Encabezado de la ficha ===== */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span>Proveedores</span>
             <span className={BRASS_DOT} aria-hidden />
             <span>Ficha</span>
@@ -974,32 +963,36 @@ export default function SupplierDetailPage() {
             >
               {supplier.isActive ? "Activo" : "Inactivo"}
             </span>
-          </div>
-          <h1 className={`${PAGE_TITLE} break-words`}>{supplier.name}</h1>
-          {supplier.taxId ? (
-            <p className="mt-2 font-mono text-sm text-slate-500 dark:text-slate-400">
+          </>
+        }
+        title={supplier.name}
+        description={
+          supplier.taxId ? (
+            <span className="font-mono">
               RIF / Documento: {supplier.taxId}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <InternalLink
-            href={`/dashboard/proveedores/${supplier.id}/editar`}
-            className={`${BTN_GHOST} no-underline`}
-          >
-            <Pencil className="h-4 w-4" /> Editar
-          </InternalLink>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-300/70 dark:border-red-500/30 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-40"
-          >
-            <Trash2 className="h-4 w-4" /> Eliminar
-          </button>
-        </div>
-      </header>
+            </span>
+          ) : undefined
+        }
+        back={{ href: "/dashboard/proveedores", label: "Volver a proveedores" }}
+        actions={
+          <>
+            <InternalLink
+              href={`/dashboard/proveedores/${supplier.id}/editar`}
+              className={`${BTN_GHOST} no-underline`}
+            >
+              <Pencil className="h-4 w-4" /> Editar
+            </InternalLink>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-300/70 dark:border-red-500/30 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-40"
+            >
+              <Trash2 className="h-4 w-4" /> Eliminar
+            </button>
+          </>
+        }
+      />
 
       <Tabs items={tabItems} defaultValue="resumen" variant="lifted" />
 

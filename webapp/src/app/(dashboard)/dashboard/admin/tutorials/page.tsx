@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import {
   CARD,
@@ -33,6 +34,7 @@ const SERIES_LABEL = new Map<string, string>(
 /** Admin CRUD: paste a YouTube link, review the metadata, publish. */
 export default function AdminTutorialsPage() {
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const { openModal, closeModal } = useModalStore();
   const [rows, setRows] = useState<AdminTutorial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +92,12 @@ export default function AdminTutorialsPage() {
   };
 
   const remove = async (tutorial: AdminTutorial) => {
-    if (!window.confirm(`¿Eliminar “${tutorial.title}”?`)) return;
+    const confirmed = await confirm({
+      title: `¿Eliminar “${tutorial.title}”?`,
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
+    if (!confirmed) return;
     setBusyId(tutorial.id);
     try {
       await apiClient.delete(TutorialEndpoints.detail(tutorial.id));
@@ -225,6 +232,7 @@ export default function AdminTutorialsPage() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

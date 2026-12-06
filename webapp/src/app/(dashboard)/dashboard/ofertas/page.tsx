@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
 import {
   BRASS_DOT,
@@ -56,6 +57,7 @@ function apiMessage(error: unknown, fallback: string): string {
 export default function OffersPage() {
   const router = useRouter();
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const { checking, allowed } = useOffersPlan();
 
   const [rows, setRows] = useState<Offer[]>([]);
@@ -113,9 +115,12 @@ export default function OffersPage() {
   }, [addToast, allowed, page, query, reloadToken]);
 
   const removeOffer = async (offer: Offer) => {
-    const confirmed = window.confirm(
-      `¿Eliminar la oferta "${offer.name}"? Esta acción no se puede deshacer.`,
-    );
+    const confirmed = await confirm({
+      title: `¿Eliminar la oferta "${offer.name}"?`,
+      description: "Esta acción no se puede deshacer.",
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
     if (!confirmed) return;
     setDeletingId(offer.id);
     try {
@@ -350,6 +355,7 @@ export default function OffersPage() {
           onPageChange={setPage}
         />
       </div>
+      {dialog}
     </div>
   );
 }

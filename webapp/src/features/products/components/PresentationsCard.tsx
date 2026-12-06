@@ -16,6 +16,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { SectionCard, SectionRow } from "@/shared/components/molecules/SectionCard";
 import { CTA_BRASS, TABLE_HEAD, TABLE_ROW } from "@/shared/lib/maison-style";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { resolveUnitDecimals } from "@/features/units/lib/unit-decimals";
 import { ProductEndpoints } from "../services/products.endpoints";
@@ -61,6 +62,7 @@ export function PresentationsCard({
   imageLimit?: number;
 }) {
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const { openModal, closeModal } = useModalStore();
   const [rows, setRows] = useState<ProductPresentation[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -105,7 +107,12 @@ export function PresentationsCard({
   };
 
   const remove = async (presentation: ProductPresentation) => {
-    if (!window.confirm(`¿Eliminar el tipo ${presentation.name}?`)) {
+    const confirmed = await confirm({
+      title: `¿Eliminar el tipo ${presentation.name}?`,
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
+    if (!confirmed) {
       return;
     }
     try {
@@ -174,7 +181,12 @@ export function PresentationsCard({
     presentation: ProductPresentation,
     image: ProductImage,
   ): Promise<void> => {
-    if (!window.confirm("¿Eliminar esta imagen de la variante?")) return;
+    const confirmed = await confirm({
+      title: "¿Eliminar esta imagen de la variante?",
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
+    if (!confirmed) return;
     setDeletingImageId(image.id);
     try {
       await apiClient.delete(
@@ -439,7 +451,7 @@ export function PresentationsCard({
                   </select>
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--brand-accent)]/20 px-3 py-2 text-sm font-semibold text-[var(--brand-accent)] hover:bg-[var(--brand-accent)]/[0.06] dark:border-white/15 dark:text-slate-200"
                   >
                     <Package className="h-4 w-4" /> Mover
                   </button>
@@ -449,6 +461,7 @@ export function PresentationsCard({
           ) : null}
         </>
       )}
+      {dialog}
     </SectionCard>
   );
 }

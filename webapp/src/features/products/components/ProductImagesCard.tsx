@@ -5,6 +5,7 @@ import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { ProductEndpoints } from "../services/products.endpoints";
 import {
   buildImageUploadForm,
@@ -41,6 +42,7 @@ export function ProductImagesCard({
   onChanged,
 }: ProductImagesCardProps) {
   const { addToast } = useToastStore();
+  const { confirm, dialog } = useConfirm();
   const [uploading, setUploading] = useState<boolean>(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -91,7 +93,12 @@ export function ProductImagesCard({
   };
 
   const remove = async (image: ProductImage): Promise<void> => {
-    if (!window.confirm("¿Eliminar esta imagen del producto?")) return;
+    const confirmed = await confirm({
+      title: "¿Eliminar esta imagen del producto?",
+      tone: "danger",
+      confirmLabel: "Eliminar",
+    });
+    if (!confirmed) return;
     setDeletingId(image.id);
     try {
       await apiClient.delete(ProductEndpoints.imageDetail(image.id));
@@ -174,6 +181,7 @@ export function ProductImagesCard({
           reemplazarla.
         </p>
       ) : null}
+      {dialog}
     </section>
   );
 }

@@ -14,7 +14,7 @@ const variantMap = {
 export const Tabs = ({
   items,
   defaultValue,
-  variant = 'bordered',
+  variant = 'lifted',
   fullWidth = false,
   onChange,
   className,
