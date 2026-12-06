@@ -187,13 +187,13 @@ function OpenItemsPanel({
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-4 py-2.5 text-left font-medium">Doc.</th>
-                <th className="px-4 py-2.5 text-left font-medium">
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Doc.</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">
                   {partyHeader}
                 </th>
-                <th className="px-4 py-2.5 text-left font-medium">Emitido</th>
-                <th className="px-4 py-2.5 text-right font-medium">Saldo</th>
-                <th className="px-4 py-2.5 text-right font-medium">Atraso</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Emitido</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Saldo</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Atraso</th>
               </tr>
             </thead>
             <tbody>

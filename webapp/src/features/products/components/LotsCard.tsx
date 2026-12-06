@@ -189,12 +189,12 @@ export function LotsCard({
             <table className="w-full text-sm">
               <thead className={LABEL}>
                 <tr className="text-left">
-                  <th className="py-2 pr-3">Rollo</th>
-                  <th className="py-2 pr-3">Ancho</th>
-                  <th className="py-2 pr-3">Restante</th>
-                  <th className="py-2 pr-3">Inicial</th>
-                  <th className="py-2 pr-3">Costo</th>
-                  <th className="py-2 text-right">Acciones</th>
+                  <th scope="col" className="py-2 pr-3">Rollo</th>
+                  <th scope="col" className="py-2 pr-3">Ancho</th>
+                  <th scope="col" className="py-2 pr-3">Restante</th>
+                  <th scope="col" className="py-2 pr-3">Inicial</th>
+                  <th scope="col" className="py-2 pr-3">Costo</th>
+                  <th scope="col" className="py-2 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody>

@@ -216,14 +216,14 @@ export default function AdminOrganizationsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Nombre</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Slug</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Plan</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Estado</th>
-                  <th className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Nombre</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Slug</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Plan</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Estado</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Otros módulos
                   </th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Sucursales
                   </th>
                 </tr>

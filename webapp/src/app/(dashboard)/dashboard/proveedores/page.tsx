@@ -186,11 +186,11 @@ export default function SuppliersPage() {
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-5 py-3 font-medium">Proveedor</th>
-                <th className="px-5 py-3 font-medium">Contacto</th>
-                <th className="px-5 py-3 font-medium">Correo</th>
-                <th className="px-5 py-3 font-medium">Teléfono</th>
-                <th className="px-5 py-3 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-5 py-3 font-medium">Proveedor</th>
+                <th scope="col" className="px-5 py-3 font-medium">Contacto</th>
+                <th scope="col" className="px-5 py-3 font-medium">Correo</th>
+                <th scope="col" className="px-5 py-3 font-medium">Teléfono</th>
+                <th scope="col" className="px-5 py-3 font-medium text-right">Saldo</th>
               </tr>
             </thead>
             <tbody className="text-sm">

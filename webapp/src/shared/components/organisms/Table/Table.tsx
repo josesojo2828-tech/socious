@@ -28,11 +28,11 @@ export const Table = <T,>({
         <thead className='bg-base-200 text-base-content/60 text-xs font-bold uppercase tracking-wider'>
           <tr>
             {columns.map((col, index) => (
-              <th key={index} className={cn('bg-base-200/50', col.className)}>
+              <th scope="col" key={index} className={cn('bg-base-200/50', col.className)}>
                 {t(col.label)}
               </th>
             ))}
-            <th className='bg-base-200/50'>Acciones</th>
+            <th scope="col" className='bg-base-200/50'>Acciones</th>
           </tr>
         </thead>
 

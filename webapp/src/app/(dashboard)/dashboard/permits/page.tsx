@@ -176,12 +176,12 @@ export default function PermitsPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-base-200 border-b border-base-300 text-xs font-bold text-base-content/70 uppercase tracking-wider">
-                <th className="px-6 py-4">Nombre del Rol</th>
-                <th className="px-6 py-4">Descripción</th>
-                <th className="px-6 py-4">Permisos</th>
-                <th className="px-6 py-4">Usuarios</th>
-                <th className="px-6 py-4">Fecha de Creación</th>
-                <th className="px-6 py-4 text-right">Acciones</th>
+                <th scope="col" className="px-6 py-4">Nombre del Rol</th>
+                <th scope="col" className="px-6 py-4">Descripción</th>
+                <th scope="col" className="px-6 py-4">Permisos</th>
+                <th scope="col" className="px-6 py-4">Usuarios</th>
+                <th scope="col" className="px-6 py-4">Fecha de Creación</th>
+                <th scope="col" className="px-6 py-4 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-base-300 text-sm">

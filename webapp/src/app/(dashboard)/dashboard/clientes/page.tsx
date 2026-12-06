@@ -169,10 +169,10 @@ export default function ClientsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-5 py-2.5 font-medium">Cliente</th>
-                <th className="px-5 py-2.5 font-medium">Correo</th>
-                <th className="px-5 py-2.5 font-medium">Teléfono</th>
-                <th className="px-5 py-2.5 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-5 py-2.5 font-medium">Cliente</th>
+                <th scope="col" className="px-5 py-2.5 font-medium">Correo</th>
+                <th scope="col" className="px-5 py-2.5 font-medium">Teléfono</th>
+                <th scope="col" className="px-5 py-2.5 font-medium text-right">Saldo</th>
               </tr>
             </thead>
             <tbody className="text-sm">

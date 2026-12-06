@@ -694,11 +694,11 @@ export function ClinicBillingPage({ orgId: propOrgId }: { orgId?: string } = {})
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-200">
                   <tr>
-                    <th className="px-6 py-3.5">Fecha</th>
-                    <th className="px-6 py-3.5">Método de Pago</th>
-                    <th className="px-6 py-3.5">Referencia</th>
-                    <th className="px-6 py-3.5">Monto ($ USD)</th>
-                    <th className="px-6 py-3.5">Estado</th>
+                    <th scope="col" className="px-6 py-3.5">Fecha</th>
+                    <th scope="col" className="px-6 py-3.5">Método de Pago</th>
+                    <th scope="col" className="px-6 py-3.5">Referencia</th>
+                    <th scope="col" className="px-6 py-3.5">Monto ($ USD)</th>
+                    <th scope="col" className="px-6 py-3.5">Estado</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
@@ -777,11 +777,11 @@ export function ClinicBillingPage({ orgId: propOrgId }: { orgId?: string } = {})
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-200">
                   <tr>
-                    <th className="px-6 py-3.5">Profesional</th>
-                    <th className="px-6 py-3.5">Email / Usuario</th>
-                    <th className="px-6 py-3.5">Rol en Clínica</th>
-                    <th className="px-6 py-3.5">Fecha de Ingreso</th>
-                    <th className="px-6 py-3.5 text-right">Acciones</th>
+                    <th scope="col" className="px-6 py-3.5">Profesional</th>
+                    <th scope="col" className="px-6 py-3.5">Email / Usuario</th>
+                    <th scope="col" className="px-6 py-3.5">Rol en Clínica</th>
+                    <th scope="col" className="px-6 py-3.5">Fecha de Ingreso</th>
+                    <th scope="col" className="px-6 py-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">

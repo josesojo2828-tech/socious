@@ -872,19 +872,19 @@ export default function SupplierDetailPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[#1b1d21]/12 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-                      <th className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
                         Número
                       </th>
-                      <th className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
                         Fecha
                       </th>
-                      <th className="px-4 py-2.5 text-right font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-right font-medium">
                         Total USD
                       </th>
-                      <th className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
                         Estado
                       </th>
-                      <th className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
                         Pago
                       </th>
                     </tr>

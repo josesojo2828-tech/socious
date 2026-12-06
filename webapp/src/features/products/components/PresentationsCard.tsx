@@ -267,15 +267,15 @@ export function PresentationsCard({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className={TABLE_HEAD}>
-                    <th className="px-3 py-2 font-medium">Tipo</th>
-                    <th className="px-3 py-2 font-medium">Color</th>
-                    <th className="px-3 py-2 font-medium">Talla</th>
-                    <th className="px-3 py-2 font-medium">Medida</th>
-                    <th className="px-3 py-2 text-right font-medium">Stock</th>
-                    <th className="px-3 py-2 text-right font-medium">Costo</th>
-                    <th className="px-3 py-2 text-right font-medium">Precio</th>
-                    <th className="px-3 py-2 font-medium">Imágenes</th>
-                    <th className="px-3 py-2 text-right font-medium">
+                    <th scope="col" className="px-3 py-2 font-medium">Tipo</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Color</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Talla</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Medida</th>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">Stock</th>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">Costo</th>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">Precio</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Imágenes</th>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">
                       Acciones
                     </th>
                   </tr>

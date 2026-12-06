@@ -684,16 +684,16 @@ export function ReceivableImportPanel() {
               <table className="w-full border-collapse text-sm">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
                   <tr className="border-b border-[#1b1d21]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-                    <th className="px-2 py-2">Línea</th>
-                    <th className="px-2 py-2">Documento</th>
-                    <th className="px-2 py-2">Cliente</th>
-                    <th className="px-2 py-2">Producto</th>
-                    <th className="px-2 py-2 text-right">Cantidad</th>
-                    <th className="px-2 py-2 text-right">Precio USD</th>
-                    <th className="px-2 py-2 text-right">Total USD</th>
-                    <th className="px-2 py-2">Vencimiento</th>
-                    <th className="px-2 py-2">Estado</th>
-                    <th className="px-2 py-2">Avisos</th>
+                    <th scope="col" className="px-2 py-2">Línea</th>
+                    <th scope="col" className="px-2 py-2">Documento</th>
+                    <th scope="col" className="px-2 py-2">Cliente</th>
+                    <th scope="col" className="px-2 py-2">Producto</th>
+                    <th scope="col" className="px-2 py-2 text-right">Cantidad</th>
+                    <th scope="col" className="px-2 py-2 text-right">Precio USD</th>
+                    <th scope="col" className="px-2 py-2 text-right">Total USD</th>
+                    <th scope="col" className="px-2 py-2">Vencimiento</th>
+                    <th scope="col" className="px-2 py-2">Estado</th>
+                    <th scope="col" className="px-2 py-2">Avisos</th>
                   </tr>
                 </thead>
                 <tbody>

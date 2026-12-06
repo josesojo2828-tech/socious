@@ -912,9 +912,9 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
             <thead>
               <tr className={TABLE_HEAD}>
                 {config.columns.map((col, idx) => (
-                  <th key={idx} className="px-6 py-3 text-[10px] font-medium">{ensureString(col)}</th>
+                  <th scope="col" key={idx} className="px-6 py-3 text-[10px] font-medium">{ensureString(col)}</th>
                 ))}
-                <th className="px-6 py-3 text-right text-[10px] font-medium">{t('dashboard.entities.common.actions')}</th>
+                <th scope="col" className="px-6 py-3 text-right text-[10px] font-medium">{t('dashboard.entities.common.actions')}</th>
               </tr>
             </thead>
             <tbody className="text-sm">

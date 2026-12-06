@@ -196,10 +196,10 @@ export default function MaterialesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Material</th>
-                  <th className="px-4 py-2.5 text-left font-medium">SKU</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Stock</th>
-                  <th className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Material</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">SKU</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">Stock</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Usado en
                   </th>
                 </tr>

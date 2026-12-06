@@ -76,7 +76,7 @@ describe("parseMarkdown", () => {
       expect(html).toContain("<table");
       expect(html).toContain("<thead>");
       expect(html).toContain(
-        "<th class='border border-base-300 bg-base-200 px-3 py-2 text-left font-bold text-base-content'>Campo</th>",
+        "<th scope=\"col\" class='border border-base-300 bg-base-200 px-3 py-2 text-left font-bold text-base-content'>Campo</th>",
       );
       expect(html).toContain(
         "<td class='border border-base-300 px-3 py-2 align-top text-base-content/90'>Nutringest</td>",

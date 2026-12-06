@@ -548,14 +548,14 @@ export default function PurchaseDetailPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-4 py-2.5 text-left font-medium">Producto</th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Producto</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Cantidad
                 </th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Costo USD
                 </th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Total USD
                 </th>
               </tr>

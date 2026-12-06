@@ -405,12 +405,12 @@ export default function SalesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-4 py-2.5 text-left font-medium">Venta</th>
-                <th className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                <th className="px-4 py-2.5 text-left font-medium">Cliente</th>
-                <th className="px-4 py-2.5 text-right font-medium">Total USD</th>
-                <th className="px-4 py-2.5 text-left font-medium">Cobro</th>
-                <th className="px-4 py-2.5" />
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Venta</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cliente</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Total USD</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cobro</th>
+                <th scope="col" className="px-4 py-2.5" />
               </tr>
             </thead>
             <tbody>

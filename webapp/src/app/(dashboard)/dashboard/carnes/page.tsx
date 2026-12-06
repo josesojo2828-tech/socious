@@ -610,12 +610,12 @@ function CarnesContent() {
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
                       <tr>
-                        <th className="px-3 py-2.5">Corte / Producto</th>
-                        <th className="px-3 py-2.5 text-center">Subprod.</th>
-                        <th className="px-3 py-2.5 w-28 text-right">Peso (kg)</th>
-                        <th className="px-3 py-2.5 w-28 text-right">Costo ($/kg)</th>
-                        <th className="px-3 py-2.5 text-right">Subtotal</th>
-                        <th className="px-2 py-2.5 text-center w-10"></th>
+                        <th scope="col" className="px-3 py-2.5">Corte / Producto</th>
+                        <th scope="col" className="px-3 py-2.5 text-center">Subprod.</th>
+                        <th scope="col" className="px-3 py-2.5 w-28 text-right">Peso (kg)</th>
+                        <th scope="col" className="px-3 py-2.5 w-28 text-right">Costo ($/kg)</th>
+                        <th scope="col" className="px-3 py-2.5 text-right">Subtotal</th>
+                        <th scope="col" className="px-2 py-2.5 text-center w-10"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -771,14 +771,14 @@ function CarnesContent() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th className="px-4 py-2.5">Nro. Orden</th>
-                  <th className="px-4 py-2.5">Fecha</th>
-                  <th className="px-4 py-2.5">Pieza / Canal</th>
-                  <th className="px-4 py-2.5 text-right">Peso Canal</th>
-                  <th className="px-4 py-2.5 text-right">Costo Total</th>
-                  <th className="px-4 py-2.5 text-right">Rendimiento</th>
-                  <th className="px-4 py-2.5 text-right">Merma (%)</th>
-                  <th className="px-4 py-2.5 text-center">Acta</th>
+                  <th scope="col" className="px-4 py-2.5">Nro. Orden</th>
+                  <th scope="col" className="px-4 py-2.5">Fecha</th>
+                  <th scope="col" className="px-4 py-2.5">Pieza / Canal</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Peso Canal</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Costo Total</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Rendimiento</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Merma (%)</th>
+                  <th scope="col" className="px-4 py-2.5 text-center">Acta</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

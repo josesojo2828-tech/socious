@@ -197,12 +197,12 @@ export default function ServiciosPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Servicio</th>
-                  <th className="px-4 py-2.5 text-left font-medium">SKU</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Servicio</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">SKU</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Precio de venta
                   </th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Costo
                   </th>
                 </tr>

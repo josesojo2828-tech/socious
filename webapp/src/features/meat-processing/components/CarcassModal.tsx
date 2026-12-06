@@ -214,11 +214,11 @@ export function CarcassModal({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th className="px-4 py-2.5">Nombre</th>
-                  <th className="px-4 py-2.5">Código</th>
-                  <th className="px-4 py-2.5 text-right">Costo Sugerido</th>
-                  <th className="px-4 py-2.5 text-right">Último Costo</th>
-                  <th className="px-4 py-2.5 text-center">Acciones</th>
+                  <th scope="col" className="px-4 py-2.5">Nombre</th>
+                  <th scope="col" className="px-4 py-2.5">Código</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Costo Sugerido</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Último Costo</th>
+                  <th scope="col" className="px-4 py-2.5 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

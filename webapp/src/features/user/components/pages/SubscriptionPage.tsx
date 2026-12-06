@@ -191,11 +191,11 @@ function NutritionistSubscriptionPage() {
             <table className="table w-full text-base-content">
               <thead>
                 <tr className="border-b border-base-300 text-base-content/70 uppercase text-[10px] tracking-widest bg-base-200/50">
-                  <th className="py-4 px-6 text-left">Plan</th>
-                  <th className="py-4 px-6 text-left">Fecha Inicio</th>
-                  <th className="py-4 px-6 text-left">Fecha Fin</th>
-                  <th className="py-4 px-6 text-left">Estado</th>
-                  <th className="py-4 px-6 text-right">Acciones</th>
+                  <th scope="col" className="py-4 px-6 text-left">Plan</th>
+                  <th scope="col" className="py-4 px-6 text-left">Fecha Inicio</th>
+                  <th scope="col" className="py-4 px-6 text-left">Fecha Fin</th>
+                  <th scope="col" className="py-4 px-6 text-left">Estado</th>
+                  <th scope="col" className="py-4 px-6 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-base-300">

@@ -512,11 +512,11 @@ export default function WalletPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-base-200 text-base-content/70 font-bold uppercase tracking-wider border-b border-base-300">
                   <tr>
-                    <th className="px-6 py-3.5">Fecha</th>
-                    <th className="px-6 py-3.5">Método de Pago</th>
-                    <th className="px-6 py-3.5">Referencia</th>
-                    <th className="px-6 py-3.5">Monto ($ USD)</th>
-                    <th className="px-6 py-3.5">Estado</th>
+                    <th scope="col" className="px-6 py-3.5">Fecha</th>
+                    <th scope="col" className="px-6 py-3.5">Método de Pago</th>
+                    <th scope="col" className="px-6 py-3.5">Referencia</th>
+                    <th scope="col" className="px-6 py-3.5">Monto ($ USD)</th>
+                    <th scope="col" className="px-6 py-3.5">Estado</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-base-300/50 text-base-content font-medium">

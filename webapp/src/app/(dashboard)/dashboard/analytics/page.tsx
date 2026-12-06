@@ -244,12 +244,13 @@ export default function AdminAnalyticsPage() {
               Todavía no hay usuarios registrados.
             </p>
           ) : (
+            <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-5 py-2.5 font-medium">Usuario</th>
-                  <th className="px-5 py-2.5 font-medium">Rol</th>
-                  <th className="px-5 py-2.5 font-medium text-right">
+                  <th scope="col" className="px-5 py-2.5 font-medium">Usuario</th>
+                  <th scope="col" className="px-5 py-2.5 font-medium">Rol</th>
+                  <th scope="col" className="px-5 py-2.5 font-medium text-right">
                     Registrado
                   </th>
                 </tr>
@@ -284,6 +285,7 @@ export default function AdminAnalyticsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       </div>
@@ -302,15 +304,16 @@ export default function AdminAnalyticsPage() {
             No hay suscripciones activas.
           </p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-5 py-2.5 font-medium">Plan</th>
-                <th className="px-5 py-2.5 font-medium text-right">Precio</th>
-                <th className="px-5 py-2.5 font-medium text-right">
+                <th scope="col" className="px-5 py-2.5 font-medium">Plan</th>
+                <th scope="col" className="px-5 py-2.5 font-medium text-right">Precio</th>
+                <th scope="col" className="px-5 py-2.5 font-medium text-right">
                   Suscripciones
                 </th>
-                <th className="px-5 py-2.5 font-medium text-right">
+                <th scope="col" className="px-5 py-2.5 font-medium text-right">
                   Contribución
                 </th>
               </tr>
@@ -334,6 +337,7 @@ export default function AdminAnalyticsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

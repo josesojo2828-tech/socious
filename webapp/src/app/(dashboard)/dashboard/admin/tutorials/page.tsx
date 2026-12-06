@@ -158,12 +158,12 @@ export default function AdminTutorialsPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 font-medium">Código</th>
-                  <th className="px-4 py-2.5 font-medium">Título</th>
-                  <th className="px-4 py-2.5 font-medium">Serie</th>
-                  <th className="px-4 py-2.5 font-medium">Duración</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 font-medium">Código</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Título</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Serie</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Duración</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Estado</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Acciones
                   </th>
                 </tr>

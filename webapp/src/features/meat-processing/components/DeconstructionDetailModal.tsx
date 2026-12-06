@@ -114,11 +114,11 @@ export function DeconstructionDetailModal({
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
                   <tr>
-                    <th className="px-4 py-2.5">Producto / Corte</th>
-                    <th className="px-4 py-2.5 text-center">Tipo</th>
-                    <th className="px-4 py-2.5 text-right">Peso Obtenido</th>
-                    <th className="px-4 py-2.5 text-right">Costo Unit. Asignado</th>
-                    <th className="px-4 py-2.5 text-right">Costo Total</th>
+                    <th scope="col" className="px-4 py-2.5">Producto / Corte</th>
+                    <th scope="col" className="px-4 py-2.5 text-center">Tipo</th>
+                    <th scope="col" className="px-4 py-2.5 text-right">Peso Obtenido</th>
+                    <th scope="col" className="px-4 py-2.5 text-right">Costo Unit. Asignado</th>
+                    <th scope="col" className="px-4 py-2.5 text-right">Costo Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

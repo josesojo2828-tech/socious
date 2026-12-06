@@ -300,14 +300,14 @@ export function ProductImportReviewTable({
         <table className="w-full min-w-[1280px] border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm">
             <tr className="border-b border-[#1b1d21]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-              <th className="px-3 py-2.5 text-center w-12">Incluir</th>
-              <th className="px-2 py-2.5 w-12 text-center">Fila</th>
+              <th scope="col" className="px-3 py-2.5 text-center w-12">Incluir</th>
+              <th scope="col" className="px-2 py-2.5 w-12 text-center">Fila</th>
               {COLUMN_ORDER.map((column) => (
-                <th key={column} className="px-2 py-2.5 whitespace-nowrap">
+                <th scope="col" key={column} className="px-2 py-2.5 whitespace-nowrap">
                   {COLUMN_LABELS[column]}
                 </th>
               ))}
-              <th className="px-3 py-2.5 w-24">Estado</th>
+              <th scope="col" className="px-3 py-2.5 w-24">Estado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">

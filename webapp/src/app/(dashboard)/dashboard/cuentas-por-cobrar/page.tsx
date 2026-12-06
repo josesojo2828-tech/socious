@@ -158,13 +158,13 @@ export default function ReceivablesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-4 py-2.5 text-left font-medium">Venta</th>
-                <th className="px-4 py-2.5 text-left font-medium">Cliente</th>
-                <th className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Venta</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cliente</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Saldo USD
                 </th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Días vencidos
                 </th>
               </tr>

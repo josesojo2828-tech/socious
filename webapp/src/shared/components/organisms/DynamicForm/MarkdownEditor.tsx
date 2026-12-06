@@ -74,7 +74,7 @@ export const parseMarkdown = (markdown: string): string => {
     const head = header
       .map(
         (cell) =>
-          `<th class='border border-base-300 bg-base-200 px-3 py-2 text-left font-bold text-base-content'>${cell}</th>`,
+          `<th scope="col" class='border border-base-300 bg-base-200 px-3 py-2 text-left font-bold text-base-content'>${cell}</th>`,
       )
       .join("");
 

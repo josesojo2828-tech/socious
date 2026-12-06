@@ -270,13 +270,13 @@ export default function OffersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Nombre</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Slogan</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Vence</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Nombre</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Slogan</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Vence</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Productos
                   </th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Acciones
                   </th>
                 </tr>

@@ -257,16 +257,16 @@ export default function PurchasesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Compra</th>
-                  <th className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Compra</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Proveedor
                   </th>
-                  <th className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Total USD
                   </th>
-                  <th className="px-4 py-2.5 text-left font-medium">Estado</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Pago</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Estado</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Pago</th>
                 </tr>
               </thead>
               <tbody>

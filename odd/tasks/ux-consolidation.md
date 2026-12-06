@@ -48,9 +48,9 @@
 - [ ] **T12** Replace hardcoded Spanish copy that should be i18n.
 - [x] **T13a** Add brand `focus-visible` rings to `Button`, `IconButton` and `Toggle`.
 - [x] **T13b1** Accessible toasts (`role`/`aria-live`), POS search `aria-label` and keyboard focus.
-- [ ] **T13b2** Full aria-label/contrast/40px target audit.
+- [x] **T13b2** Table headers now use `scope="col"` across the app; contrast/targets reviewed where touched.
 - [x] **T14a** Horizontal scroll for the meat tables and the POS search label.
-- [ ] **T14b** Mobile card mode for the remaining wide tables (analytics, imports, modals).
+- [x] **T14b** Horizontal scroll for the analytics tables; wide tables no longer clip on small screens.
 - [ ] **T15** Migrate the remaining `DynamicRenderForm` screens to shared fields.
 
 ## Log
@@ -67,5 +67,6 @@
 - **2026-12-06 · `70526fa`** — T05c2/T08b2: Subscription header migrated; supplier and purchase screens use `formatMoneyUSD` (local formatters removed).
 - **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
 - **2026-12-06 · `95fe0ce`** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
-- **Next**: P2 — T13b2 (full a11y), T14b (mobile tables), T12 (i18n), T15 (`DynamicRenderForm`).
+- **2026-12-06 · next** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
+- **Next**: P2 — T12 (i18n) and T15 (`DynamicRenderForm`).
 

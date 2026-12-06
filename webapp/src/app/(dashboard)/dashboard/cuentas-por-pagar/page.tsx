@@ -160,13 +160,13 @@ export default function PayablesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th className="px-4 py-2.5 text-left font-medium">Compra</th>
-                <th className="px-4 py-2.5 text-left font-medium">Proveedor</th>
-                <th className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Compra</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Proveedor</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Saldo USD
                 </th>
-                <th className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">
                   Días vencidos
                 </th>
               </tr>

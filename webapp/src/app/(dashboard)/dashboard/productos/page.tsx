@@ -382,15 +382,15 @@ export default function ProductsPage() {
           <table className="w-full text-sm">
           <thead>
             <tr className={`${TABLE_HEAD} text-left`}>
-              <th className="px-4 py-3 font-medium">Producto</th>
-              <th className="px-4 py-3 font-medium">SKU</th>
-              <th className="px-4 py-3 font-medium text-right">Precio</th>
-              <th className="px-4 py-3 font-medium text-right">Stock</th>
-              <th className="px-4 py-3 font-medium">Estado</th>
+              <th scope="col" className="px-4 py-3 font-medium">Producto</th>
+              <th scope="col" className="px-4 py-3 font-medium">SKU</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Precio</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Stock</th>
+              <th scope="col" className="px-4 py-3 font-medium">Estado</th>
               {catalogOnline ? (
-                <th className="px-4 py-3 font-medium">Tienda</th>
+                <th scope="col" className="px-4 py-3 font-medium">Tienda</th>
               ) : null}
-              <th className="px-4 py-3" />
+              <th scope="col" className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>

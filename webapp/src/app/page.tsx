@@ -525,10 +525,10 @@ export default function LandingPage() {
                         <table className="w-full text-left border-collapse">
                           <thead>
                             <tr className={TABLE_HEAD}>
-                              <th className="py-2.5 px-4 font-mono font-medium">PEDIDO</th>
-                              <th className="py-2.5 px-4 font-mono font-medium">CLIENTE</th>
-                              <th className="py-2.5 px-4 font-mono font-medium">ESTADO</th>
-                              <th className="py-2.5 px-4 font-mono font-medium text-right">TOTAL USD</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium">PEDIDO</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium">CLIENTE</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium">ESTADO</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">TOTAL USD</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5 text-sm">
@@ -732,11 +732,11 @@ export default function LandingPage() {
                         <table className="w-full text-left border-collapse">
                           <thead>
                             <tr className={TABLE_HEAD}>
-                              <th className="py-2.5 px-4 font-mono font-medium">SKU / ARTÍCULO</th>
-                              <th className="py-2.5 px-4 font-mono font-medium">ESTADO</th>
-                              <th className="py-2.5 px-4 font-mono font-medium text-right">COSTO PROM.</th>
-                              <th className="py-2.5 px-4 font-mono font-medium text-right">PRECIO VENTA</th>
-                              <th className="py-2.5 px-4 font-mono font-medium text-right">STOCK</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium">SKU / ARTÍCULO</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium">ESTADO</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">COSTO PROM.</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">PRECIO VENTA</th>
+                              <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">STOCK</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5 text-sm">

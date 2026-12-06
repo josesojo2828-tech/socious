@@ -250,11 +250,11 @@ export const ClinicManagementPage: React.FC = () => {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-200">
                   <tr>
-                    <th className="px-6 py-4">Profesional</th>
-                    <th className="px-6 py-4">Rol en Clínica</th>
-                    <th className="px-6 py-4">Color de Agenda</th>
-                    <th className="px-6 py-4">Estado</th>
-                    <th className="px-6 py-4 text-right">Acciones</th>
+                    <th scope="col" className="px-6 py-4">Profesional</th>
+                    <th scope="col" className="px-6 py-4">Rol en Clínica</th>
+                    <th scope="col" className="px-6 py-4">Color de Agenda</th>
+                    <th scope="col" className="px-6 py-4">Estado</th>
+                    <th scope="col" className="px-6 py-4 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">

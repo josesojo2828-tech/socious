@@ -324,10 +324,10 @@ export default function CashPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#1a2a46]/10 dark:border-white/10">
-                <th className="py-2 font-medium pr-3">Hora</th>
-                <th className="py-2 font-medium pr-3">Motivo</th>
-                <th className="py-2 font-medium pr-3">Método</th>
-                <th className="py-2 font-medium text-right">Monto</th>
+                <th scope="col" className="py-2 font-medium pr-3">Hora</th>
+                <th scope="col" className="py-2 font-medium pr-3">Motivo</th>
+                <th scope="col" className="py-2 font-medium pr-3">Método</th>
+                <th scope="col" className="py-2 font-medium text-right">Monto</th>
               </tr>
             </thead>
             <tbody className="text-sm">

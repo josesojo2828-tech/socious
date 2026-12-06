@@ -231,15 +231,15 @@ export default function InventoryPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Tipo</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Tipo</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Cantidad
                   </th>
-                  <th className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
                     Antes → Después
                   </th>
-                  <th className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
                     Referencia
                   </th>
                 </tr>

@@ -265,11 +265,11 @@ export function BillingTab({
             <table className="w-full text-left text-xs">
               <thead className="bg-base-200 text-base-content/70 font-bold uppercase tracking-wider border-b border-base-300">
                 <tr>
-                  <th className="px-6 py-3.5">Período</th>
-                  <th className="px-6 py-3.5">Vencimiento</th>
-                  <th className="px-6 py-3.5">Conceptos</th>
-                  <th className="px-6 py-3.5">Total</th>
-                  <th className="px-6 py-3.5">Estado</th>
+                  <th scope="col" className="px-6 py-3.5">Período</th>
+                  <th scope="col" className="px-6 py-3.5">Vencimiento</th>
+                  <th scope="col" className="px-6 py-3.5">Conceptos</th>
+                  <th scope="col" className="px-6 py-3.5">Total</th>
+                  <th scope="col" className="px-6 py-3.5">Estado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-base-300/50 text-base-content font-medium">
@@ -316,11 +316,11 @@ export function BillingTab({
             <table className="w-full text-left text-xs">
               <thead className="bg-base-200 text-base-content/70 font-bold uppercase tracking-wider border-b border-base-300">
                 <tr>
-                  <th className="px-6 py-3.5">Fecha</th>
-                  <th className="px-6 py-3.5">Método</th>
-                  <th className="px-6 py-3.5">Referencia</th>
-                  <th className="px-6 py-3.5">Monto</th>
-                  <th className="px-6 py-3.5">Estado</th>
+                  <th scope="col" className="px-6 py-3.5">Fecha</th>
+                  <th scope="col" className="px-6 py-3.5">Método</th>
+                  <th scope="col" className="px-6 py-3.5">Referencia</th>
+                  <th scope="col" className="px-6 py-3.5">Monto</th>
+                  <th scope="col" className="px-6 py-3.5">Estado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-base-300/50 text-base-content font-medium">

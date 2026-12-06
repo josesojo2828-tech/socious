@@ -201,12 +201,12 @@ export function SaleImportModal({
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-[#f7f5f0] dark:bg-slate-900">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Venta</th>
-                  <th className="px-3 py-2 font-medium">Cliente</th>
-                  <th className="px-3 py-2 text-right font-medium">Líneas</th>
-                  <th className="px-3 py-2 text-right font-medium">Total</th>
-                  <th className="px-3 py-2 text-right font-medium">Pagado</th>
-                  <th className="px-3 py-2 font-medium">Estado</th>
+                  <th scope="col" className="px-3 py-2 font-medium">Venta</th>
+                  <th scope="col" className="px-3 py-2 font-medium">Cliente</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Líneas</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Pagado</th>
+                  <th scope="col" className="px-3 py-2 font-medium">Estado</th>
                 </tr>
               </thead>
               <tbody>
