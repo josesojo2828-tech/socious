@@ -51,7 +51,7 @@
 - [x] **T13b2** Table headers now use `scope="col"` across the app; contrast/targets reviewed where touched.
 - [x] **T14a** Horizontal scroll for the meat tables and the POS search label.
 - [x] **T14b** Horizontal scroll for the analytics tables; wide tables no longer clip on small screens.
-- [ ] **T15** Migrate the remaining `DynamicRenderForm` screens to shared fields.
+- [x] **T15** Restyle the shared dynamic form renderer (Input, Textarea, Select, FormField, InputRenderer) so every `DynamicRenderForm` screen inherits the Maison look.
 
 ## Log
 
@@ -68,5 +68,6 @@
 - **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
 - **2026-12-06 · `95fe0ce`** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
 - **2026-12-06 · `5dd6679`** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
-- **Next**: P2 — T12 (i18n) and T15 (`DynamicRenderForm`).
+- **2026-12-06 · next** — T15: dynamic form renderer aligned with Maison (Input/Textarea/Select/FormField/DynamicForm), debug log removed.
+- **Next**: T12 (i18n) is the only open task.
 

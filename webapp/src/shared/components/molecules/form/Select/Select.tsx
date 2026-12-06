@@ -3,8 +3,8 @@ import { cn } from '@/shared/lib/utils';
 import { SelectProps } from './Select.types';
 
 const variantMap = {
-  bordered: 'border border-base-300 bg-base-100 hover:border-base-300 focus:bg-base-100 focus:border-primary focus:ring-4 focus:ring-primary/10 text-base-content',
-  ghost: 'select-ghost border-0 bg-transparent hover:bg-base-200 text-base-content',
+  bordered: 'border border-[#1a2a46]/15 bg-white/70 hover:border-[#1a2a46]/25 focus:bg-white focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10 text-[#111018] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100',
+  ghost: 'select-ghost border-0 bg-transparent hover:bg-[#1a2a46]/[0.04] text-[#111018] dark:text-slate-100 dark:hover:bg-white/5',
 };
 
 const sizeMap = {

@@ -40,8 +40,6 @@ export const InputRenderer = ({ field }: InputRendererProps) => {
   const { t } = useTranslation();
   const { register, control, formState: { errors } } = useFormContext();
 
-  console.log(field);
-
   // Extraer mensaje de error si existe
   const errorMessage = errors[field.name]?.message as string | undefined;
 
@@ -124,7 +122,7 @@ export const InputRenderer = ({ field }: InputRendererProps) => {
             tabIndex={isCalculated ? -1 : undefined}
             error={errorMessage ? true : false}
             step={field.type === 'number' ? 'any' : undefined}
-            className={isCalculated ? "bg-base-200/50 border-dashed border-base-300 text-base-content/70 font-semibold cursor-not-allowed focus:border-base-300 focus:ring-0" : ""}
+            className={isCalculated ? "bg-slate-100 border-dashed border-[#1a2a46]/15 text-slate-500 font-semibold cursor-not-allowed dark:bg-slate-800 dark:border-white/10 dark:text-slate-400" : ""}
           />
         </FormField>
       );
@@ -159,7 +157,7 @@ export const InputRenderer = ({ field }: InputRendererProps) => {
             // rows={field.rows}
             placeholder={ensureString(t(field.placeholder || ''))}
             disabled={field.disabled}
-            className={errorMessage ? 'textarea-error w-full' : 'w-full'}
+            className={errorMessage ? 'border-red-500 w-full' : 'w-full'}
           />
         </FormField>
       );
@@ -205,9 +203,9 @@ export const InputRenderer = ({ field }: InputRendererProps) => {
                     disabled={field.disabled}
                     variant={errorMessage ? 'error' : 'primary'}
                   />
-                  <span className="label-text font-medium">{ensureString(t(field.label))}</span>
+                  <span className="text-sm font-medium text-[#111018] dark:text-slate-100">{ensureString(t(field.label))}</span>
                 </label>
-                {errorMessage && <span className="text-error text-xs ml-1">{errorMessage}</span>}
+                {errorMessage && <span className="text-xs text-red-600 dark:text-red-400 ml-1">{errorMessage}</span>}
              </div>
           )}
         />
