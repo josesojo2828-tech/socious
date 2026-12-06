@@ -10,6 +10,7 @@ import { ProductEndpoints } from "@/features/products/services/products.endpoint
 import type { Product } from "@/features/products/types/product.type";
 import { publicFileUrl } from "@/features/products/lib/product-images";
 import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
+import { formatDateVE, formatMoneyUSD } from "@/shared/lib/format";
 import { EmptyState } from "@/shared/components/molecules/EmptyState";
 import { SkeletonRows } from "@/shared/components/atoms/Skeleton";
 
@@ -25,18 +26,6 @@ const MAX_PAGES = 10;
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
   return maybe?.response?.data?.message || fallback;
-}
-
-function money(value: number): string {
-  return `$${value.toFixed(2)}`;
-}
-
-function dateLabel(value: string): string {
-  return new Date(value).toLocaleDateString("es-VE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
 }
 
 const SALE_STATUS: Record<string, { label: string; className: string }> = {
@@ -174,7 +163,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                       {sale.saleNumber}
                     </p>
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                      {dateLabel(sale.issueDate)} · {sale.items?.length ?? 0} línea(s)
+                      {formatDateVE(sale.issueDate)} · {sale.items?.length ?? 0} línea(s)
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -189,7 +178,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                       {paymentStatus.label}
                     </span>
                     <span className="font-mono text-sm font-semibold tabular-nums text-[#111018] dark:text-slate-100">
-                      {money(Number(sale.totalUSD))}
+                      {formatMoneyUSD(Number(sale.totalUSD))}
                     </span>
                   </div>
                 </div>
@@ -225,11 +214,11 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                             {item.productName}
                           </p>
                           <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                            {Number(item.quantity)} × {money(Number(item.unitPriceUSD))}
+                            {Number(item.quantity)} × {formatMoneyUSD(Number(item.unitPriceUSD))}
                           </p>
                         </div>
                         <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
-                          {money(Number(item.totalUSD))}
+                          {formatMoneyUSD(Number(item.totalUSD))}
                         </span>
                       </li>
                     );

@@ -16,6 +16,7 @@ import {
   HelpCircle,
   Sparkles,
 } from "lucide-react";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 
 interface CmsItem {
   id?: string;
@@ -208,17 +209,11 @@ export default function AdminSettingsPage() {
   return (
     <div className="w-full space-y-8 animate-fade-in font-sans text-base-content pb-16">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-base-200">
-        <div>
-          <h1 className="text-3xl font-black text-base-content tracking-tight flex items-center gap-3">
-            <Settings className="text-primary" size={32} />
-            Configuración de administración y sitio web
-          </h1>
-          <p className="text-base-content/70 mt-1 text-sm">
-            Gestioná los parámetros del sistema (Días de Prueba) y actualizá la información corporativa del CMS.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={<Settings size={28} />}
+        title="Configuración de administración y sitio web"
+        description="Gestioná los parámetros del sistema (Días de Prueba) y actualizá la información corporativa del CMS."
+      />
 
       {/* TABS PRINCIPALES */}
       <div className="flex items-center gap-2 border-b border-base-300 overflow-x-auto pb-1">
@@ -226,7 +221,7 @@ export default function AdminSettingsPage() {
           onClick={() => setActiveTab("general")}
           className={`px-5 py-3 rounded-2xl font-bold text-xs transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap border ${
             activeTab === "general"
-              ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
+              ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-md"
               : "bg-base-100 hover:bg-base-200 text-base-content/70 border-base-300"
           }`}
         >
@@ -238,7 +233,7 @@ export default function AdminSettingsPage() {
           onClick={() => setActiveTab("cms")}
           className={`px-5 py-3 rounded-2xl font-bold text-xs transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap border ${
             activeTab === "cms"
-              ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
+              ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-md"
               : "bg-base-100 hover:bg-base-200 text-base-content/70 border-base-300"
           }`}
         >
@@ -252,7 +247,7 @@ export default function AdminSettingsPage() {
         <div className="space-y-6 max-w-4xl">
           <div className="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 md:p-8">
             <div className="flex items-start gap-4 mb-6">
-              <div className="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl">
+              <div className="p-3 bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] dark:text-[var(--brand-primary-on-dark)] rounded-2xl">
                 <Sparkles className="w-7 h-7" />
               </div>
               <div>
@@ -265,7 +260,7 @@ export default function AdminSettingsPage() {
 
             {loadingGeneral ? (
               <div className="flex items-center gap-3 text-base-content/60 py-4">
-                <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+                <Loader2 className="w-5 h-5 animate-spin text-[var(--brand-primary)]" />
                 <span>Cargando configuración...</span>
               </div>
             ) : (
@@ -281,7 +276,7 @@ export default function AdminSettingsPage() {
                       max={365}
                       value={trialDays}
                       onChange={(e) => setTrialDays(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="input input-bordered w-full font-bold text-lg rounded-xl focus:ring-2 focus:ring-indigo-500"
+                      className="input input-bordered w-full font-bold text-lg rounded-xl focus:ring-2 focus:ring-[var(--brand-primary)]"
                     />
                     <span className="text-sm font-semibold text-base-content/60">días</span>
                   </div>
@@ -312,7 +307,7 @@ export default function AdminSettingsPage() {
                   <button
                     onClick={handleSaveTrialDays}
                     disabled={savingGeneral}
-                    className="btn btn-primary bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="btn btn-primary bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     {savingGeneral ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -340,7 +335,7 @@ export default function AdminSettingsPage() {
               }}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border ${
                 cmsSubTab === "mission"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                  ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-sm"
                   : "bg-base-100 text-base-content/70 border-base-300 hover:bg-base-200"
               }`}
             >
@@ -355,7 +350,7 @@ export default function AdminSettingsPage() {
               }}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border ${
                 cmsSubTab === "vision"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                  ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-sm"
                   : "bg-base-100 text-base-content/70 border-base-300 hover:bg-base-200"
               }`}
             >
@@ -370,7 +365,7 @@ export default function AdminSettingsPage() {
               }}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border ${
                 cmsSubTab === "values"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                  ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-sm"
                   : "bg-base-100 text-base-content/70 border-base-300 hover:bg-base-200"
               }`}
             >
@@ -385,7 +380,7 @@ export default function AdminSettingsPage() {
               }}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border ${
                 cmsSubTab === "faq"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                  ? "bg-[var(--brand-accent)] text-white border-[var(--brand-accent)] shadow-sm"
                   : "bg-base-100 text-base-content/70 border-base-300 hover:bg-base-200"
               }`}
             >
@@ -405,14 +400,14 @@ export default function AdminSettingsPage() {
                   Modificá el contenido oficial que se muestra en la web pública corporativa.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] dark:text-[var(--brand-primary-on-dark)] border border-[var(--brand-primary)]/20 uppercase tracking-wider">
                 {cmsSubTab}
               </span>
             </div>
 
             {loadingCms ? (
               <div className="flex items-center gap-3 text-base-content/60 py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+                <Loader2 className="w-5 h-5 animate-spin text-[var(--brand-primary)]" />
                 <span>Cargando datos del CMS...</span>
               </div>
             ) : (
@@ -477,7 +472,7 @@ export default function AdminSettingsPage() {
                   <button
                     onClick={handleSaveCms}
                     disabled={savingCms}
-                    className="btn btn-primary bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="btn btn-primary bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     {savingCms ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

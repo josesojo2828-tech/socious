@@ -15,6 +15,8 @@ const MAX_WIDTH = {
 export interface PageHeaderProps {
   /** Custom eyebrow line (workspace · section · state). */
   eyebrow?: ReactNode;
+  /** Optional icon rendered next to the title. */
+  icon?: ReactNode;
   title: string;
   description?: ReactNode;
   /** Right-aligned header actions (clock, search, buttons). */
@@ -29,6 +31,7 @@ export interface PageHeaderProps {
  */
 export function PageHeader({
   eyebrow,
+  icon,
   title,
   description,
   actions,
@@ -38,7 +41,12 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow ? <div className={EYEBROW}>{eyebrow}</div> : null}
-        <h1 className={`${PAGE_TITLE} truncate`}>{title}</h1>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {icon ? (
+            <span className="shrink-0 text-[var(--brand-primary)]">{icon}</span>
+          ) : null}
+          <h1 className={`${PAGE_TITLE} truncate`}>{title}</h1>
+        </div>
         {description ? (
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             {description}

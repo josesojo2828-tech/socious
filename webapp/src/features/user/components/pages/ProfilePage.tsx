@@ -9,7 +9,8 @@ import { UserNotificationsSection } from "@/features/user/components/sections/Us
 import { UserDataSection } from "@/features/user/components/sections/UserDataSection";
 import { IndexProfile } from "@/features/user/components/sections/IndexProfile";
 import { useTranslation } from "@/context/i18n.context";
-import { BRASS_DOT, EYEBROW, PAGE_TITLE } from "@/shared/lib/maison-style";
+import { BRASS_DOT } from "@/shared/lib/maison-style";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 
 export function ProfilePage() {
     const { t } = useTranslation();
@@ -28,31 +29,29 @@ export function ProfilePage() {
 
                 {/* Contenido Principal */}
                 <div className="md:col-span-8 lg:col-span-9 space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <div className={EYEBROW}>
+                    <PageHeader
+                        eyebrow={
+                            <>
                                 <span>Perfil</span>
                                 <span className={BRASS_DOT} aria-hidden />
                                 <span>Cuenta</span>
-                            </div>
-                            <h1 className={PAGE_TITLE}>
-                                {section === "dashboard"
-                                    ? t("dashboard.user_dashboard.panel_title")
-                                    : section === "data"
-                                    ? "Datos y acreditación"
-                                    : section === "security"
-                                    ? t("dashboard.user_dashboard.security_title")
-                                    : section === "notifications"
-                                    ? t("dashboard.user_dashboard.notifications_title")
-                                    : section === "preferences"
-                                    ? t("dashboard.user_dashboard.preferences_title")
-                                    : ""}
-                            </h1>
-                            <p className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
-                                Configuración de cuenta, facturación y presencia digital en Nutringest
-                            </p>
-                        </div>
-                    </div>
+                            </>
+                        }
+                        title={
+                            section === "dashboard"
+                                ? t("dashboard.user_dashboard.panel_title")
+                                : section === "data"
+                                ? "Datos y acreditación"
+                                : section === "security"
+                                ? t("dashboard.user_dashboard.security_title")
+                                : section === "notifications"
+                                ? t("dashboard.user_dashboard.notifications_title")
+                                : section === "preferences"
+                                ? t("dashboard.user_dashboard.preferences_title")
+                                : ""
+                        }
+                        description="Configuración de cuenta, facturación y presencia digital en Nutringest"
+                    />
 
                     <div key={section} suppressHydrationWarning>
                         {section === "dashboard" && <IndexProfile key="dashboard" />}

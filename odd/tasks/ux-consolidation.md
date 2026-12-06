@@ -29,14 +29,16 @@
 - [x] **T05a** Add `PageShell`/`PageHeader` and migrate SettingsSurface + `/dashboard` empty state.
 - [x] **T05b1** Migrate `proveedores/nuevo`, `productos/nuevo` and the client/supplier fichas to `PageHeader` (back included).
 - [x] **T05b2** Migrate POS, Caja, Ventas, Productos, Compras, Clientes and Proveedores to `PageHeader`.
-- [ ] **T05c** Migrate the admin/personal screens (subscription, wallet, profile, admin/*) to `PageHeader`.
+- [x] **T05c1** Migrate admin/organizations, admin/settings, admin/countries, wallet and profile to `PageHeader`.
+- [ ] **T05c2** Migrate the remaining personal/admin wrappers (subscription, organization, payment-methods, transactions, wallets, users/*).
 - [x] **T06** Add `ConfirmDialog` and migrate `window.confirm` in client/supplier fichas.
 
 ### P1 — primitives and consistency
 
 - [x] **T07** Reuse the existing `IconButton`/`EmptyState` primitives and add `SkeletonRows`; adopt `EmptyState` + skeletons in the client cards.
 - [x] **T08** Add `shared/lib/format.ts` with money/date helpers + tests.
-- [ ] **T08b** Adopt the format helpers across the existing screens.
+- [x] **T08b1** Adopt the format helpers in the client abono/purchases cards.
+- [ ] **T08b2** Adopt the format helpers across the remaining screens.
 - [x] **T09** Default `Tabs` to `lifted` and use `PageHeader`'s `back` in fichas/altas.
 - [x] **T10** Terminology glossary published at `docs/ux-glossary.md` (no UI renames yet).
 - [x] **T11** Migrate every `window.confirm` to the shared `ConfirmDialog`/`useConfirm`.

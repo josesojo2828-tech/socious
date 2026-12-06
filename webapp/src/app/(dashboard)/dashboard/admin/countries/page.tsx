@@ -14,6 +14,7 @@ import {
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 
 export interface EnabledCountry {
   id: string;
@@ -118,25 +119,21 @@ export default function AdminCountriesPage() {
   return (
     <div className="w-full space-y-8 animate-fade-in font-sans text-base-content pb-16">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-base-200">
-        <div>
-          <h1 className="text-3xl font-black text-base-content tracking-tight flex items-center gap-3">
-            <Globe className="text-emerald-600" size={32} />
-            Gestión de Países Activos
-          </h1>
-          <p className="text-base-content/70 mt-1 text-sm">
-            Habilitá o deshabilitá países para el registro de usuarios y el selector de teléfono internacional.
-          </p>
-        </div>
-        <button
-          onClick={fetchCountries}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-4 py-2.5 text-sm font-semibold text-base-content hover:bg-base-200 transition-colors cursor-pointer self-start sm:self-auto disabled:opacity-50"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Recargar
-        </button>
-      </div>
+      <PageHeader
+        icon={<Globe size={28} />}
+        title="Gestión de Países Activos"
+        description="Habilitá o deshabilitá países para el registro de usuarios y el selector de teléfono internacional."
+        actions={
+          <button
+            onClick={fetchCountries}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#1a2a46]/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#111018] transition-colors hover:bg-[#1a2a46]/[0.05] disabled:opacity-50 dark:border-white/15 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-white/5"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Recargar
+          </button>
+        }
+      />
 
       {/* SEARCH BAR & COUNTERS */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">

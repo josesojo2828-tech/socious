@@ -8,13 +8,12 @@ import {
   BRASS_DOT,
   CARD,
   CARD_HEADER,
-  EYEBROW,
   GLASS,
   INPUT,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { organizationsService } from "@/features/organizations/service/organizations.service";
 import {
   BRANCHES_MODULE_KEY,
@@ -146,16 +145,16 @@ export default function AdminOrganizationsPage() {
   if (!isGlobalRole) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <div className={EYEBROW}>
+        <PageHeader
+          eyebrow={
+            <>
               <span>Plataforma</span>
               <span className={BRASS_DOT} aria-hidden />
               <span>Acceso restringido</span>
-            </div>
-            <h1 className={PAGE_TITLE}>Organizaciones</h1>
-          </div>
-        </header>
+            </>
+          }
+          title="Organizaciones"
+        />
         <div className={`rounded-2xl px-6 py-10 text-center ${GLASS}`}>
           <Building2 className="mx-auto h-8 w-8 text-slate-400" aria-hidden />
           <p className="mt-3 font-semibold text-[#111018] dark:text-slate-100">
@@ -171,20 +170,17 @@ export default function AdminOrganizationsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span>Plataforma</span>
             <span className={BRASS_DOT} aria-hidden />
             <span>Permisos de módulos</span>
-          </div>
-          <h1 className={PAGE_TITLE}>Organizaciones</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Habilita o deshabilita el módulo de sucursales (BRANCHES) por
-            organización.
-          </p>
-        </div>
-      </header>
+          </>
+        }
+        title="Organizaciones"
+        description="Habilita o deshabilita el módulo de sucursales (BRANCHES) por organización."
+      />
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />

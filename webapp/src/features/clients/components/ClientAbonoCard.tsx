@@ -26,6 +26,7 @@ import {
   INPUT,
   LABEL_SM,
 } from "@/shared/lib/maison-style";
+import { formatDateVE, formatMoneyUSD } from "@/shared/lib/format";
 
 type Currency = "USD" | "VES" | "USDT";
 
@@ -55,18 +56,6 @@ interface Allocation {
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
   return maybe?.response?.data?.message || fallback;
-}
-
-function money(value: number): string {
-  return `$${value.toFixed(2)}`;
-}
-
-function dateLabel(value: string): string {
-  return new Date(value).toLocaleDateString("es-VE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
 }
 
 /**
@@ -289,7 +278,7 @@ export function ClientAbonoCard({
         addToast({
           type: "success",
           title: "Exoneración",
-          message: `Se exoneraron ${money(sale.remainingUSD)} de ${sale.saleNumber}.`,
+          message: `Se exoneraron ${formatMoneyUSD(sale.remainingUSD)} de ${sale.saleNumber}.`,
         });
         setWaivingId(null);
         setWaiverConcept("");
@@ -315,7 +304,7 @@ export function ClientAbonoCard({
           Cuentas por cobrar
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-          {money(totalOpen)} · {openSales.length} venta(s)
+          {formatMoneyUSD(totalOpen)} · {openSales.length} venta(s)
         </span>
       </div>
 
@@ -342,18 +331,18 @@ export function ClientAbonoCard({
                         {sale.saleNumber}
                       </p>
                       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {dateLabel(sale.issueDate)} · total{" "}
-                        {money(Number(sale.totalUSD))}
+                        {formatDateVE(sale.issueDate)} · total{" "}
+                        {formatMoneyUSD(Number(sale.totalUSD))}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="font-mono text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-                          debe {money(sale.remainingUSD)}
+                          debe {formatMoneyUSD(sale.remainingUSD)}
                         </p>
                         {sale.paidUSD > 0 ? (
                           <p className="font-mono text-[10px] text-slate-400">
-                            abonado {money(sale.paidUSD)}
+                            abonado {formatMoneyUSD(sale.paidUSD)}
                           </p>
                         ) : null}
                       </div>
@@ -388,7 +377,7 @@ export function ClientAbonoCard({
                         {waiverBusy ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : null}
-                        Exonerar {money(sale.remainingUSD)}
+                        Exonerar {formatMoneyUSD(sale.remainingUSD)}
                       </button>
                       <button
                         type="button"
@@ -491,7 +480,7 @@ export function ClientAbonoCard({
 
               {overpay ? (
                 <p className="text-xs text-red-600 dark:text-red-400">
-                  El abono supera la deuda total ({money(totalOpen)}).
+                  El abono supera la deuda total ({formatMoneyUSD(totalOpen)}).
                 </p>
               ) : null}
 
@@ -516,7 +505,7 @@ export function ClientAbonoCard({
                               : "text-amber-600 dark:text-amber-400"
                           }`}
                         >
-                          {money(allocation.amountUSD)}{" "}
+                          {formatMoneyUSD(allocation.amountUSD)}{" "}
                           {allocation.full ? "· completa" : "· abono"}
                         </span>
                       </li>

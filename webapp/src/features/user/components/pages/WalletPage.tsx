@@ -21,6 +21,7 @@ import { useWorkspaceStore } from '@/shared/store/workspace/useWorkspaceStore';
 import { useModalStore } from '@/shared/store/ui/useModalStore';
 import { DynamicRenderForm } from '@/shared/components/organisms/DynamicForm/DynamicRenderForm';
 import { UserEndpoints } from '../../services/user.endpoints';
+import { PageHeader } from '@/shared/components/organisms/PageShell';
 import { FichaPaymentMethod } from '../payment-method/FichaPaymentMethod';
 import { useWalletAnalytics } from '../../hooks/analitics/useWalletAnalytics';
 import { usePaymentAnalytics } from '../../hooks/analitics/usePaymentAnalytics';
@@ -183,13 +184,11 @@ export default function WalletPage() {
     <div className="space-y-8 max-w-7xl mx-auto p-4 sm:p-6 font-sans animate-fade-in">
 
       {/* Header General */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300 pb-6">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-black text-base-content tracking-tight">
-            Facturación y billetera
-          </h1>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Cuenta · Billetera"
+        title="Facturación y billetera"
+        description="Métodos de pago, saldo y facturación de tu cuenta."
+      />
 
       {/* ========================================================================= */}
       {/* FILA 1: 2 CARDS DE MÉTODOS DE PAGO Y SALDO */}
