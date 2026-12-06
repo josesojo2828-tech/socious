@@ -63,6 +63,6 @@
 - **2026-12-06 · `abf4742`** — T05b2/T10: `PageHeader` in POS, Caja, Ventas, Productos, Compras, Clientes and Proveedores; `docs/ux-glossary.md` published.
 - **2026-12-06 · `244b91b`** — T05c1/T08b1: `PageHeader` in admin/organizations, admin/settings, admin/countries, wallet and profile; brand palette in admin settings; client cards use the shared money/date helpers.
 - **2026-12-06 · `70526fa`** — T05c2/T08b2: Subscription header migrated; supplier and purchase screens use `formatMoneyUSD` (local formatters removed).
-- **2026-12-06 · next** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
+- **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
 - **Next**: P2 — accessibility (T13b), responsive (T14), i18n (T12) and `DynamicRenderForm` (T15).
 
