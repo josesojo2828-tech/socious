@@ -76,16 +76,21 @@ export function EntitlementCard({
   }, [load]);
 
   const handleToggle = async (addOn: AddOn) => {
-    const existing = entitlements.find((e) => e.addOnId === addOn.id);
-    const active = existing ? isEntitlementActive(existing) : false;
+    // Use the row that actually grants access: `listForUser` returns every
+    // historical row, so the newest one may already be CANCELED while an
+    // older duplicate is still ACTIVE.
+    const enabled = entitlements.find(
+      (e) => e.addOnId === addOn.id && isEntitlementActive(e),
+    );
+    const active = Boolean(enabled);
 
     setPendingId(addOn.id);
     try {
-      if (active && existing) {
+      if (active && enabled) {
         if (organizationId) {
-          await entitlementService.disableForOrganization(organizationId, existing.id);
+          await entitlementService.disableForOrganization(organizationId, enabled.id);
         } else {
-          await entitlementService.disableForUser(userId, existing.id);
+          await entitlementService.disableForUser(userId, enabled.id);
         }
         addToast({
           type: 'success',
@@ -168,8 +173,9 @@ export function EntitlementCard({
         ) : (
           <div className="space-y-3">
             {catalog.map((addOn) => {
-              const existing = entitlements.find((e) => e.addOnId === addOn.id);
-              const active = existing ? isEntitlementActive(existing) : false;
+              const active = entitlements.some(
+                (e) => e.addOnId === addOn.id && isEntitlementActive(e),
+              );
               const isPending = pendingId === addOn.id;
 
               return (

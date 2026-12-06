@@ -822,59 +822,86 @@ export function SettingsSurface({
         title="Planes"
         description="Precios por usuario y mes; se cambian desde la plataforma, no desde acá."
       >
-        {publishedPlans.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            No se pudieron cargar los planes.
-          </p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[...publishedPlans]
-              .sort((a, b) => {
-                const order = (plan: Plan) => {
-                  const index = PLAN_ORDER.indexOf(
-                    plan.id as (typeof PLAN_ORDER)[number],
-                  );
-                  return index === -1 ? 99 : index;
-                };
-                return order(a) - order(b);
-              })
-              .map((plan) => (
-                <div
-                  key={plan.id}
-                  className="rounded-xl border border-[#1a2a46]/12 p-3 dark:border-white/10"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
-                      {plan.name}
-                    </p>
-                    {plan.badge ? (
-                      <span className="rounded-full border border-[#b2944a]/40 bg-[#b2944a]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8e7538] dark:text-[#d8c084]">
-                        {plan.badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111018] dark:text-slate-100">
-                    ${Number(plan.price).toFixed(2)}
-                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                      {" "}
-                      /mes
-                    </span>
-                  </p>
-                  <ul className="mt-2 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    {(plan.content?.features ?? []).map((feature) => (
-                      <li key={feature}>• {feature}</li>
-                    ))}
-                  </ul>
-                  {plan.content?.capacity ? (
-                    <p className="mt-2 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                      {plan.content.capacity.maxBranches} sucursal(es) ·{" "}
-                      {plan.content.capacity.includedSeats} empleado(s)
-                    </p>
-                  ) : null}
+        {(() => {
+          const currentPlanId = settings?.planId ?? null;
+          const currentPlan =
+            publishedPlans.find((plan) => plan.id === currentPlanId) ?? null;
+          return (
+            <>
+              <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+                Suscripción actual:{" "}
+                <span className="font-semibold text-[#111018] dark:text-slate-100">
+                  {currentPlan?.name ?? "Sin plan activo"}
+                </span>
+              </p>
+              {publishedPlans.length === 0 ? (
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  No se pudieron cargar los planes.
+                </p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[...publishedPlans]
+                    .sort((a, b) => {
+                      const order = (plan: Plan) => {
+                        const index = PLAN_ORDER.indexOf(
+                          plan.id as (typeof PLAN_ORDER)[number],
+                        );
+                        return index === -1 ? 99 : index;
+                      };
+                      return order(a) - order(b);
+                    })
+                    .map((plan) => {
+                      const isCurrent = plan.id === currentPlanId;
+                      return (
+                        <div
+                          key={plan.id}
+                          aria-current={isCurrent ? "true" : undefined}
+                          className={`rounded-xl border p-3 transition-colors ${
+                            isCurrent
+                              ? "border-[#b2944a] bg-[#b2944a]/5 ring-2 ring-[#b2944a]/25 dark:border-[#d8c084]"
+                              : "border-[#1a2a46]/12 dark:border-white/10"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+                              {plan.name}
+                            </p>
+                            {isCurrent ? (
+                              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-300">
+                                Plan actual
+                              </span>
+                            ) : plan.badge ? (
+                              <span className="rounded-full border border-[#b2944a]/40 bg-[#b2944a]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8e7538] dark:text-[#d8c084]">
+                                {plan.badge}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                            ${Number(plan.price).toFixed(2)}
+                            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                              {" "}
+                              /mes
+                            </span>
+                          </p>
+                          <ul className="mt-2 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {(plan.content?.features ?? []).map((feature) => (
+                              <li key={feature}>• {feature}</li>
+                            ))}
+                          </ul>
+                          {plan.content?.capacity ? (
+                            <p className="mt-2 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                              {plan.content.capacity.maxBranches} sucursal(es) ·{" "}
+                              {plan.content.capacity.includedSeats} empleado(s)
+                            </p>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                 </div>
-              ))}
-          </div>
-        )}
+              )}
+            </>
+          );
+        })()}
       </SectionPanel>
       ) : null}
         </>

@@ -91,9 +91,21 @@ export class EntitlementAdminService {
       throw new NotFoundException("Entitlement no encontrado");
     }
 
-    const entitlement = await this.prisma.entitlement.update({
-      where: { id: existing.id },
+    // Cancel EVERY live row for this owner+add-on, not just the requested id:
+    // a duplicate ACTIVE row would otherwise keep granting access after the
+    // admin disables the add-on.
+    await this.prisma.entitlement.updateMany({
+      where: {
+        organizationId,
+        addOnId: existing.addOnId,
+        status: "ACTIVE",
+        deletedAt: null,
+      },
       data: { status: "CANCELED", endDate: new Date() },
+    });
+
+    const entitlement = await this.prisma.entitlement.findUnique({
+      where: { id: existing.id },
       include: { addOn: true },
     });
 
@@ -149,9 +161,21 @@ export class EntitlementAdminService {
       throw new NotFoundException("Entitlement no encontrado");
     }
 
-    const entitlement = await this.prisma.entitlement.update({
-      where: { id: existing.id },
+    // Same rule as the organization scope: cancel every live row for this
+    // owner+add-on so no duplicate keeps the permission enabled.
+    await this.prisma.entitlement.updateMany({
+      where: {
+        organizationId: null,
+        userId,
+        addOnId: existing.addOnId,
+        status: "ACTIVE",
+        deletedAt: null,
+      },
       data: { status: "CANCELED", endDate: new Date() },
+    });
+
+    const entitlement = await this.prisma.entitlement.findUnique({
+      where: { id: existing.id },
       include: { addOn: true },
     });
 
