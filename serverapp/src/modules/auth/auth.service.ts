@@ -424,7 +424,7 @@ export class AuthService {
 
   private get isTelemetryEnabled(): boolean {
     return (
-      (this.config.get<string>("TELEMETRY_ENABLED") ?? "false")
+      (this.config.get<string>("TELEMETRY_ENABLED") ?? "true")
         .trim()
         .toLowerCase() === "true"
     );

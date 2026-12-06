@@ -103,6 +103,7 @@ services:
       AT_SECRET: ${AT_SECRET:-}
       RT_SECRET: ${RT_SECRET:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
     ports:
       - "3005:3001"
     volumes:

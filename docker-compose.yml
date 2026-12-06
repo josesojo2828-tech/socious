@@ -102,6 +102,7 @@ services:
       AT_SECRET: ${AT_SECRET:-}
       RT_SECRET: ${RT_SECRET:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
     ports:
       - "${BACKEND_PORT:-11003}:3001"
     volumes:
