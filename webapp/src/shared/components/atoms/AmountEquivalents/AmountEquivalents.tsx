@@ -4,6 +4,7 @@ import {
   convertFromUSD,
   convertToUSD,
 } from "@/features/products/lib/price-currency";
+import { formatMoneyUSD, formatMoneyVES, formatUSDT } from "@/shared/lib/format";
 
 export type MoneyCurrency = "USD" | "VES" | "USDT";
 
@@ -16,12 +17,6 @@ export interface AmountEquivalentsProps {
   /** Text before the equivalents. */
   prefix?: string;
 }
-
-const amountText = (value: number): string =>
-  value.toLocaleString("es-VE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 /**
  * Live "how much is this worth" line for a payment amount: shows the same
@@ -43,10 +38,12 @@ export function AmountEquivalents({
   if (!Number.isFinite(usd) || usd <= 0) return null;
 
   const parts: string[] = [];
-  if (currency !== "USD") parts.push(`$${usd.toFixed(2)}`);
-  if (currency !== "VES") parts.push(`Bs ${amountText(convertFromUSD(usd, "VES", rates))}`);
+  if (currency !== "USD") parts.push(formatMoneyUSD(usd));
+  if (currency !== "VES") {
+    parts.push(formatMoneyVES(convertFromUSD(usd, "VES", rates)));
+  }
   if (currency !== "USDT" && rates.rateUsdt > 0) {
-    parts.push(`${amountText(convertFromUSD(usd, "USDT", rates))} USDT`);
+    parts.push(formatUSDT(convertFromUSD(usd, "USDT", rates)));
   }
   if (parts.length === 0) return null;
 

@@ -18,6 +18,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
+import { CTA_BRASS, GLASS } from "@/shared/lib/maison-style";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
@@ -130,13 +131,6 @@ function apiMessage(error: unknown, fallback: string): string {
 }
 
 /** Panel de cristal — lenguaje visual del mockup Maison Lévrier. */
-const GLASS =
-  "bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_40px_-16px_rgba(26,42,70,0.25)]";
-
-/** CTA principal en latón. */
-const CTA_BRASS =
-  "inline-flex items-center justify-center gap-2 rounded-2xl bg-[#b2944a] hover:bg-[#bf9f54] text-[#111018] font-semibold transition-colors disabled:opacity-50 shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)]";
-
 const DOT = (
   <span
     aria-hidden

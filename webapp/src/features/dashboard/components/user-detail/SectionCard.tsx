@@ -2,6 +2,10 @@
 
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import {
+  SectionCard as SharedSectionCard,
+} from '@/shared/components/molecules/SectionCard';
+import { BADGE } from '@/shared/lib/maison-style';
 import { cn } from '@/shared/lib/utils';
 
 interface SectionCardProps {
@@ -16,7 +20,10 @@ interface SectionCardProps {
   className?: string;
 }
 
-/** Consistent card shell used by every tab of the user detail ficha. */
+/**
+ * Thin wrapper over the shared SectionCard so every tab of the user detail
+ * ficha uses the same Maison chrome as the rest of the app.
+ */
 export function SectionCard({
   title,
   icon: IconComponent,
@@ -27,23 +34,16 @@ export function SectionCard({
   className,
 }: SectionCardProps) {
   return (
-    <div
-      className={cn(
-        'bg-base-100 rounded-2xl border border-base-300 shadow-sm overflow-hidden',
-        className,
-      )}
+    <SharedSectionCard
+      title={title}
+      icon={IconComponent ? <IconComponent size={18} /> : undefined}
+      iconClassName={iconClassName}
+      actions={actions}
+      bodyClassName={bodyClassName ?? 'p-6'}
+      className={className}
     >
-      <div className="px-6 py-4 border-b border-base-300 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          {IconComponent && (
-            <IconComponent size={18} className={cn('text-base-content/50 shrink-0', iconClassName)} />
-          )}
-          <h3 className="font-bold text-base-content truncate">{title}</h3>
-        </div>
-        {actions}
-      </div>
-      <div className={cn('p-6', bodyClassName)}>{children}</div>
-    </div>
+      {children}
+    </SharedSectionCard>
   );
 }
 
@@ -59,10 +59,12 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <p className="text-xs font-semibold text-base-content/50 uppercase tracking-wider">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <div className="mt-1 font-medium text-base-content">{children}</div>
+      <div className="mt-1 font-medium text-[#111018] dark:text-slate-100">
+        {children}
+      </div>
     </div>
   );
 }
@@ -71,16 +73,12 @@ export function Field({
 export function StatusPill({ status }: { status: string }) {
   const cls =
     status === 'ACTIVE' || status === 'PAID' || status === 'SUCCESS'
-      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
       : status === 'SUSPENDED' || status === 'PENDING' || status === 'ISSUED'
-        ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950/40 dark:text-yellow-300'
+        ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
         : status === 'FAILED' || status === 'CANCELED' || status === 'VOID' || status === 'EXPIRED'
-          ? 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300'
-          : 'bg-base-200 text-base-content/70';
+          ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+          : 'border-slate-500/30 bg-slate-500/10 text-slate-500 dark:text-slate-400';
 
-  return (
-    <span className={cn('badge badge-sm border-none px-2.5 py-1 font-bold', cls)}>
-      {status}
-    </span>
-  );
+  return <span className={cn(BADGE, cls)}>{status}</span>;
 }

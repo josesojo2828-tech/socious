@@ -4,16 +4,22 @@ import { ButtonProps } from './Button.types';
 
 const variantMap = {
   neutral: 'btn-neutral rounded-xl',
-  primary: 'bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white border-0 shadow-lg shadow-primary/25 hover:shadow-primary/40 rounded-xl',
-  secondary: 'btn-secondary rounded-xl',
-  accent: 'btn-accent rounded-xl',
-  ghost: 'btn-ghost hover:bg-base-200/60 rounded-xl',
-  link: 'btn-link text-indigo-600 dark:text-indigo-400 no-underline hover:underline',
+  primary:
+    'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-primary-contrast)] border-0 shadow-[0_10px_26px_-12px_color-mix(in_oklab,var(--brand-primary)_75%,transparent)] rounded-xl',
+  secondary:
+    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0 rounded-xl',
+  accent:
+    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0 rounded-xl',
+  ghost:
+    'btn-ghost text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06] rounded-xl',
+  link: 'btn-link text-[var(--brand-primary-soft)] dark:text-[var(--brand-primary-on-dark)] no-underline hover:underline',
   info: 'btn-info rounded-xl',
   success: 'btn-success rounded-xl',
   warning: 'btn-warning rounded-xl',
   error: 'btn-error rounded-xl',
-  outline: 'btn-outline border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-xl',
+  danger: 'bg-red-700 hover:bg-red-800 text-white border-0 rounded-xl',
+  outline:
+    'btn-outline border-[var(--brand-accent)]/30 text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06] rounded-xl',
 };
 
 const sizeMap = {
@@ -54,7 +60,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         className={cn(
           'btn font-sans border-0 transition-all duration-200 ease-in-out active:scale-[0.98]',
-          'focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:ring-offset-2',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]/40 focus-visible:ring-offset-2',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100',
           variant && variantMap[variant],
           size && sizeMap[size],

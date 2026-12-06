@@ -22,6 +22,7 @@ import { balanceState } from "@/features/clients/lib/client-form";
 import { clientSections } from "@/features/clients/lib/client-detail";
 import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
 import { ClientPurchasesCard } from "@/features/clients/components/ClientPurchasesCard";
+import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -59,6 +60,7 @@ export default function ClientDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
+  const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
 
   const load = useCallback(async (silent = false) => {
     if (!clientId) return;
@@ -90,10 +92,6 @@ export default function ClientDetailPage() {
 
   const handleDelete = async (): Promise<void> => {
     if (!client) return;
-    const confirmed = window.confirm(
-      `¿Eliminar ${client.name}? Si tiene ventas el backend lo va a negar.`,
-    );
-    if (!confirmed) return;
 
     setBusy(true);
     try {
@@ -112,6 +110,7 @@ export default function ClientDetailPage() {
       });
     } finally {
       setBusy(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -194,7 +193,7 @@ export default function ClientDetailPage() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => void handleDelete()}
+            onClick={() => setConfirmDelete(true)}
             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-300/60 dark:border-red-500/40 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" /> Eliminar
@@ -291,6 +290,17 @@ export default function ClientDetailPage() {
           );
         })}
       </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`¿Eliminar ${client.name}?`}
+        description="Si el cliente tiene ventas, el backend va a rechazar la eliminación."
+        confirmLabel="Eliminar"
+        tone="danger"
+        loading={busy}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => void handleDelete()}
+      />
     </div>
   );
 }

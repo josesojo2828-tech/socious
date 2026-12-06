@@ -15,6 +15,7 @@ import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { SectionRow } from "@/shared/components/molecules/SectionCard";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
+import { CTA_BRASS, GLASS } from "@/shared/lib/maison-style";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
@@ -41,13 +42,6 @@ const VERDICT_LABEL = {
 } as const;
 
 /** Panel de cristal del mockup de referencia (claro/oscuro). */
-const GLASS =
-  "bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_40px_-16px_rgba(26,42,70,0.25)]";
-
-/** CTA principal en latón, como el "Proceed to Checkout" del mockup. */
-const CTA_BRASS =
-  "inline-flex items-center justify-center gap-2 rounded-2xl bg-[#b2944a] hover:bg-[#bf9f54] text-[#111018] font-semibold transition-colors disabled:opacity-50 shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)]";
-
 const DOT = (
   <span
     aria-hidden

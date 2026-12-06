@@ -24,6 +24,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { Tabs } from "@/shared/components/organisms/Tabs";
 import type { TabEntry } from "@/shared/components/organisms/Tabs/Tabs.types";
+import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -114,6 +115,7 @@ export default function SupplierDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
+  const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
   const [supplied, setSupplied] = useState<Product[]>([]);
   const [candidates, setCandidates] = useState<Product[]>([]);
   const [linkQuery, setLinkQuery] = useState<string>("");
@@ -382,13 +384,6 @@ export default function SupplierDetailPage() {
     if (!supplier) return;
     setBusy(true);
     void (async () => {
-      const confirmed = window.confirm(
-        `¿Eliminar ${supplier.name}? Si tiene compras el backend lo va a negar.`,
-      );
-      if (!confirmed) {
-        setBusy(false);
-        return;
-      }
       try {
         await apiClient.delete(SupplierEndpoints.detail(supplier.id));
         addToast({
@@ -403,7 +398,9 @@ export default function SupplierDetailPage() {
           title: "Proveedores",
           message: apiMessage(deleteError, "No se pudo eliminar."),
         });
+      } finally {
         setBusy(false);
+        setConfirmDelete(false);
       }
     })();
   };
@@ -996,7 +993,7 @@ export default function SupplierDetailPage() {
           <button
             type="button"
             disabled={busy}
-            onClick={handleDelete}
+            onClick={() => setConfirmDelete(true)}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-300/70 dark:border-red-500/30 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-40"
           >
             <Trash2 className="h-4 w-4" /> Eliminar
@@ -1005,6 +1002,17 @@ export default function SupplierDetailPage() {
       </header>
 
       <Tabs items={tabItems} defaultValue="resumen" variant="lifted" />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`¿Eliminar ${supplier.name}?`}
+        description="Si el proveedor tiene compras, el backend va a rechazar la eliminación."
+        confirmLabel="Eliminar"
+        tone="danger"
+        loading={busy}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

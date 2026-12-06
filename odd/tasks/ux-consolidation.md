@@ -1,0 +1,51 @@
+# UX consolidation — one visual language
+
+- **Objective**: unify the webapp on the Maison design language (brass/navy + slate), fix light/dark geometry drift, and standardize page shells, cards, buttons, feedback, formats and accessibility.
+- **Branch**: `main` (commits per work unit, no push without asking).
+- **Delivery strategy**: foundations first, then migrate high-traffic screens; each task ships with its tests/docs where it makes sense.
+- **Test runner**: `webapp` → `npx tsc --noEmit` + `npx vitest run`.
+
+## Specs
+
+- **S1 — Palette**: one semantic palette. Brass `#b2944a` is primary, navy `#1a2a46` is accent, slate is neutral. No indigo/blue/violet action colors on app surfaces.
+- **S2 — Geometry**: identical radius scale in light and dark. Controls and cards must not change shape when the theme changes.
+- **S3 — Cards**: one `SectionCard` (icon, title, optional description, optional actions, optional body class) used by settings, fichas and panels.
+- **S4 — Page shells**: one `PageShell`/`PageHeader` (eyebrow, title, description, actions, back) for every dashboard screen.
+- **S5 — Confirmations**: one `ConfirmDialog`; no `window.confirm`.
+- **S6 — Formats**: one source for money and dates (`formatMoneyUSD`, `formatMoneyVES`, `formatUSDT`, `formatDateVE`, `formatDateTimeVE`).
+- **S7 — Primitives**: `Button` variants (primary brass, secondary navy, ghost, danger), `IconButton` with `aria-label`, `Field`, `EmptyState`, `Skeleton`.
+- **S8 — Navigation**: one tab style per level, one back pattern.
+- **S9 — Terminology**: one glossary (Cliente, Venta, Compra, Caja, Turno, Exonerar).
+- **S10 — A11y/mobile**: focus-visible on interactive elements, aria-label on icon-only buttons, no color-only status, tables adapt on mobile.
+
+## Tasks
+
+### P0 — foundations
+
+- [x] **T01** Unify DaisyUI palette to brass/navy and align light/dark radii.
+- [x] **T02** Rewrite `Button` variants on brand tokens (no indigo, brand focus ring).
+- [x] **T03** Consolidate `SectionCard` (shared + settings + user detail) and restyle `Field`/`StatusPill`.
+- [x] **T04** Remove local `GLASS`/`CTA_BRASS` copies from POS and Caja.
+- [x] **T05a** Add `PageShell`/`PageHeader` and migrate SettingsSurface + `/dashboard` empty state.
+- [ ] **T05b** Migrate the remaining dashboard screens to `PageHeader`.
+- [x] **T06** Add `ConfirmDialog` and migrate `window.confirm` in client/supplier fichas.
+
+### P1 — primitives and consistency
+
+- [ ] **T07** Add `IconButton`, `EmptyState`, `Skeleton` primitives.
+- [x] **T08** Add `shared/lib/format.ts` with money/date helpers + tests.
+- [ ] **T08b** Adopt the format helpers across the existing screens.
+- [ ] **T09** Standardize tabs (one variant per level) and back links.
+- [ ] **T10** Terminology pass (Clientes/Pacientes, Compras/Ventas, Caja/Turno, Exonerar).
+- [ ] **T11** Migrate the remaining `window.confirm` calls.
+
+### P2 — long tail
+
+- [ ] **T12** Replace hardcoded Spanish copy that should be i18n.
+- [ ] **T13** Accessibility pass: aria-labels, focus-visible, contrast, 40px targets.
+- [ ] **T14** Responsive pass: POS, Caja, lists and tables (card mode on mobile).
+- [ ] **T15** Migrate the remaining `DynamicRenderForm` screens to shared fields.
+
+## Log
+
+- **L1** (user, verbatim): "dale bro, dale a todo eso, monta una lista de tareas ToDo aca en opencode para ir viendo tu progreso."

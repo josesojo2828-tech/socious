@@ -1,33 +1,59 @@
 import type { ReactNode } from "react";
+import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
 
 /**
  * Card + row primitives shared by the settings-style screens (configuración,
- * caja, inventario...): a titled section with an icon and description, and a
- * label/control row.
+ * caja, inventario, fichas...): a titled section with a brass icon, an optional
+ * description and optional header actions.
  */
 export function SectionCard({
   icon,
+  iconClassName,
   title,
   description,
+  actions,
+  bodyClassName,
+  className,
   children,
 }: {
-  icon: ReactNode;
+  icon?: ReactNode;
+  iconClassName?: string;
   title: string;
-  description: string;
+  description?: string;
+  /** Right-aligned header content (badges, links, buttons). */
+  actions?: ReactNode;
+  /** Body padding override; defaults to `px-5 py-4`. */
+  bodyClassName?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
-      <header className="flex items-start gap-3 mb-4">
-        <span className="mt-0.5 text-indigo-600 dark:text-indigo-400">{icon}</span>
-        <div>
-          <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-            {title}
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+    <section className={`${CARD} ${className ?? ""}`}>
+      <div className={CARD_HEADER}>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {icon ? (
+            <span
+              className={`shrink-0 text-[var(--brand-primary)] ${
+                iconClassName ?? ""
+              }`}
+            >
+              {icon}
+            </span>
+          ) : null}
+          <div className="min-w-0">
+            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                {description}
+              </p>
+            ) : null}
+          </div>
         </div>
-      </header>
-      {children}
+        {actions ? <div className="shrink-0">{actions}</div> : null}
+      </div>
+      <div className={bodyClassName ?? "px-5 py-4"}>{children}</div>
     </section>
   );
 }
@@ -45,7 +71,7 @@ export function SectionRow({
   return (
     <div className="flex items-center justify-between gap-4 py-2">
       <div>
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+        <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
           {label}
         </p>
         {hint ? (

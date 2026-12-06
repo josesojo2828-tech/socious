@@ -11,6 +11,7 @@ export type ButtonVariant =
   | 'success'
   | 'warning'
   | 'error'
+  | 'danger'
   | 'outline';
 
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';

@@ -58,8 +58,8 @@ export default function AppDashboardPage() {
     if (route === "choose-workspace") {
         return (
             <div className="min-h-[60vh] w-full flex flex-col items-center justify-center text-center px-4">
-                <Briefcase className="h-10 w-10 text-indigo-500 mb-4" />
-                <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+                <Briefcase className="h-10 w-10 text-[var(--brand-primary)] mb-4" />
+                <h1 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-100">
                     Elegí un espacio de trabajo
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-sm">

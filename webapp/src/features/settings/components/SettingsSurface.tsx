@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Loader2,
@@ -26,17 +26,15 @@ import { useAuthStore } from "@/shared/store/auth/useAuthStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { Toggle } from "@/shared/components/atoms/Toggle";
 import { Checkbox } from "@/shared/components/atoms/Checkbox";
-import { SectionRow } from "@/shared/components/molecules/SectionCard";
+import { SectionCard as SectionPanel, SectionRow } from "@/shared/components/molecules/SectionCard";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
-  BRASS_DOT,
   BTN_GHOST,
+  BRASS_DOT,
   CARD,
-  CARD_HEADER,
   CTA_BRASS,
-  EYEBROW,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
 } from "@/shared/lib/maison-style";
 import {
   getTenantSettings,
@@ -106,36 +104,6 @@ interface ShippingAgency {
 }
 
 /** Card blanca con icono en latón: el chrome de sección del lenguaje Maison. */
-function SectionPanel({
-  icon,
-  title,
-  description,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`rounded-2xl overflow-hidden ${CARD}`}>
-      <div className={CARD_HEADER}>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="shrink-0 text-[#b2944a]">{icon}</span>
-          <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              {title}
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-              {description}
-            </p>
-          </div>
-        </div>
-      </div>
-      <div className="px-5 py-4">{children}</div>
-    </section>
-  );
-}
 
 /**
  * Tenant configuration (S4): the six checks the backend exposes at
@@ -450,9 +418,9 @@ export function SettingsSurface({
   return (
     <SettingsScopeProvider organizationId={organizationId}>
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {organizationName ?? activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -460,24 +428,24 @@ export function SettingsSurface({
             <span>{organizationId ? "Configurando cliente" : "Ajustes"}</span>
             <span className={BRASS_DOT} aria-hidden />
             <span className="font-mono">{planModules.length} módulos</span>
-          </div>
-          <h1 className={PAGE_TITLE}>Configuración del negocio</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Los cambios se guardan solos a medida que los marcas.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#1a2a46]/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-          {saving ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Guardando…
-            </>
-          ) : (
-            <>
-              <Save className="h-3.5 w-3.5 text-[#b2944a]" /> Guardado
-            </>
-          )}
-        </span>
-      </header>
+          </>
+        }
+        title="Configuración del negocio"
+        description="Los cambios se guardan solos a medida que los marcas."
+        actions={
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#1a2a46]/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+            {saving ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Guardando…
+              </>
+            ) : (
+              <>
+                <Save className="h-3.5 w-3.5 text-[#b2944a]" /> Guardado
+              </>
+            )}
+          </span>
+        }
+      />
 
       {embedded ? null : (
       <Link
