@@ -287,9 +287,12 @@ export function SettingsSurface({
     try {
       const fresh = await updateTenantSettings(patch, organizationId);
       setSettings(fresh);
-      // Settings feed the sidebar (cash title, routes…): refetch it so the
-      // change is visible without a full reload.
-      void useAuthStore.getState().refreshSession();
+      // Solo los ajustes que alimentan el sidebar (caja, rutas, tienda,
+      // inventario) justifican refrescarlo. El resto se queda en su lugar:
+      // nada de recargar la sesión entera ni volver a pintar toda la lista.
+      if (patch.cash || patch.routes || patch.storefront || patch.inventory) {
+        void useAuthStore.getState().refreshSidebar();
+      }
     } catch (error) {
       setSettings(previous);
       // The plan/organization gates answer 403 with the explanation — show it as is.

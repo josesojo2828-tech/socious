@@ -34,6 +34,8 @@ interface AuthState {
 
     updateStorageUser: (user: User) => void;
     refreshSession: () => Promise<void>;
+    /** Refresca SOLO el sidebar (p. ej. tras cambiar ajustes que lo afectan). */
+    refreshSidebar: () => Promise<void>;
 
     // Acciones
     login: (email: string, password: string) => Promise<void>;
@@ -140,6 +142,15 @@ export const useAuthStore = create<AuthState>()(
 
             updateStorageUser: async (user: User) => {
                 set({ user });
+            },
+
+            refreshSidebar: async () => {
+                try {
+                    const { data } = await apiClient.get<SidebarResponse>(DashboardEndpoints.ui.sidebar);
+                    set({ sidebar: data.sections });
+                } catch (err: unknown) {
+                    console.error("Error al refrescar el sidebar:", err);
+                }
             },
 
             changePassword: async (oldPassword, newPassword) => {
