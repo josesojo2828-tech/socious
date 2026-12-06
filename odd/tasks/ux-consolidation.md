@@ -67,6 +67,6 @@
 - **2026-12-06 · `70526fa`** — T05c2/T08b2: Subscription header migrated; supplier and purchase screens use `formatMoneyUSD` (local formatters removed).
 - **2026-12-06 · `358c949`** — T13a: brand focus-visible rings on `Button`, `IconButton` and `Toggle`.
 - **2026-12-06 · `95fe0ce`** — T13b1/T14a: accessible toasts, POS search label, meat-table scroll.
-- **2026-12-06 · next** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
+- **2026-12-06 · `5dd6679`** — T13b2/T14b: `scope="col"` on table headers across the app and scroll for the analytics tables.
 - **Next**: P2 — T12 (i18n) and T15 (`DynamicRenderForm`).
 
