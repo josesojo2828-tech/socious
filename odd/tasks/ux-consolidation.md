@@ -32,7 +32,7 @@
 
 ### P1 — primitives and consistency
 
-- [ ] **T07** Add `IconButton`, `EmptyState`, `Skeleton` primitives.
+- [x] **T07** Reuse the existing `IconButton`/`EmptyState` primitives and add `SkeletonRows`; adopt `EmptyState` + skeletons in the client cards.
 - [x] **T08** Add `shared/lib/format.ts` with money/date helpers + tests.
 - [ ] **T08b** Adopt the format helpers across the existing screens.
 - [ ] **T09** Standardize tabs (one variant per level) and back links.
@@ -49,3 +49,10 @@
 ## Log
 
 - **L1** (user, verbatim): "dale bro, dale a todo eso, monta una lista de tareas ToDo aca en opencode para ir viendo tu progreso."
+
+## Progress
+
+- **2026-12-06 · `a568b55`** — T01–T06: brass/navy palette, light/dark radii, brand `Button`, consolidated `SectionCard`, POS/Caja shared tokens, `PageShell`/`PageHeader` (Settings + `/dashboard`), `ConfirmDialog` in client/supplier fichas, `format.ts` + tests.
+- **2026-12-06 · `33e2257`** — T07: `SkeletonRows` added on top of the existing `Skeleton`; `EmptyState` + skeleton rows adopted in the client abono/purchases cards.
+- **Next**: T05b (remaining page headers), T09 (tabs/back), T11 (remaining confirms), T08b (format adoption), then P2.
+
