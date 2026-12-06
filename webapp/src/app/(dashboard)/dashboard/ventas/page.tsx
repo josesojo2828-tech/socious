@@ -15,17 +15,16 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { SectionRow } from "@/shared/components/molecules/SectionCard";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   BTN_GHOST,
   CARD,
   CARD_HEADER,
   CTA_BRASS,
-  EYEBROW,
   GLASS,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -182,9 +181,9 @@ export default function SalesPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -195,41 +194,42 @@ export default function SalesPage() {
               {PAYMENT_STATUS_OPTIONS.find((option) => option.value === paymentStatus)
                 ?.label ?? "Todos los estados"}
             </span>
-          </div>
-          <h1 className={PAGE_TITLE}>Ventas</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {total} venta(s) · cada cobro guarda su fecha y la tasa del día.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              openModal(
-                <SaleImportModal
-                  onClose={closeModal}
-                  onSuccess={() => void loadList().catch(() => undefined)}
-                />,
-                { size: "lg" },
-              )
-            }
-            className={`px-3 py-2 text-sm ${BTN_GHOST}`}
-          >
-            <Upload className="h-4 w-4" /> Importar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !reportOpen;
-              setReportOpen(next);
-              if (next && !report) void loadReport().catch(() => undefined);
-            }}
-            className={`px-3 py-2 text-sm ${BTN_GHOST}`}
-          >
-            <Receipt className="h-4 w-4" /> {reportOpen ? "Ocultar reporte" : "Ver reporte"}
-          </button>
-        </div>
-      </header>
+          </>
+        }
+        title="Ventas"
+        description={`${total} venta(s) · cada cobro guarda su fecha y la tasa del día.`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                openModal(
+                  <SaleImportModal
+                    onClose={closeModal}
+                    onSuccess={() => void loadList().catch(() => undefined)}
+                  />,
+                  { size: "lg" },
+                )
+              }
+              className={`px-3 py-2 text-sm ${BTN_GHOST}`}
+            >
+              <Upload className="h-4 w-4" /> Importar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !reportOpen;
+                setReportOpen(next);
+                if (next && !report) void loadReport().catch(() => undefined);
+              }}
+              className={`px-3 py-2 text-sm ${BTN_GHOST}`}
+            >
+              <Receipt className="h-4 w-4" />{" "}
+              {reportOpen ? "Ocultar reporte" : "Ver reporte"}
+            </button>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-1.5">
         {SALE_TABS.map((tab) => (

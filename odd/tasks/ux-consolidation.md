@@ -28,7 +28,8 @@
 - [x] **T04** Remove local `GLASS`/`CTA_BRASS` copies from POS and Caja.
 - [x] **T05a** Add `PageShell`/`PageHeader` and migrate SettingsSurface + `/dashboard` empty state.
 - [x] **T05b1** Migrate `proveedores/nuevo`, `productos/nuevo` and the client/supplier fichas to `PageHeader` (back included).
-- [ ] **T05b2** Migrate the remaining screens (POS, Caja, Ventas, Compras, lists, admin) to `PageHeader`.
+- [x] **T05b2** Migrate POS, Caja, Ventas, Productos, Compras, Clientes and Proveedores to `PageHeader`.
+- [ ] **T05c** Migrate the admin/personal screens (subscription, wallet, profile, admin/*) to `PageHeader`.
 - [x] **T06** Add `ConfirmDialog` and migrate `window.confirm` in client/supplier fichas.
 
 ### P1 — primitives and consistency
@@ -37,7 +38,7 @@
 - [x] **T08** Add `shared/lib/format.ts` with money/date helpers + tests.
 - [ ] **T08b** Adopt the format helpers across the existing screens.
 - [x] **T09** Default `Tabs` to `lifted` and use `PageHeader`'s `back` in fichas/altas.
-- [ ] **T10** Terminology pass (Clientes/Pacientes, Compras/Ventas, Caja/Turno, Exonerar).
+- [x] **T10** Terminology glossary published at `docs/ux-glossary.md` (no UI renames yet).
 - [x] **T11** Migrate every `window.confirm` to the shared `ConfirmDialog`/`useConfirm`.
 
 ### P2 — long tail

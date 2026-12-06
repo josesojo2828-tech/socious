@@ -16,6 +16,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { SectionRow } from "@/shared/components/molecules/SectionCard";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { CTA_BRASS, GLASS } from "@/shared/lib/maison-style";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
@@ -374,9 +375,9 @@ export default function CashPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* ===== Encabezado estilo mockup: eyebrow + título + reloj ===== */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-2 flex-wrap">
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -390,33 +391,32 @@ export default function CashPage() {
                   ? `${openRegisters.length} caja(s) libres`
                   : "Sin cajas"}
             </span>
+          </>
+        }
+        title="Caja"
+        description={
+          shiftControl
+            ? "Cada turno se abre con un fondo y se cierra con el cuadre."
+            : "El control de turnos está apagado: el cuadre se hace por día."
+        }
+        actions={
+          <div
+            className={`flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
+            title="Hora local"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+            </span>
+            <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+              {clockTime}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              · {clockDay}
+            </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none text-[#111018] dark:text-slate-50">
-            Caja
-          </h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {shiftControl
-              ? "Cada turno se abre con un fondo y se cierra con el cuadre."
-              : "El control de turnos está apagado: el cuadre se hace por día."}
-          </p>
-        </div>
-
-        <div
-          className={`flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
-          title="Hora local"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
-          </span>
-          <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
-            {clockTime}
-          </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            · {clockDay}
-          </span>
-        </div>
-      </header>
+        }
+      />
 
       {shiftControl ? (
         isOpen && shift ? (

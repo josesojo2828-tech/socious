@@ -7,15 +7,14 @@ import { Loader2, Plus, Search } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   CARD,
   CARD_HEADER,
   CTA_BRASS,
-  EYEBROW,
   GLASS,
   INPUT,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -166,28 +165,27 @@ export default function PurchasesPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span>Compras</span>
-            <span className={BRASS_DOT} aria-hidden />
+            <span className="mx-2.5 inline-block h-[3px] w-[3px] rounded-full bg-[var(--brand-primary)] align-middle" aria-hidden />
             <span>Registro de facturas</span>
-            <span className={BRASS_DOT} aria-hidden />
+            <span className="mx-2.5 inline-block h-[3px] w-[3px] rounded-full bg-[var(--brand-primary)] align-middle" aria-hidden />
             <span className="font-mono">{total} en total</span>
-          </div>
-          <h1 className={PAGE_TITLE}>Compras</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Registra las compras a proveedores, recibe la mercancía y controla
-            los pagos.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/compras/nuevo"
-          className={`px-4 py-2.5 text-sm ${CTA_BRASS}`}
-        >
-          <Plus className="h-4 w-4" /> Crear
-        </Link>
-      </header>
+          </>
+        }
+        title="Compras"
+        description="Registra las compras a proveedores, recibe la mercancía y controla los pagos."
+        actions={
+          <Link
+            href="/dashboard/compras/nuevo"
+            className={`px-4 py-2.5 text-sm ${CTA_BRASS}`}
+          >
+            <Plus className="h-4 w-4" /> Crear
+          </Link>
+        }
+      />
 
       {/* Summary strip: real aggregates from the rows of THIS page. */}
       <div className="grid gap-4 sm:grid-cols-2">

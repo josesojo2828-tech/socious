@@ -20,16 +20,15 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   CARD,
   CTA_BRASS,
   CTA_NAVY,
-  EYEBROW,
   GLASS,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -293,9 +292,9 @@ export default function ProductsPage() {
 
   return (
     <div className="px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -303,36 +302,36 @@ export default function ProductsPage() {
             <span>Catálogo</span>
             <span className={BRASS_DOT} />
             <span className="font-mono">{total} en total</span>
-          </div>
-          <h1 className={PAGE_TITLE}>Productos y servicios</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Los cambios de stock quedan registrados en el kardex.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              openModal(
-                <ProductImportModal
-                  onClose={closeModal}
-                  onSuccess={() => setReloadToken((token) => token + 1)}
-                />,
-                { size: "xl" },
-              )
-            }
-            className={`h-11 px-5 text-sm ${CTA_NAVY}`}
-          >
-            <Upload className="h-4 w-4" /> Importar
-          </button>
-          <Link
-            href="/dashboard/productos/nuevo"
-            className={`h-11 px-5 text-sm ${CTA_BRASS}`}
-          >
-            <Plus className="h-4 w-4" /> Crear
-          </Link>
-        </div>
-      </header>
+          </>
+        }
+        title="Productos y servicios"
+        description="Los cambios de stock quedan registrados en el kardex."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                openModal(
+                  <ProductImportModal
+                    onClose={closeModal}
+                    onSuccess={() => setReloadToken((token) => token + 1)}
+                  />,
+                  { size: "xl" },
+                )
+              }
+              className={`h-11 px-5 text-sm ${CTA_NAVY}`}
+            >
+              <Upload className="h-4 w-4" /> Importar
+            </button>
+            <Link
+              href="/dashboard/productos/nuevo"
+              className={`h-11 px-5 text-sm ${CTA_BRASS}`}
+            >
+              <Plus className="h-4 w-4" /> Crear
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {stats.map((stat) => (

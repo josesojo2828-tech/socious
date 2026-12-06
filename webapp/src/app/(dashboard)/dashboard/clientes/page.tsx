@@ -13,14 +13,13 @@ import {
   portfolioSummary,
 } from "@/features/clients/lib/client-form";
 import { buildListParams } from "@/features/clients/lib/client-list";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   CTA_BRASS,
   CARD,
   CARD_HEADER,
-  EYEBROW,
   GLASS,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -104,27 +103,27 @@ export default function ClientsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* Encabezado Maison: eyebrow + título + CTA */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">Comercial</span>
             <span className={BRASS_DOT} />
             <span>Clientes</span>
             <span className={BRASS_DOT} />
             <span className="truncate">{total} en cartera</span>
-          </div>
-          <h1 className={PAGE_TITLE}>Clientes</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Los saldos salen de sus ventas; el detalle vive en cada ficha.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/clientes/nuevo"
-          className={`${CTA_BRASS} h-11 px-5 text-sm`}
-        >
-          <Plus className="h-4 w-4" /> Crear
-        </Link>
-      </header>
+          </>
+        }
+        title="Clientes"
+        description="Los saldos salen de sus ventas; el detalle vive en cada ficha."
+        actions={
+          <Link
+            href="/dashboard/clientes/nuevo"
+            className={`${CTA_BRASS} h-11 px-5 text-sm`}
+          >
+            <Plus className="h-4 w-4" /> Crear
+          </Link>
+        }
+      />
 
       {/* Franja de resumen: agregados de las filas de ESTA página (S1) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">

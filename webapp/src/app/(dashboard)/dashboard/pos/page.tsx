@@ -19,6 +19,7 @@ import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { CTA_BRASS, GLASS } from "@/shared/lib/maison-style";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
@@ -900,9 +901,9 @@ export default function PosPage() {
   return (
     <div className="px-4 py-6 space-y-5">
       {/* ===== Encabezado estilo mockup ===== */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-2 flex-wrap">
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -916,50 +917,51 @@ export default function PosPage() {
                   ? "Turno abierto"
                   : "Sin turno"}
             </span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none text-[#111018] dark:text-slate-50">
-            Punto de venta
-          </h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          </>
+        }
+        title="Punto de venta"
+        description={
+          <>
             Elegí los artículos y cobrá: las tasas del día quedan congeladas en
             la venta.
-          </p>
-          {needsWarning ? (
-            <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="h-4 w-4" /> Sin turno abierto: la venta
-              se registra fuera de turno.
-            </span>
-          ) : null}
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className={`flex items-center gap-2 rounded-full px-4 h-11 ${GLASS}`}>
-            <Search className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar por nombre, SKU o código…"
-              className="bg-transparent text-sm outline-none w-[200px] sm:w-[260px] placeholder:text-slate-400"
-            />
+            {needsWarning ? (
+              <span className="mt-3 flex w-fit items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="h-4 w-4" /> Sin turno abierto: la
+                venta se registra fuera de turno.
+              </span>
+            ) : null}
+          </>
+        }
+        actions={
+          <div className="flex items-center gap-2.5">
+            <div className={`flex items-center gap-2 rounded-full px-4 h-11 ${GLASS}`}>
+              <Search className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Buscar por nombre, SKU o código…"
+                className="bg-transparent text-sm outline-none w-[200px] sm:w-[260px] placeholder:text-slate-400"
+              />
+            </div>
+            <div
+              className={`hidden sm:flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
+              title="Hora local"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+              </span>
+              <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+                {clockTime}
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                · {clockDay}
+              </span>
+            </div>
           </div>
-          <div
-            className={`hidden sm:flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
-            title="Hora local"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
-            </span>
-            <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
-              {clockTime}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              · {clockDay}
-            </span>
-          </div>
-        </div>
-      </header>
+        }
+      />
 
       {/* ===== Dos columnas: grilla de productos + carrito de cristal ===== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
