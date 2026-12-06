@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
-import { SectionRow } from "@/shared/components/molecules/SectionCard";
 import {
   BRASS_DOT,
   CARD,
@@ -16,7 +15,6 @@ import {
 } from "@/shared/lib/maison-style";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import type { SalesReport } from "@/features/sales/types/sale.type";
-import { monthLabel } from "@/features/sales/lib/sales-list";
 
 const BUCKETS: { key: keyof SalesReport["aging"]; label: string }[] = [
   { key: "current", label: "Corriente" },
@@ -217,63 +215,6 @@ export default function ReceivablesPage() {
               ) : null}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <div className={`rounded-2xl ${CARD}`}>
-        <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-            Devengo vs cobro
-          </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            mes a mes
-          </span>
-        </div>
-        <div className="px-5 py-4">
-          <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-            Lo facturado contra lo cobrado, mes a mes.
-          </p>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-1">
-                Facturado
-              </p>
-              {report.accrualByMonth.map((row) => (
-                <SectionRow key={row.month} label={monthLabel(row.month)}>
-                  <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
-                    ${row.totalUSD.toFixed(2)} · {row.count}
-                  </span>
-                </SectionRow>
-              ))}
-              {report.accrualByMonth.length === 0 ? (
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Sin facturación en el período.
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-1">
-                Cobrado
-              </p>
-              {report.collectionsByMonth.map((row) => (
-                <SectionRow key={row.month} label={monthLabel(row.month)}>
-                  <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
-                    ${row.totalUSD.toFixed(2)} · {row.count}
-                  </span>
-                </SectionRow>
-              ))}
-              {report.collectionsByMonth.length === 0 ? (
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Sin cobros en el período.
-                </p>
-              ) : null}
-            </div>
-          </div>
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <ArrowDownRight className="h-3.5 w-3.5" />
-            Un cobro de mayo sobre una venta de enero sigue siendo cobro de
-            mayo.
-          </p>
         </div>
       </div>
     </div>
