@@ -12,6 +12,15 @@ interface Props {
     onFilter: (newFilters: Record<string, unknown>) => void;
 }
 
+/**
+ * Shared constants so every control in the bar has the same height, radius
+ * and focus treatment. Alignment comes from the bar, not from each field.
+ */
+const CONTROL =
+    'h-9 w-full rounded-md border border-base-300 bg-base-100 px-3 text-sm text-base-content outline-none transition-colors placeholder:text-base-content/40 hover:border-base-content/25 focus:border-primary focus:ring-2 focus:ring-primary/15';
+
+const LABEL = 'text-[11px] font-semibold uppercase tracking-wider text-base-content/50';
+
 export const DynamicFilter = ({ config, currentFilters, onFilter }: Props) => {
     const { t } = useTranslation();
     const [localFilters, setLocalFilters] = useState<Record<string, unknown>>({});
@@ -71,16 +80,21 @@ export const DynamicFilter = ({ config, currentFilters, onFilter }: Props) => {
 
     return (
         <div className="w-full">
-            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full">
-
+            <form
+                onSubmit={handleSearchSubmit}
+                className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
+            >
                 {config.fields.map((field) => (
                     <div
                         key={field.name}
-                        className={`flex flex-col gap-1 w-full ${field.type === 'search' ? 'sm:flex-grow sm:w-auto' : 'sm:w-52 shrink-0'}`}
+                        className={`flex flex-col gap-1 ${
+                            field.type === 'search'
+                                ? 'min-w-0 flex-1 basis-64'
+                                : 'w-full shrink-0 sm:w-44'
+                        }`}
                     >
-                        {/* Label opcional */}
                         {field.label && (
-                            <label className="text-xs font-semibold uppercase tracking-wider text-base-content/70 mb-0.5">
+                            <label htmlFor={`filter-${field.name}`} className={LABEL}>
                                 {ensureString(t(field.label))}
                             </label>
                         )}
@@ -88,54 +102,63 @@ export const DynamicFilter = ({ config, currentFilters, onFilter }: Props) => {
                         {/* --- TYPE: SEARCH --- */}
                         {field.type === 'search' && (
                             <div className="relative w-full">
+                                <Search
+                                    size={15}
+                                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/40"
+                                />
                                 <input
-                                    type="text"
+                                    id={`filter-${field.name}`}
+                                    type="search"
                                     name={field.name}
                                     placeholder={ensureString(t(field.placeholder || 'Buscar...'))}
                                     value={(localFilters[field.name] as string) || ''}
                                     onChange={(e) => handleChange(field, e.target.value)}
-                                    className="w-full pl-4 pr-10 py-2.5 text-sm text-base-content rounded-xl border border-base-300 bg-base-100/80 hover:border-base-300 focus:bg-base-100 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all"
+                                    className={`${CONTROL} pl-8 pr-9 [&::-webkit-search-cancel-button]:appearance-none`}
                                 />
                                 <button
                                     type="submit"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-primary p-1.5 transition-colors"
+                                    aria-label={ensureString(t('Buscar'))}
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1.5 text-base-content/40 transition-colors hover:text-primary"
                                 >
-                                    <Search size={18} />
+                                    <Search size={15} />
                                 </button>
                             </div>
                         )}
 
                         {/* --- TYPE: SELECT --- */}
                         {field.type === 'select' && (
-                            <div className="relative w-full">
-                                <select
-                                    name={field.name}
-                                    value={(localFilters[field.name] as string) || ''}
-                                    onChange={(e) => handleChange(field, e.target.value)}
-                                    className="w-full pl-3 pr-8 py-2.5 text-sm text-base-content rounded-xl border border-base-300 bg-base-100/80 hover:border-base-300 focus:bg-base-100 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none cursor-pointer transition-all"
-                                >
-                                    <option value="">{ensureString(t(field.placeholder || 'Todos'))}</option>
-                                    {field.options?.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {ensureString(t(opt.label))}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            <select
+                                id={`filter-${field.name}`}
+                                name={field.name}
+                                value={(localFilters[field.name] as string) || ''}
+                                onChange={(e) => handleChange(field, e.target.value)}
+                                className={`${CONTROL} cursor-pointer pr-8`}
+                            >
+                                <option value="">{ensureString(t(field.placeholder || 'Todos'))}</option>
+                                {field.options?.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {ensureString(t(opt.label))}
+                                    </option>
+                                ))}
+                            </select>
                         )}
 
                         {/* --- TYPE: DATE --- */}
                         {field.type === 'date' && (
                             <div className="relative w-full">
                                 <input
+                                    id={`filter-${field.name}`}
                                     type="date"
                                     name={field.name}
                                     value={(localFilters[field.name] as string) || ''}
                                     onChange={(e) => handleChange(field, e.target.value)}
-                                    className="w-full pl-3 pr-3 py-2.5 text-sm text-base-content rounded-xl border border-base-300 bg-base-100/80 hover:border-base-300 focus:bg-base-100 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all"
+                                    className={CONTROL}
                                 />
                                 {!localFilters[field.name] && (
-                                    <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50 pointer-events-none" size={16} />
+                                    <Calendar
+                                        size={15}
+                                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40"
+                                    />
                                 )}
                             </div>
                         )}
@@ -144,16 +167,15 @@ export const DynamicFilter = ({ config, currentFilters, onFilter }: Props) => {
 
                 {/* BOTÓN DE LIMPIAR */}
                 {Object.keys(localFilters).length > 0 && (
-                    <div className="flex justify-start sm:justify-end shrink-0">
-                        <button
-                            type="button"
-                            onClick={handleClear}
-                            className="p-2 text-base-content/50 hover:text-error hover:bg-error/10 rounded-xl transition-colors border border-base-300 bg-base-100 hover:border-error/20 h-10 w-10 flex items-center justify-center"
-                            title="Limpiar filtros"
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={handleClear}
+                        title="Limpiar filtros"
+                        aria-label="Limpiar filtros"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100 text-base-content/50 transition-colors hover:border-error/40 hover:text-error"
+                    >
+                        <X size={15} />
+                    </button>
                 )}
             </form>
         </div>

@@ -11,7 +11,6 @@ import { DeleteAlert } from "./AlertDelete";
 import { DynamicFilter } from "./DynamicFilter";
 import { Pagination } from "../../molecules/Pagination";
 import { Button } from "../../atoms/Button";
-import { Card } from "../cards/Card";
 import { Plus } from "lucide-react";
 import { Text } from "../../atoms/Text";
 
@@ -110,35 +109,31 @@ export function GenerateCrud<T>({
         extraActions ? extraActions(item, openModal, Reload) : null;
 
     return (
-        <Card className="w-full bg-base-100 shadow mt-2 rounded-xl p-4 sm:p-5">
-            {/* Header: Title and Create Button side-by-side */}
-            <div className="flex items-center justify-between gap-4 mb-6 pt-1 px-2 sm:px-4">
+        <section className="mt-2 w-full overflow-hidden rounded-md border border-base-300 bg-base-100">
+            {/* Header: title and primary action on one administrative strip */}
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
                 {displayTitle && (
-                    <Text variant="h2" className="text-base-content font-black uppercase text-xl sm:text-2xl tracking-tighter">
+                    <Text variant="h2" className="text-base-content text-base sm:text-lg font-semibold tracking-tight">
                         {t(displayTitle)}
                     </Text>
                 )}
-                <Button 
-                    onClick={HandleCreate} 
-                    className="rounded-xl shadow-md shadow-primary/20 transition-all shrink-0 flex items-center gap-1.5 px-4 py-2.5 text-sm" 
-                    variant="primary"
-                >
-                    <Plus size={18} />
+                <Button onClick={HandleCreate} variant="primary" size="sm" className="shrink-0">
+                    <Plus size={16} />
                     {t('dashboard.entities.common.create')}
                 </Button>
-            </div>
+            </header>
 
-            {/* Tab bar — only render if tabs prop is provided */}
+            {/* Tab bar — underline tabs, only when the consumer declares them */}
             {tabs && tabs.length > 0 && (
-                <div className="flex items-center gap-1 mb-4 px-2">
+                <div className="flex items-center gap-1 border-b border-base-300 bg-base-200/30 px-4">
                     {tabs.map((tab, idx) => (
                         <button
                             key={idx}
                             onClick={() => { setActiveTabIndex(idx); onTabChange?.(idx); }}
-                            className={`px-4 py-2 rounded-t-lg text-sm font-medium transition-colors border-b-2 ${
+                            className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
                                 activeTabIndex === idx
-                                    ? 'border-primary text-primary bg-primary/10'
-                                    : 'border-transparent text-base-content/70 hover:text-base-content hover:bg-base-100'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-base-content/60 hover:text-base-content'
                             }`}
                         >
                             {tab.label}
@@ -147,42 +142,42 @@ export function GenerateCrud<T>({
                 </div>
             )}
 
-            {/* Filter toolbar: Search & Dropdowns */}
-            <div className="mb-6 px-2 sm:px-4 w-full">
-                <DynamicFilter
-                    config={filterConfig}
-                    currentFilters={currentFilters}
-                    onFilter={ManagementSearch}
-                />
-            </div>
+            {/* Filter toolbar: filters left, cleared state right */}
+            {filterConfig?.fields?.length ? (
+                <div className="border-b border-base-300 bg-base-200/30 px-4 py-3">
+                    <DynamicFilter
+                        config={filterConfig}
+                        currentFilters={currentFilters}
+                        onFilter={ManagementSearch}
+                    />
+                </div>
+            ) : null}
 
-            {/* Table */}
-            <div className="overflow-hidden">
-                <DynamicTable
-                    tableDef={{
-                        columns: column,
-                        limit: page.limit,
-                        list,
-                        title,
-                        total: page.totalPages,
-                        currentPage: page.current
-                    }}
-                    actions={actions}
-                    isLoading={isLoading}
-                    renderCell={renderCell}
-                    handleChangePage={HandleChangePage}
-                    handleNext={HandleNext}
-                    handlePrev={HandlePrev}
-                    handleAction={HandleAction}
-                    handleSearch={HandleSearch}
-                    handleCreate={HandleCreate}
-                    extraActions={renderExtraActions}
-                />
-            </div>
+            {/* Table — full bleed so the grid owns its own edges */}
+            <DynamicTable
+                tableDef={{
+                    columns: column,
+                    limit: page.limit,
+                    list,
+                    title,
+                    total: page.totalPages,
+                    currentPage: page.current
+                }}
+                actions={actions}
+                isLoading={isLoading}
+                renderCell={renderCell}
+                handleChangePage={HandleChangePage}
+                handleNext={HandleNext}
+                handlePrev={HandlePrev}
+                handleAction={HandleAction}
+                handleSearch={HandleSearch}
+                handleCreate={HandleCreate}
+                extraActions={renderExtraActions}
+            />
 
             {/* Bottom Pagination */}
             {page.totalPages > 1 && (
-                <div className="flex justify-center sm:justify-end mt-6 pt-4 border-t border-base-200 px-2 sm:px-4">
+                <div className="flex justify-end border-t border-base-300 px-4 py-2">
                     <Pagination
                         currentPage={page.current}
                         totalPages={page.totalPages}
@@ -192,6 +187,6 @@ export function GenerateCrud<T>({
                     />
                 </div>
             )}
-        </Card>
+        </section>
     )
 }
