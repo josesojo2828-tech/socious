@@ -3,23 +3,23 @@ import { cn } from '@/shared/lib/utils';
 import { ButtonProps } from './Button.types';
 
 const variantMap = {
-  neutral: 'btn-neutral rounded-xl',
+  neutral: 'btn-neutral',
   primary:
-    'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-primary-contrast)] border-0 shadow-[0_10px_26px_-12px_color-mix(in_oklab,var(--brand-primary)_75%,transparent)] rounded-xl',
+    'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-primary-contrast)] border-0',
   secondary:
-    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0 rounded-xl',
+    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0',
   accent:
-    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0 rounded-xl',
+    'bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-[var(--brand-accent-contrast)] border-0',
   ghost:
-    'btn-ghost text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06] rounded-xl',
+    'btn-ghost text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06]',
   link: 'btn-link text-[var(--brand-primary-soft)] dark:text-[var(--brand-primary-on-dark)] no-underline hover:underline',
-  info: 'btn-info rounded-xl',
-  success: 'btn-success rounded-xl',
-  warning: 'btn-warning rounded-xl',
-  error: 'btn-error rounded-xl',
-  danger: 'bg-red-700 hover:bg-red-800 text-white border-0 rounded-xl',
+  info: 'btn-info',
+  success: 'btn-success',
+  warning: 'btn-warning',
+  error: 'btn-error',
+  danger: 'bg-red-700 hover:bg-red-800 text-white border-0',
   outline:
-    'btn-outline border-[var(--brand-accent)]/30 text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06] rounded-xl',
+    'btn-outline border-[var(--brand-accent)]/30 text-[var(--brand-accent)] dark:text-slate-200 hover:bg-[var(--brand-accent)]/[0.06]',
 };
 
 const sizeMap = {
