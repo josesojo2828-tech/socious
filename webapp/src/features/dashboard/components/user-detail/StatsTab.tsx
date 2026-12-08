@@ -3,6 +3,7 @@
 import { Activity, ExternalLink, Loader2, BarChart3, Users, CreditCard, LogIn, MessageSquare } from 'lucide-react';
 import { InternalLink } from '@/shared/components/atoms/InternalLink';
 import { Field, SectionCard } from './SectionCard';
+import { KpiCard, KpiGrid } from '@/shared/components/molecules/KpiCard';
 import type { IActivityLog } from '@/types/backend/activity.type';
 import type { UserDetailStats, UserDetailUser } from '@/types/backend/user-detail.type';
 
@@ -29,25 +30,19 @@ function relativeTime(dateStr: string): string {
 
 function MetricCard({
   icon: IconComponent,
-  iconClassName,
   value,
   label,
 }: {
   icon: typeof Users;
-  iconClassName: string;
   value: number | string;
   label: string;
 }) {
   return (
-    <div className="p-4 rounded-xl border border-base-300 bg-base-200/40 flex items-center gap-3">
-      <div className={`p-2.5 rounded-lg ${iconClassName}`}>
-        <IconComponent size={18} />
-      </div>
-      <div>
-        <p className="text-2xl font-black text-base-content leading-none">{value}</p>
-        <p className="text-[11px] text-base-content/50 font-medium mt-1">{label}</p>
-      </div>
-    </div>
+    <KpiCard
+      icon={<IconComponent size={16} />}
+      value={value}
+      label={label}
+    />
   );
 }
 
@@ -55,32 +50,28 @@ export function StatsTab({ user, stats, activityFeed, activityLoading }: StatsTa
   return (
     <div className="space-y-6">
       <SectionCard title="Estadísticas y resumen" icon={BarChart3}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <KpiGrid columns={4}>
           <MetricCard
             icon={CreditCard}
-            iconClassName="bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
             value={stats.totalTransactions}
             label="Total transacciones"
           />
           <MetricCard
             icon={Activity}
-            iconClassName="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
             value={stats.totalActivityLogs}
             label="Total activity logs"
           />
           <MetricCard
             icon={LogIn}
-            iconClassName="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
             value={stats.totalLogins}
             label="Inicios de sesión"
           />
           <MetricCard
             icon={MessageSquare}
-            iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
             value={stats.totalReferrals}
             label="Referidos"
           />
-        </div>
+        </KpiGrid>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-base-300 text-sm">
           <Field label="Último inicio de sesión">

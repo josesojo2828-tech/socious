@@ -14,6 +14,7 @@ import {
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
+import { KpiCard, KpiGrid } from "@/shared/components/molecules/KpiCard";
 import {
   BRASS_DOT,
   CARD,
@@ -53,18 +54,7 @@ function Kpi({
   value: string;
   note: string;
 }) {
-  return (
-    <div className={`p-5 ${CARD}`}>
-      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <span className="text-[#b2944a]">{icon}</span>
-        {label}
-      </div>
-      <p className="mt-3 font-display text-2xl font-semibold text-[#111018] dark:text-slate-50 tabular-nums">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{note}</p>
-    </div>
-  );
+  return <KpiCard icon={icon} label={label} value={value} hint={note} />;
 }
 
 export function StorefrontMetricsPage() {
@@ -186,7 +176,7 @@ export function StorefrontMetricsPage() {
         </div>
       ) : metrics ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiGrid columns={4}>
             <Kpi
               icon={<ShoppingBag className="h-3.5 w-3.5" />}
               label="Pedidos"
@@ -211,7 +201,7 @@ export function StorefrontMetricsPage() {
               value={String(metrics.publishedProducts)}
               note="Visibles en la tienda"
             />
-          </div>
+          </KpiGrid>
 
           {metrics.totals.orders === 0 ? (
             <div className={`p-8 text-center ${CARD}`}>

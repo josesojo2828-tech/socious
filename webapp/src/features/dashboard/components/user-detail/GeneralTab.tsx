@@ -11,6 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Field, SectionCard, StatusPill } from './SectionCard';
+import { KpiCard, KpiGrid } from '@/shared/components/molecules/KpiCard';
 import type {
   UserDetailStats,
   UserDetailSubscription,
@@ -23,34 +24,6 @@ interface GeneralTabProps {
   wallet: UserDetailWallet | null;
   subscription: UserDetailSubscription | null;
   stats: UserDetailStats;
-}
-
-function StatCard({
-  icon: IconComponent,
-  iconClassName,
-  value,
-  label,
-  valueClassName,
-}: {
-  icon: typeof Wallet;
-  iconClassName: string;
-  value: string;
-  label: string;
-  valueClassName?: string;
-}) {
-  return (
-    <div className="bg-base-100 p-5 rounded-2xl border border-base-300 shadow-xs flex items-center gap-4 hover:shadow-md transition-shadow">
-      <div className={`p-3 rounded-xl ${iconClassName}`}>
-        <IconComponent size={22} />
-      </div>
-      <div className="min-w-0">
-        <p className={`font-black text-base-content truncate ${valueClassName ?? 'text-xl'}`}>
-          {value}
-        </p>
-        <p className="text-xs text-base-content/50 font-medium">{label}</p>
-      </div>
-    </div>
-  );
 }
 
 export function GeneralTab({ user, wallet, subscription, stats }: GeneralTabProps) {
@@ -66,45 +39,39 @@ export function GeneralTab({ user, wallet, subscription, stats }: GeneralTabProp
   return (
     <div className="space-y-6">
       {/* Stats Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard
-          icon={Wallet}
-          iconClassName="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+      <KpiGrid columns={3}>
+        <KpiCard
+          icon={<Wallet size={16} />}
           value={displayBalance}
           label="Billetera"
         />
-        <StatCard
-          icon={CreditCard}
-          iconClassName="bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
+        <KpiCard
+          icon={<CreditCard size={16} />}
           value={subscriptionPlanName}
           label="Suscripción"
-          valueClassName="text-sm font-bold"
+          compactValue
         />
-        <StatCard
-          icon={LogIn}
-          iconClassName="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
+        <KpiCard
+          icon={<LogIn size={16} />}
           value={String(stats.totalLogins)}
           label="Inicios de sesión"
         />
-        <StatCard
-          icon={Users}
-          iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+        <KpiCard
+          icon={<Users size={16} />}
           value={String(stats.totalReferrals)}
           label="Referidos"
         />
-        <StatCard
-          icon={Receipt}
-          iconClassName="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+        <KpiCard
+          icon={<Receipt size={16} />}
           value={String(stats.totalTransactions)}
           label="Transacciones"
         />
-        <StatCard
-          icon={Activity}
-          iconClassName="bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300"
+        <KpiCard
+          icon={<Activity size={16} />}
           value={String(stats.totalActivityLogs)}
           label="Registros de actividad"
         />
-      </div>
+      </KpiGrid>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Personal Info */}
