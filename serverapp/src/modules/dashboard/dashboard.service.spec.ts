@@ -127,16 +127,17 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     expect(links).not.toContain("/dashboard/institutional");
   });
 
-  it("shows the public storefront only for the CATALOG_ONLINE module (AVANZADO+)", async () => {
+  it("shows the storefront summary only for the CATALOG_ONLINE module (AVANZADO+)", async () => {
     const withoutCatalog = linksOf(
       await makeService().getSidebarSections({
         id: "u1",
         permits: BASE_PERMITS,
         modules: ["INVENTORY", "POS"],
-        organizationSlug: "mi-tienda",
+        organizationId: "org-1",
       }),
     );
-    expect(withoutCatalog).not.toContain("/mi-tienda");
+    expect(withoutCatalog).not.toContain("/dashboard/tienda");
+    expect(withoutCatalog).not.toContain("/dashboard/ofertas");
 
     const withCatalog = linksOf(
       await makeService().getSidebarSections({
@@ -144,56 +145,76 @@ describe("DashboardService — entitlement-driven sidebar", () => {
         permits: BASE_PERMITS,
         modules: ["INVENTORY", "CATALOG_ONLINE"],
         organizationId: "org-1",
-        organizationSlug: "mi-tienda",
       }),
     );
-    // Canonical storefront URL is the root slug, never the dead `/shop`.
-    expect(withCatalog).toContain("/mi-tienda");
+    expect(withCatalog).toContain("/dashboard/tienda");
+    // The storefront itself is no longer advertised: it is reachable from the
+    // summary, so the sidebar keeps no external "view store" link.
     expect(withCatalog).not.toContain("/shop");
+    expect(withCatalog.some((link) => link === "/")).toBe(false);
   });
 
-  it("adds storefront metrics and opens the shop in a new tab", async () => {
+  it("places the storefront summary inside the main panel, not its own group", async () => {
     const sections = await makeService().getSidebarSections({
       id: "u1",
       permits: BASE_PERMITS,
       modules: ["CATALOG_ONLINE"],
       organizationId: "org-1",
-      organizationSlug: "mi-tienda",
     });
 
-    const store = sections.find(
-      (section) => section.title === "common.sidebar.online_store",
+    // The "Tienda" group is gone: one less group in the rail.
+    expect(
+      sections.find((section) => section.title === "common.sidebar.online_store"),
+    ).toBeUndefined();
+
+    const general = sections.find(
+      (section) => section.title === "common.sidebar.general_panel",
     );
 
-    expect(store?.items).toEqual([
+    expect(general?.items).toEqual([
+      {
+        title: "common.sidebar.dashboard",
+        icon: "clipboard2-data-fill",
+        link: "/dashboard",
+      },
       {
         title: "common.sidebar.storefront_metrics",
         icon: "activity",
         link: "/dashboard/tienda",
       },
-      {
-        title: "common.sidebar.shop",
-        icon: "globe",
-        link: "/mi-tienda",
-        newTab: true,
-      },
     ]);
   });
 
-  it("hides the shop entry when the workspace has no storefront slug", async () => {
+  it("adds the offers entry to the main panel when OFFERS is active", async () => {
+    const general = (
+      await makeService().getSidebarSections({
+        id: "u1",
+        permits: BASE_PERMITS,
+        modules: ["CATALOG_ONLINE", "OFFERS"],
+        organizationId: "org-1",
+      })
+    ).find((section) => section.title === "common.sidebar.general_panel");
+
+    expect(general?.items.map((item) => item.link)).toEqual([
+      "/dashboard",
+      "/dashboard/tienda",
+      "/dashboard/ofertas",
+    ]);
+  });
+
+  it("keeps storefront metrics out of the personal context", async () => {
     const links = linksOf(
       await makeService().getSidebarSections({
         id: "u1",
         permits: BASE_PERMITS,
-        modules: ["INVENTORY", "CATALOG_ONLINE"],
-        organizationId: "org-1",
-        organizationSlug: null,
+        modules: ["CATALOG_ONLINE"],
+        organizationId: null,
       }),
     );
 
-    expect(links).toContain("/dashboard/tienda");
-    expect(links).not.toContain("/shop");
-    expect(links.some((link) => link === "/")).toBe(false);
+    // Metrics aggregate a workspace; without one there is nothing to show.
+    expect(links).not.toContain("/dashboard/tienda");
+    expect(links).toContain("/dashboard");
   });
 
   it("keeps the fixed global-role sections regardless of modules", async () => {
@@ -362,20 +383,19 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     expect(links).not.toContain('/mi-tienda');
   });
 
-  it("shows pedidos, shop and routes for an Avanzado plan", async () => {
+  it("shows pedidos and routes for an Avanzado plan", async () => {
     const links = linksOf(
       await makeService([], { routes: { enabled: true } }).getSidebarSections({
         id: 'u1',
         permits: BASE_PERMITS,
         modules: ADVANCED_MODULES,
         organizationId: 'org-1',
-        organizationSlug: 'mi-tienda',
       }),
     );
 
     expect(links).toContain('/dashboard/pedidos');
     expect(links).toContain('/dashboard/rutas');
-    expect(links).toContain('/mi-tienda');
+    expect(links).toContain('/dashboard/tienda');
   });
 
   it("hides every ERP section for a user without an organization", async () => {

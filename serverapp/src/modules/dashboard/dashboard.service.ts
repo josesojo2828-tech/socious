@@ -21,7 +21,7 @@ export class DashboardService {
     @Optional() private readonly prisma?: PrismaService,
   ) { }
 
-  async getSidebarSections({ id, permits, modules = [], isPremium = false, isGlobalRole = false, organizationId, organizationSlug }: { id: string; permits: string[]; modules?: string[]; isPremium?: boolean; isGlobalRole?: boolean; organizationId?: string | null; organizationSlug?: string | null }): Promise<SidebarSection[]> {
+  async getSidebarSections({ id, permits, modules = [], isPremium = false, isGlobalRole = false, organizationId }: { id: string; permits: string[]; modules?: string[]; isPremium?: boolean; isGlobalRole?: boolean; organizationId?: string | null }): Promise<SidebarSection[]> {
     if (!permits || permits.length === 0) return [];
 
     const moduleKeys = new Set(modules);
@@ -109,64 +109,48 @@ export class DashboardService {
       // SECCIONES DEL TENANT (no global)
       // =========================================================================
 
-      // 1. Panel General
-      sections.push({
-        title: "common.sidebar.general_panel",
-        icon: "dashboard",
-        items: [
-          {
-            title: "common.sidebar.dashboard",
-            icon: "clipboard2-data-fill",
-            link: "/dashboard",
-          },
-        ],
-      });
+      // 1. Panel General. The storefront is not a group of its own: its
+      //    summary and the offers list are two more destinations of the main
+      //    panel. Keeping them here removes a whole sidebar group and the
+      //    "view store" entry, which the merchant can reach from the summary.
+      const generalItems: SidebarItem[] = [
+        {
+          title: "common.sidebar.dashboard",
+          icon: "clipboard2-data-fill",
+          link: "/dashboard",
+        },
+      ];
 
-      // 2. Tienda pública (catálogo online, módulo AVANZADO del plan)
+      // Storefront entries require the CATALOG_ONLINE module (AVANZADO+).
       if (hasModule("CATALOG_ONLINE")) {
-        const storefrontItems: SidebarItem[] = [];
-
-        // Metrics need a workspace to aggregate; the public link needs a slug.
+        // Metrics need a workspace to aggregate.
         if (organizationId) {
-          storefrontItems.push({
+          generalItems.push({
             title: "common.sidebar.storefront_metrics",
             icon: "activity",
             link: "/dashboard/tienda",
           });
         }
 
-        // Canonical store URL is `/<slug>`; `/shop` alone is not a route.
-        // Opens in a new tab so the merchant keeps the panel open.
-        if (organizationSlug) {
-          storefrontItems.push({
-            title: "common.sidebar.shop",
-            icon: "globe",
-            link: `/${organizationSlug}`,
-            newTab: true,
-          });
-        }
-
         // Ofertas (S9): módulo OFFERS (Avanzado/Premium).
         if (hasModule("OFFERS")) {
-          storefrontItems.push({
+          generalItems.push({
             title: "Ofertas",
             icon: "megaphone",
             link: "/dashboard/ofertas",
           });
         }
-
-        if (storefrontItems.length > 0) {
-          sections.push({
-            title: "common.sidebar.online_store",
-            icon: "globe",
-            items: storefrontItems,
-          });
-        }
       }
+
+      sections.push({
+        title: "common.sidebar.general_panel",
+        icon: "dashboard",
+        items: generalItems,
+      });
 
       // ERP sections require an organization: without one every mutation
       // answers 403, so the sidebar must not advertise them. The personal
-      // context keeps the general panel and the public shop only.
+      // context keeps the general panel only.
       if (organizationId) {
         const settings = await this.tenantSettings.get(organizationId ?? null);
 

@@ -46,8 +46,6 @@ const makeController = (members: Member[]) => {
     },
     organization: {
       count: jest.fn(async () => 7),
-      // Sidebar: the shop entry links to the resolved workspace slug.
-      findUnique: jest.fn(async () => ({ slug: "mi-tienda" })),
     },
     user: {
       count: jest.fn(async () => 42),
