@@ -104,7 +104,7 @@ function SidebarLink({
       rel={item?.newTab ? "noopener noreferrer" : undefined}
       title={isCollapsed ? t(item?.title || "") : undefined}
       className={clsx(
-        "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group mb-px",
+        "flex items-center gap-2.5 h-7 px-2.5 rounded-[5px] text-[13px] font-medium tracking-[0.008em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group",
         "focus-visible:outline-2 focus-visible:outline-[#b2944a] focus-visible:-outline-offset-2",
         isCollapsed && "justify-center px-0",
         isActive
@@ -113,7 +113,7 @@ function SidebarLink({
       )}
     >
       <IconComponent
-        size={17}
+        size={15}
         className={clsx(
           "flex-shrink-0 transition-colors duration-150",
           isActive
@@ -169,13 +169,13 @@ function SidebarSection({
   }
 
   return (
-    <div className="mb-4 last:mb-0">
-      <div className="flex items-center gap-[7px] h-[26px] px-2 text-[11.5px] font-bold uppercase tracking-[0.13em] text-[#1a2a46]/55 dark:text-[#b7b3a8]">
-        <span className="w-1.5 h-1.5 rounded-full flex-none bg-[#b2944a]" />
+    <div className="pb-1.5 last:pb-0">
+      <div className="flex items-center gap-1.5 h-4 px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1a2a46]/50 dark:text-[#b7b3a8]/80">
+        <span className="w-1 h-1 rounded-full flex-none bg-[#b2944a]" />
         <span className="truncate">{t(title)}</span>
       </div>
 
-      <div className="mt-px">
+      <div>
         {(items || []).map((item) => (
           <SidebarLink
             key={item?.link || item?.title}
@@ -272,7 +272,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
       >
         <div className="flex flex-col h-full">
           {/* Proj row: marca + contexto (estilo .proj de Northpeak) */}
-          <div className="flex flex-col flex-shrink-0 px-3 pt-3.5 pb-3 border-b border-[#1a2a46]/10 dark:border-white/10">
+          <div className="flex flex-col flex-shrink-0 px-2 pt-2 pb-2 border-b border-[#1a2a46]/10 dark:border-white/10">
             <InternalLink
               href="/"
               className={clsx(
@@ -310,10 +310,10 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               )}
               {!isCollapsed && (
                 <span className="flex-1 min-w-0">
-                  <b className="block text-[14.5px] font-semibold leading-tight tracking-[-0.012em] truncate">
+                  <b className="block text-[13px] font-semibold leading-tight tracking-[-0.01em] truncate">
                     {activeWorkspace?.name || "Socius ERP"}
                   </b>
-                  <span className="block text-xs text-[#1a2a46]/55 dark:text-[#9a958a] truncate">
+                  <span className="block text-[10.5px] leading-tight text-[#1a2a46]/55 dark:text-[#9a958a] truncate">
                     {activeWorkspace?.type === "ORGANIZATION"
                       ? "Espacio de negocio"
                       : "Espacio personal"}
@@ -329,14 +329,14 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
                 href="/dashboard/pos"
                 onClick={close}
                 className={clsx(
-                  "mt-3 flex items-center gap-2 h-[34px] px-3 rounded-[7px] text-[#111018] text-[14.5px] font-semibold tracking-[-0.008em] transition-all",
+                  "mt-2 flex items-center gap-2 h-7 px-2.5 rounded-[5px] text-[#111018] text-[13px] font-semibold tracking-[-0.008em] transition-all",
                   "bg-[#b2944a] hover:bg-[#bf9f54] hover:-translate-y-px active:translate-y-0 shadow-[0_1px_2px_rgba(178,148,74,0.6)]",
                   "focus-visible:outline-2 focus-visible:outline-[#b2944a] focus-visible:outline-offset-2",
                   isCollapsed && "justify-center px-0",
                 )}
                 title={isCollapsed ? "Vender" : undefined}
               >
-                <Plus size={15} strokeWidth={2.3} className="flex-none" />
+                <Plus size={14} strokeWidth={2.3} className="flex-none" />
                 {!isCollapsed && (
                   <span className="flex-1 text-left">Vender</span>
                 )}
@@ -345,15 +345,9 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
           </div>
 
           {/* Nav Items */}
-          <nav className="sidebar-nav flex-1 py-4 px-3 overflow-y-auto">
-            {navSections.map((entry, i) => (
+          <nav className="sidebar-nav flex-1 py-1.5 px-2 overflow-y-auto">
+            {navSections.map((entry) => (
               <Fragment key={entry.section?.icon || entry.section?.title || entry.idx}>
-                {i > 0 ? (
-                  <div
-                    className="h-px bg-[#1a2a46]/10 dark:bg-white/10 mx-1 my-3.5"
-                    aria-hidden
-                  />
-                ) : null}
                 <SidebarSection
                   title={entry.section?.title || ""}
                   items={entry.items}
@@ -366,17 +360,17 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
           </nav>
 
           {/* Footer estilo .rail-foot */}
-          <div className="mt-auto px-3 pt-3 pb-3 border-t border-[#1a2a46]/10 dark:border-white/10">
+          <div className="mt-auto px-2 pt-2 pb-2 border-t border-[#1a2a46]/10 dark:border-white/10">
             {/* Feedback */}
             <label
               htmlFor="feedback-drawer"
               title={isCollapsed ? t("common.sidebar.feedback") : undefined}
               className={clsx(
-                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] text-[#8e7538] bg-[#b2944a]/10 hover:bg-[#b2944a]/20 border border-[#b2944a]/30 dark:text-[#d8c084] dark:bg-[#b2944a]/15 dark:hover:bg-[#b2944a]/25 dark:border-[#b2944a]/30 transition-colors cursor-pointer group",
+                "flex items-center gap-2.5 h-7 px-2.5 rounded-[5px] text-[13px] font-medium tracking-[0.008em] text-[#8e7538] bg-[#b2944a]/10 hover:bg-[#b2944a]/20 border border-[#b2944a]/30 dark:text-[#d8c084] dark:bg-[#b2944a]/15 dark:hover:bg-[#b2944a]/25 dark:border-[#b2944a]/30 transition-colors cursor-pointer group",
                 isCollapsed && "justify-center px-0",
               )}
             >
-              <MessageSquarePlus size={17} className="flex-none text-[#b2944a]" />
+              <MessageSquarePlus size={15} className="flex-none text-[#b2944a]" />
               {!isCollapsed && (
                 <span className="flex-1 truncate text-left">
                   {t("common.sidebar.feedback")}
@@ -393,11 +387,11 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               }}
               title={isCollapsed ? t("common.auth.logout") : undefined}
               className={clsx(
-                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] w-full text-[#1a2a46]/70 hover:bg-[#c87878]/15 hover:text-[#a85a5a] dark:text-[#b7b3a8] dark:hover:bg-[#c87878]/15 dark:hover:text-[#e09a9a] transition-colors cursor-pointer border-0 bg-transparent",
+                "flex items-center gap-2.5 h-7 px-2.5 rounded-[5px] text-[13px] font-medium tracking-[0.008em] w-full text-[#1a2a46]/70 hover:bg-[#c87878]/15 hover:text-[#a85a5a] dark:text-[#b7b3a8] dark:hover:bg-[#c87878]/15 dark:hover:text-[#e09a9a] transition-colors cursor-pointer border-0 bg-transparent",
                 isCollapsed && "justify-center px-0",
               )}
             >
-              <LogOut size={17} className="flex-none" />
+              <LogOut size={15} className="flex-none" />
               {!isCollapsed && (
                 <span className="flex-1 truncate text-left">
                   {t("common.auth.logout")}
@@ -406,13 +400,13 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
             </button>
 
             {/* Divider */}
-            <div className="h-px bg-[#1a2a46]/10 dark:bg-white/10 my-3" />
+            <div className="h-px bg-[#1a2a46]/10 dark:bg-white/10 my-1.5" />
 
             {/* Collapse (desktop only) */}
             <button
               onClick={toggleCollapse}
               className={clsx(
-                "hidden md:flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] w-full text-[#1a2a46]/70 hover:bg-[#1a2a46]/[0.05] hover:text-[#111018] dark:text-[#b7b3a8] dark:hover:bg-white/5 dark:hover:text-white transition-all cursor-pointer border-0 bg-transparent",
+                "hidden md:flex items-center gap-2.5 h-7 px-2.5 rounded-[5px] text-[13px] font-medium tracking-[0.008em] w-full text-[#1a2a46]/70 hover:bg-[#1a2a46]/[0.05] hover:text-[#111018] dark:text-[#b7b3a8] dark:hover:bg-white/5 dark:hover:text-white transition-all cursor-pointer border-0 bg-transparent",
                 isCollapsed && "justify-center px-0",
               )}
               title={
@@ -422,9 +416,9 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               }
             >
               {isCollapsed ? (
-                <ChevronRight size={17} className="flex-none" />
+                <ChevronRight size={15} className="flex-none" />
               ) : (
-                <ChevronLeft size={17} className="flex-none" />
+                <ChevronLeft size={15} className="flex-none" />
               )}
               {!isCollapsed && (
                 <span className="flex-1 truncate text-left">
