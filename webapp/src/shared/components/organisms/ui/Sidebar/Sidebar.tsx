@@ -1,13 +1,12 @@
 "use client";
 
-import { Fragment, useEffect, useCallback, useSyncExternalStore } from "react";
+import { Fragment, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {
   LogOut,
   MessageSquarePlus,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Plus,
 } from "lucide-react";
 import * as LucideIcons from "lucide-react";
@@ -19,7 +18,6 @@ import { useWorkspaceRole } from "@/shared/hooks/useWorkspaceRole";
 import { clsx } from "clsx";
 import { useTranslation } from "@/context/i18n.context";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
-import { slugify } from "@/shared/lib/utils";
 import type { SidebarProps } from "./Sidebar.types";
 
 /**
@@ -132,30 +130,19 @@ function SidebarLink({
   );
 }
 
-const SIDEBAR_SECTION_STORAGE_PREFIX = "nutringest_sidebar_section_";
-const SIDEBAR_SECTION_TOGGLE_EVENT = "nutringest:sidebar-section-toggle";
-
-function getSectionStorageKey(sectionKey: string) {
-  return `${SIDEBAR_SECTION_STORAGE_PREFIX}${sectionKey}`;
-}
-
-function readSectionOpen(sectionKey: string) {
-  try {
-    return localStorage.getItem(getSectionStorageKey(sectionKey)) !== "false";
-  } catch {
-    return true;
-  }
-}
-
+/**
+ * A sidebar group. Sections render flat and always expanded: no accordion
+ * state, no persistence and no chevron. The group head is a static label, so
+ * the whole navigation is visible after one glance instead of requiring a
+ * click per group.
+ */
 function SidebarSection({
-  sectionKey,
   title,
   items,
   isCollapsed,
   pathname,
   close,
 }: {
-  sectionKey: string;
   title: string;
   items: { title: string; icon: string; link: string }[];
   isCollapsed: boolean;
@@ -164,50 +151,7 @@ function SidebarSection({
 }) {
   const { t } = useTranslation();
 
-  // Persistencia en localStorage leída como store externo: evita mismatch de
-  // hidratación (SSR asume expandido) y setState dentro de effects.
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => {
-      const onStorage = (e: StorageEvent) => {
-        if (
-          e.key === null ||
-          e.key === getSectionStorageKey(sectionKey)
-        ) {
-          onStoreChange();
-        }
-      };
-      const onToggle = () => onStoreChange();
-      window.addEventListener("storage", onStorage);
-      window.addEventListener(SIDEBAR_SECTION_TOGGLE_EVENT, onToggle);
-      return () => {
-        window.removeEventListener("storage", onStorage);
-        window.removeEventListener(SIDEBAR_SECTION_TOGGLE_EVENT, onToggle);
-      };
-    },
-    [sectionKey],
-  );
-
-  const getSnapshot = useCallback(() => readSectionOpen(sectionKey), [sectionKey]);
-
-  // Default EXPANDED (server y primer render cliente).
-  const isOpen = useSyncExternalStore(subscribe, getSnapshot, () => true);
-
-  const toggle = () => {
-    try {
-      localStorage.setItem(
-        getSectionStorageKey(sectionKey),
-        String(!isOpen),
-      );
-    } catch {
-      // Ignorar fallos de persistencia
-    }
-    window.dispatchEvent(new Event(SIDEBAR_SECTION_TOGGLE_EVENT));
-  };
-
-  const headerId = `sidebar-section-header-${sectionKey}`;
-  const panelId = `sidebar-section-panel-${sectionKey}`;
-
-  // Modo icon-only: sin header de acordeón, solo los links colapsados.
+  // Modo icon-only: sin header de grupo, solo los links colapsados.
   if (isCollapsed) {
     return (
       <>
@@ -225,49 +169,22 @@ function SidebarSection({
   }
 
   return (
-    <div className="mb-5 last:mb-0">
-      <button
-        type="button"
-        id={headerId}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={toggle}
-        className="flex items-center gap-[7px] w-full h-[26px] px-2 text-[11.5px] font-bold uppercase tracking-[0.13em] text-[#1a2a46]/55 hover:text-[#1a2a46] dark:text-[#b7b3a8] dark:hover:text-white transition-colors cursor-pointer border-0 bg-transparent rounded-[7px]"
-      >
-        <ChevronDown
-          size={12}
-          strokeWidth={2.4}
-          className={clsx(
-            "transition-transform duration-300 flex-shrink-0",
-            isOpen ? "rotate-0" : "-rotate-90",
-          )}
-        />
+    <div className="mb-4 last:mb-0">
+      <div className="flex items-center gap-[7px] h-[26px] px-2 text-[11.5px] font-bold uppercase tracking-[0.13em] text-[#1a2a46]/55 dark:text-[#b7b3a8]">
         <span className="w-1.5 h-1.5 rounded-full flex-none bg-[#b2944a]" />
         <span className="truncate">{t(title)}</span>
-      </button>
+      </div>
 
-      <div
-        id={panelId}
-        role="region"
-        aria-labelledby={headerId}
-        className={clsx(
-          "grid transition-all duration-300 ease-in-out",
-          isOpen
-            ? "grid-rows-[1fr] opacity-100 mt-px"
-            : "grid-rows-[0fr] opacity-0 mt-0",
-        )}
-      >
-        <div className="overflow-hidden">
-          {(items || []).map((item) => (
-            <SidebarLink
-              key={item?.link || item?.title}
-              item={item}
-              isCollapsed={false}
-              pathname={pathname}
-              close={close}
-            />
-          ))}
-        </div>
+      <div className="mt-px">
+        {(items || []).map((item) => (
+          <SidebarLink
+            key={item?.link || item?.title}
+            item={item}
+            isCollapsed={false}
+            pathname={pathname}
+            close={close}
+          />
+        ))}
       </div>
     </div>
   );
@@ -327,12 +244,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
 
       if (items.length === 0) return null;
 
-      const sectionKey =
-        slugify(section?.title || "") ||
-        slugify(section?.icon || "") ||
-        `section-${idx}`;
-
-      return { section, idx, items, sectionKey };
+      return { section, idx, items };
     })
     .filter(
       (entry): entry is NonNullable<typeof entry> => entry !== null,
@@ -443,7 +355,6 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
                   />
                 ) : null}
                 <SidebarSection
-                  sectionKey={entry.sectionKey}
                   title={entry.section?.title || ""}
                   items={entry.items}
                   isCollapsed={isCollapsed}
