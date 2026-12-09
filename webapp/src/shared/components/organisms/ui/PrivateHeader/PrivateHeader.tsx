@@ -93,7 +93,7 @@ export const PrivateHeader = () => {
       <div className="flex items-center gap-3">
         <Button
           variant="ghost"
-          className="hover:bg-[#f1f2f5] text-[#575d67] border-0 p-2 dark:hover:bg-[#1b1e24] dark:text-[#9aa1ad]"
+          className="hover:bg-base-300/60 text-base-content/60 border-0 p-2 dark:hover:bg-[#1b1e24] dark:text-[#9aa1ad]"
           onClick={handleToggle}
         >
           <Menu size={22} className="text-[#1a2a46]/70 dark:text-[#c9ced6]" />
@@ -138,7 +138,7 @@ export const PrivateHeader = () => {
               setIsNotifOpen(!isNotifOpen);
               setIsProfileOpen(false); // Cerrar el otro por si acaso
             }}
-            className={`relative text-[#575d67] hover:bg-[#f1f2f5] hover:text-[#171a1f] border-0 transition-all dark:text-[#9aa1ad] dark:hover:bg-[#1b1e24] dark:hover:text-white ${isNotifOpen ? 'bg-[#b2944a]/12 text-[#8e7538] dark:bg-[#b2944a]/20 dark:text-[#d8c084]' : ''}`}
+            className={`relative text-base-content/60 hover:bg-base-300/60 hover:text-base-content border-0 transition-all dark:text-[#9aa1ad] dark:hover:bg-[#1b1e24] dark:hover:text-white ${isNotifOpen ? 'bg-primary/15 text-base-content dark:bg-[#b2944a]/20 dark:text-[#d8c084]' : ''}`}
           >
             <Bell size={20} />
             {unreadCount > 0 && (

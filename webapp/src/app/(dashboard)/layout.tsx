@@ -158,8 +158,10 @@ export default function DashboardLayout({
                     {/* 2. Área de Contenido Principal */}
                     <div className="flex flex-col flex-1 min-w-0 md:overflow-hidden">
 
-                        {/* A. Header Fijo Superior */}
-                        <header className="h-16 border-b border-[#1a2a46]/10 bg-[#f0ede4] z-30 sticky top-0 flex-shrink-0 print:hidden dark:bg-[#111527] dark:border-white/10">
+                        {/* A. Header fijo: deliberadamente callado. Sin borde ni
+                            superficie propia — se funde con el lienzo para que
+                            el rail navy sea el único elemento dominante. */}
+                        <header className="h-14 bg-base-200 z-30 sticky top-0 flex-shrink-0 print:hidden">
                             <PrivateHeader />
                         </header>
 
