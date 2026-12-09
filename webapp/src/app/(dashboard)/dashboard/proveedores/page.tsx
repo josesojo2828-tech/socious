@@ -122,6 +122,7 @@ export default function SuppliersPage() {
           </>
         }
         title="Proveedores"
+        meta={<>{total} en total</>}
         description="Contacto, saldo por pagar y ubicaciones en un solo lugar."
         actions={
           <InternalLink
@@ -176,9 +177,6 @@ export default function SuppliersPage() {
           <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Directorio
           </h3>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            {rows.length} de {total}
-          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">

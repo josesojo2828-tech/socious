@@ -169,10 +169,10 @@ export default function PurchasesPage() {
             <span className="mx-2.5 inline-block h-[3px] w-[3px] rounded-full bg-[var(--brand-primary)] align-middle" aria-hidden />
             <span>Registro de facturas</span>
             <span className="mx-2.5 inline-block h-[3px] w-[3px] rounded-full bg-[var(--brand-primary)] align-middle" aria-hidden />
-            <span className="font-mono">{total} en total</span>
           </>
         }
         title="Compras"
+        meta={<>{total} en total</>}
         description="Registra las compras a proveedores, recibe la mercancía y controla los pagos."
         actions={
           <Link
@@ -242,9 +242,6 @@ export default function PurchasesPage() {
           <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Facturas
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            {rows.length} de {total}
-          </span>
         </div>
         {rows.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-slate-500">

@@ -18,6 +18,8 @@ export interface PageHeaderProps {
   /** Optional icon rendered next to the title. */
   icon?: ReactNode;
   title: string;
+  /** Dataset size rendered on the title baseline, e.g. "142 en total". */
+  meta?: ReactNode;
   description?: ReactNode;
   /** Right-aligned header actions (clock, search, buttons). */
   actions?: ReactNode;
@@ -36,6 +38,7 @@ export function PageHeader({
   eyebrow,
   icon,
   title,
+  meta,
   description,
   actions,
   back,
@@ -44,11 +47,16 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-4 rounded-md border border-base-300 bg-base-100 px-5 py-4">
       <div className="min-w-0">
         {eyebrow ? <div className={EYEBROW}>{eyebrow}</div> : null}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-baseline gap-2.5">
           {icon ? (
             <span className="shrink-0 text-[var(--brand-primary)]">{icon}</span>
           ) : null}
           <h1 className={`${PAGE_TITLE} truncate`}>{title}</h1>
+          {meta ? (
+            <span className="whitespace-nowrap font-mono text-[13px] text-base-content/55">
+              {meta}
+            </span>
+          ) : null}
         </div>
         {description ? (
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">

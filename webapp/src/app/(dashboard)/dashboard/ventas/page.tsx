@@ -197,7 +197,8 @@ export default function SalesPage() {
           </>
         }
         title="Ventas"
-        description={`${total} venta(s) · cada cobro guarda su fecha y la tasa del día.`}
+        meta={<>{total} en total</>}
+        description="Cada cobro guarda su fecha y la tasa del día."
         actions={
           <>
             <button

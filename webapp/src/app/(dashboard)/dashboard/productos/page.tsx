@@ -302,10 +302,10 @@ export default function ProductsPage() {
             <span className={BRASS_DOT} />
             <span>Catálogo</span>
             <span className={BRASS_DOT} />
-            <span className="font-mono">{total} en total</span>
           </>
         }
         title="Productos y servicios"
+        meta={<>{total} en total</>}
         description="Los cambios de stock quedan registrados en el kardex."
         actions={
           <>
