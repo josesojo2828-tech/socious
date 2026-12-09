@@ -167,9 +167,12 @@ export default function DashboardLayout({
                         </header>
 
                         {/* B. Contenido Scrollable */}
-                        <main className="flex-1 overflow-y-visible md:overflow-y-auto p-4 md:p-8 scroll-smooth print:p-0 print:overflow-visible print:bg-white print:w-full print:h-auto">
-                            {/* Container centrado para limitar el ancho en monitores ultra-wide */}
-                            <div className="max-w-7xl mx-auto w-full animate-in fade-in duration-500 print:max-w-none print:w-full print:p-0 print:m-0">
+                        <main className="flex-1 overflow-y-visible md:overflow-y-auto p-4 md:p-6 scroll-smooth print:p-0 print:overflow-visible print:bg-white print:w-full print:h-auto">
+                            {/* Sin tope de ancho: el contenido ocupa todo el
+                                espacio disponible, como el layout de
+                                referencia. Un `max-w-*` acá deja márgenes
+                                muertos en pantallas anchas. */}
+                            <div className="w-full animate-in fade-in duration-500 print:w-full print:p-0 print:m-0">
                                 {children}
                             </div>
                         </main>

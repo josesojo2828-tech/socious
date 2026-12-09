@@ -19,7 +19,6 @@ import {
   CTA_BRASS,
   CARD,
   CARD_HEADER,
-  GLASS,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -126,25 +125,14 @@ export default function ClientsPage() {
         }
       />
 
-      {/* Franja de resumen: agregados de las filas de ESTA página (S1) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        {[
-          { label: "En la página", value: String(summary.total) },
-          { label: "Activos en página", value: String(summary.active) },
-          { label: "Con saldo en página", value: String(summary.withBalance) },
-        ].map((stat) => (
-          <div key={stat.label} className={`rounded-2xl px-5 py-4 ${GLASS}`}>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-              {stat.label}
-            </p>
-            <p className="mt-1 font-mono text-2xl tabular-nums text-[#0f0a26] dark:text-slate-100">
-              {stat.value}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <QueryBar>
+      {/* Agregados de las filas de ESTA página (S1), como metadata del query bar */}
+      <QueryBar
+        stats={[
+          { value: summary.total, label: "en esta página" },
+          { value: summary.active, label: "activos" },
+          { value: summary.withBalance, label: "con saldo" },
+        ]}
+      >
         <QuerySearch
           value={searchInput}
           onChange={setSearchInput}

@@ -6,12 +6,9 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Archive,
-  Layers,
   Loader2,
-  Package,
   Plus,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Upload,
 } from "lucide-react";
@@ -26,7 +23,6 @@ import {
   CARD,
   CTA_BRASS,
   CTA_NAVY,
-  GLASS,
   INPUT,
   LABEL_SM,
   TABLE_HEAD,
@@ -267,30 +263,6 @@ export default function ProductsPage() {
     );
   }
 
-  const stats = [
-    {
-      label: "En la página",
-      value: summary.total,
-      icon: Package,
-      tone: "text-[#0f0a26] dark:text-slate-100",
-    },
-    {
-      label: "Activos en página",
-      value: summary.active,
-      icon: ShieldCheck,
-      tone: "text-emerald-600 dark:text-emerald-400",
-    },
-    {
-      label: "Stock bajo en página",
-      value: summary.lowStock,
-      icon: Layers,
-      tone:
-        summary.lowStock > 0
-          ? "text-amber-600 dark:text-amber-400"
-          : "text-[#0f0a26] dark:text-slate-100",
-    },
-  ];
-
   return (
     <div className="px-4 py-6 space-y-6">
       <PageHeader
@@ -334,23 +306,13 @@ export default function ProductsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className={`rounded-2xl p-4 ${GLASS}`}>
-            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              <stat.icon className="h-3.5 w-3.5 text-[#ef5f18]" />
-              {stat.label}
-            </p>
-            <p
-              className={`mt-2 font-mono text-2xl tabular-nums font-medium ${stat.tone}`}
-            >
-              {stat.value}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <QueryBar>
+      <QueryBar
+        stats={[
+          { value: summary.total, label: "en esta página" },
+          { value: summary.active, label: "activos" },
+          { value: summary.lowStock, label: "con stock bajo" },
+        ]}
+      >
         <div className="flex flex-wrap items-center gap-3">
           <QuerySearch
             className="max-w-[420px]"

@@ -1,17 +1,29 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
+
+export interface QueryStat {
+  value: ReactNode;
+  label: string;
+}
 
 /**
  * Query bar of a CRUD list, taken from the reference `Productos — tabla de
  * trabajo` screen: its own white card, 12px padding, 36px controls, separate
  * from the table card so the two read as different concerns.
+ *
+ * `stats` renders the metadata row the reference places above the fields —
+ * the numbers in mono at full ink, the labels muted, hairline separators
+ * between them. They are NOT cards: at this size a card each would compete
+ * with the table.
  */
 export function QueryBar({
   children,
+  stats,
   className,
 }: {
   children: ReactNode;
+  stats?: QueryStat[];
   className?: string;
 }) {
   return (
@@ -21,6 +33,26 @@ export function QueryBar({
         className,
       )}
     >
+      {stats && stats.length > 0 ? (
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-base-content/60">
+          {stats.map((stat, index) => (
+            <Fragment key={stat.label}>
+              {index > 0 ? (
+                <span
+                  aria-hidden
+                  className="h-3 w-px shrink-0 bg-base-content/15"
+                />
+              ) : null}
+              <span className="inline-flex items-baseline gap-1.5">
+                <b className="font-mono text-[13px] font-semibold text-base-content">
+                  {stat.value}
+                </b>
+                <span>{stat.label}</span>
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      ) : null}
       {children}
     </div>
   );
