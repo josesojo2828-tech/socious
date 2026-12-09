@@ -132,14 +132,9 @@ export class DashboardService {
           });
         }
 
-        // Ofertas (S9): módulo OFFERS (Avanzado/Premium).
-        if (hasModule("OFFERS")) {
-          generalItems.push({
-            title: "Ofertas",
-            icon: "megaphone",
-            link: "/dashboard/ofertas",
-          });
-        }
+        // Ofertas se sacó del rail a propósito: se va a reimplementar con otro
+        // enfoque. La ruta `/dashboard/ofertas` sigue existiendo para no romper
+        // enlaces existentes, pero ya no se anuncia acá.
       }
 
       sections.push({

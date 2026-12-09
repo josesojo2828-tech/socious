@@ -185,7 +185,9 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     ]);
   });
 
-  it("adds the offers entry to the main panel when OFFERS is active", async () => {
+  it("keeps ofertas out of the rail even when OFFERS is active", async () => {
+    // Ofertas se sacó del sidebar a propósito: se reimplementa con otro
+    // enfoque. La ruta sigue existiendo, pero el rail no la anuncia.
     const general = (
       await makeService().getSidebarSections({
         id: "u1",
@@ -198,7 +200,6 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     expect(general?.items.map((item) => item.link)).toEqual([
       "/dashboard",
       "/dashboard/tienda",
-      "/dashboard/ofertas",
     ]);
   });
 
