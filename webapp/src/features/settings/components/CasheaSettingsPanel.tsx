@@ -256,17 +256,17 @@ export function CasheaSettingsPanel({
                   onClick={() => setAllianceType("BASE")}
                   className={`rounded-xl border p-4 text-left transition-all ${
                     allianceType === "BASE"
-                      ? "border-[#b2944a] bg-[#b2944a]/10 ring-2 ring-[#b2944a]/20"
+                      ? "border-[#ef5f18] bg-[#ef5f18]/10 ring-2 ring-[#ef5f18]/20"
                       : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <Clock className="h-4 w-4 text-[#b2944a]" />
+                      <Clock className="h-4 w-4 text-[#ef5f18]" />
                       Modalidad Base (Estándar)
                     </span>
                     {allianceType === "BASE" ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#b2944a]" />
+                      <CheckCircle2 className="h-4 w-4 text-[#ef5f18]" />
                     ) : null}
                   </div>
                   <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -329,7 +329,7 @@ export function CasheaSettingsPanel({
                         step="0.1"
                         value={baseCommission}
                         onChange={(e) => setBaseCommission(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 pr-8 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b2944a] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 pr-8 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ef5f18] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                         placeholder="5.0"
                       />
                       <span className="absolute right-3 top-2 text-xs text-slate-400">
@@ -407,7 +407,7 @@ export function CasheaSettingsPanel({
                         onClick={() => setDownPaymentPercent(pct)}
                         className={`flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-colors ${
                           downPaymentPercent === pct
-                            ? "border-[#b2944a] bg-[#b2944a] text-white"
+                            ? "border-[#ef5f18] bg-[#ef5f18] text-white"
                             : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                         }`}
                       >
@@ -427,7 +427,7 @@ export function CasheaSettingsPanel({
                   <select
                     value={installments}
                     onChange={(e) => setInstallments(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b2944a] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ef5f18] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     <option value={3}>3 Cuotas (Línea Principal cada 14 días)</option>
                     <option value={6}>6 Cuotas (Modo Más Cuotas)</option>
@@ -442,7 +442,7 @@ export function CasheaSettingsPanel({
             <div className="rounded-xl border border-amber-200/80 bg-gradient-to-b from-amber-50/60 to-white p-4 shadow-xs sm:p-5 dark:border-amber-900/40 dark:from-amber-950/20 dark:to-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/50 pb-3 dark:border-amber-900/30">
                 <div className="flex items-center gap-2">
-                  <div className="rounded-lg bg-amber-100 p-1.5 text-[#b2944a] dark:bg-amber-900/50">
+                  <div className="rounded-lg bg-amber-100 p-1.5 text-[#ef5f18] dark:bg-amber-900/50">
                     <Calculator className="h-4 w-4" />
                   </div>
                   <div>
@@ -476,7 +476,7 @@ export function CasheaSettingsPanel({
                       step="any"
                       value={simTotalStr}
                       onChange={(e) => handleSimTotalChange(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-6 pr-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b2944a] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-6 pr-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ef5f18] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       placeholder="100.00"
                     />
                   </div>
@@ -488,7 +488,7 @@ export function CasheaSettingsPanel({
                         onClick={() => applyTotalPreset(val)}
                         className={`rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
                           simTotal === val
-                            ? "bg-[#b2944a] text-white"
+                            ? "bg-[#ef5f18] text-white"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                         }`}
                       >
@@ -511,7 +511,7 @@ export function CasheaSettingsPanel({
                       step="any"
                       value={simDownPercentStr}
                       onChange={(e) => handleSimPercentChange(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-7 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b2944a] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-7 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ef5f18] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       placeholder="40"
                     />
                     <span className="absolute right-2.5 top-2 text-xs text-slate-400">
@@ -526,7 +526,7 @@ export function CasheaSettingsPanel({
                         onClick={() => applyPercentPreset(pct)}
                         className={`rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
                           Math.round(simDownPercent) === pct
-                            ? "bg-[#b2944a] text-white"
+                            ? "bg-[#ef5f18] text-white"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                         }`}
                       >
@@ -554,7 +554,7 @@ export function CasheaSettingsPanel({
                       onChange={(e) =>
                         handleSimInitialAmountChange(e.target.value)
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-6 pr-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b2944a] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-6 pr-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ef5f18] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       placeholder="40.00"
                     />
                   </div>
@@ -635,7 +635,7 @@ export function CasheaSettingsPanel({
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#b2944a]/40 bg-[#b2944a]/10 p-2.5 dark:bg-[#b2944a]/20">
+                <div className="rounded-lg border border-[#ef5f18]/40 bg-[#ef5f18]/10 p-2.5 dark:bg-[#ef5f18]/20">
                   <p className="text-[10px] font-medium text-amber-900 dark:text-amber-200">
                     Neto Total Negocio
                   </p>

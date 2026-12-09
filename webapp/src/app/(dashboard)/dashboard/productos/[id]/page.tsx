@@ -217,13 +217,13 @@ export default function ProductDetailPage() {
     return (
       <div className="px-4 py-12 max-w-xl mx-auto text-center space-y-4">
         <AlertCircle className="h-10 w-10 text-red-500 mx-auto" />
-        <h2 className="text-lg font-semibold text-[#111018] dark:text-slate-100">
+        <h2 className="text-lg font-semibold text-[#0f0a26] dark:text-slate-100">
           Producto no encontrado
         </h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           El producto solicitado no existe o fue eliminado.
         </p>
-        <Link href="/dashboard/productos" className="inline-flex items-center gap-1 text-sm text-[#b2944a] hover:underline">
+        <Link href="/dashboard/productos" className="inline-flex items-center gap-1 text-sm text-[#ef5f18] hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> Volver al catálogo
         </Link>
       </div>
@@ -245,7 +245,7 @@ export default function ProductDetailPage() {
             <span className={BRASS_DOT} />
             <Link
               href="/dashboard/productos"
-              className="inline-flex items-center gap-1 hover:text-[#111018] dark:hover:text-slate-100 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-[#0f0a26] dark:hover:text-slate-100 transition-colors"
             >
               <ArrowLeft className="h-3 w-3" /> Productos
             </Link>
@@ -287,7 +287,7 @@ export default function ProductDetailPage() {
           </button>
           <Link
             href={`/dashboard/productos/${product.id}/editar`}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#1a2a46] hover:bg-[#243a5e] text-[#f0ede4] font-semibold transition-colors h-11 px-5 text-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#261a66] hover:bg-[#33237f] text-[#e5e8ef] font-semibold transition-colors h-11 px-5 text-sm"
           >
             <Pencil className="h-4 w-4" /> Editar
           </Link>
@@ -305,7 +305,7 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <section className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Identidad
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -317,7 +317,7 @@ export default function ProductDetailPage() {
               <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                 SKU
               </p>
-              <p className="mt-1 font-mono text-[#111018] dark:text-slate-100">
+              <p className="mt-1 font-mono text-[#0f0a26] dark:text-slate-100">
                 {product.sku}
               </p>
             </div>
@@ -326,7 +326,7 @@ export default function ProductDetailPage() {
                 Código de barras
               </p>
               {product.barcode ? (
-                <p className="mt-1 font-mono text-[#111018] dark:text-slate-100">
+                <p className="mt-1 font-mono text-[#0f0a26] dark:text-slate-100">
                   {product.barcode}
                 </p>
               ) : (
@@ -339,15 +339,15 @@ export default function ProductDetailPage() {
 
         <section className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Precios
             </h3>
-            <Tag className="h-4 w-4 text-[#b2944a]" />
+            <Tag className="h-4 w-4 text-[#ef5f18]" />
           </div>
           <div className="p-5 grid grid-cols-1 gap-3 text-sm">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-slate-500 dark:text-slate-400">Costo</span>
-              <span className="font-mono tabular-nums text-lg text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-lg text-[#0f0a26] dark:text-slate-100">
                 {money(product.costPriceUSD)}
               </span>
             </div>
@@ -355,7 +355,7 @@ export default function ProductDetailPage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Venta
               </span>
-              <span className="font-mono tabular-nums text-lg font-semibold text-[#b2944a]">
+              <span className="font-mono tabular-nums text-lg font-semibold text-[#ef5f18]">
                 {money(product.salePriceUSD)}
               </span>
             </div>
@@ -363,7 +363,7 @@ export default function ProductDetailPage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Mayorista
               </span>
-              <span className="font-mono tabular-nums text-lg text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-lg text-[#0f0a26] dark:text-slate-100">
                 {product.wholesalePriceUSD === null ||
                 product.wholesalePriceUSD === undefined
                   ? "—"
@@ -378,17 +378,17 @@ export default function ProductDetailPage() {
 
         <section className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Stock
             </h3>
-            <Layers className="h-4 w-4 text-[#b2944a]" />
+            <Layers className="h-4 w-4 text-[#ef5f18]" />
           </div>
           <div className="p-5 space-y-3 text-sm">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-slate-500 dark:text-slate-400">
                 Existencia
               </span>
-              <span className="font-mono tabular-nums text-2xl text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-2xl text-[#0f0a26] dark:text-slate-100">
                 {Number(product.stock)}
                 <span className="ml-1 text-xs text-slate-400">
                   {product.unit}
@@ -399,7 +399,7 @@ export default function ProductDetailPage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Mínimo
               </span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {Number(product.minStock)}
               </span>
             </div>
@@ -416,7 +416,7 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <section className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Clasificación
             </h3>
           </div>
@@ -425,7 +425,7 @@ export default function ProductDetailPage() {
               <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                 Categoría
               </p>
-              <p className="mt-1 text-[#111018] dark:text-slate-100">
+              <p className="mt-1 text-[#0f0a26] dark:text-slate-100">
                 {product.category?.name ?? "Sin categoría"}
               </p>
             </div>
@@ -433,7 +433,7 @@ export default function ProductDetailPage() {
               <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                 Proveedor
               </p>
-              <p className="mt-1 text-[#111018] dark:text-slate-100">
+              <p className="mt-1 text-[#0f0a26] dark:text-slate-100">
                 {product.supplier?.name ?? "Sin proveedor"}
               </p>
             </div>
@@ -442,24 +442,24 @@ export default function ProductDetailPage() {
 
         <section className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Últimos movimientos
             </h3>
-            <History className="h-4 w-4 text-[#b2944a]" />
+            <History className="h-4 w-4 text-[#ef5f18]" />
           </div>
           {movements.length === 0 ? (
             <p className="p-5 text-sm text-slate-400">
               Sin movimientos de stock todavía.
             </p>
           ) : (
-            <ul className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+            <ul className="divide-y divide-[#150f2b]/8 dark:divide-white/5">
               {movements.map((movement) => (
                 <li
                   key={movement.id}
                   className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm"
                 >
                   <span className="min-w-0">
-                    <span className="font-medium text-[#111018] dark:text-slate-100">
+                    <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                       {MOVEMENT_LABELS[movement.type] ?? movement.type}
                     </span>
                     <span className="ml-2 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -468,7 +468,7 @@ export default function ProductDetailPage() {
                       {product?.unit ? ` ${product.unit}` : ""}
                     </span>
                     {movement.lot?.code ? (
-                      <span className="ml-2 font-mono text-[10px] text-[#b2944a]">
+                      <span className="ml-2 font-mono text-[10px] text-[#ef5f18]">
                         {movement.lot.code}
                       </span>
                     ) : null}
@@ -509,11 +509,11 @@ export default function ProductDetailPage() {
           imageLimit={imageLimits?.variant}
         />
       ) : (
-        <section className={`rounded-2xl p-5 ${CARD} border-dashed border-[#1a2a46]/20 dark:border-white/15`}>
+        <section className={`rounded-2xl p-5 ${CARD} border-dashed border-[#261a66]/20 dark:border-white/15`}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h3 className="font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#b2944a]" /> Presentaciones y Variantes de Producto
+                <Layers className="h-4 w-4 text-[#ef5f18]" /> Presentaciones y Variantes de Producto
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Las variantes de productos (tallas, colores, medidas con stock y precio propio) requieren el plan Avanzado o Negocio.

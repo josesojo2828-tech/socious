@@ -140,7 +140,7 @@ export function SaleImportModal({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <FileSpreadsheet className="h-4 w-4 text-[#b2944a]" />
+        <FileSpreadsheet className="h-4 w-4 text-[#ef5f18]" />
         Importar ventas (histórico)
       </div>
 
@@ -197,9 +197,9 @@ export function SaleImportModal({
             ) : null}
           </p>
 
-          <div className="max-h-72 overflow-auto rounded-xl border border-[#1b1d21]/12 dark:border-white/10">
+          <div className="max-h-72 overflow-auto rounded-xl border border-[#150f2b]/12 dark:border-white/10">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-[#f7f5f0] dark:bg-slate-900">
+              <thead className="sticky top-0 bg-[#e5e8ef] dark:bg-slate-900">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">Venta</th>
                   <th scope="col" className="px-3 py-2 font-medium">Cliente</th>
@@ -213,7 +213,7 @@ export function SaleImportModal({
                 {result.sales.map((sale) => (
                   <tr
                     key={sale.venta}
-                    className="border-t border-[#1b1d21]/8 dark:border-white/5"
+                    className="border-t border-[#150f2b]/8 dark:border-white/5"
                   >
                     <td className="px-3 py-2 font-mono text-xs">{sale.venta}</td>
                     <td className="px-3 py-2">{sale.customer}</td>

@@ -56,7 +56,7 @@ export function PageHeader({
           <InternalLink
             href={back.href}
             variant="hover"
-            className="mt-2 inline-flex items-center gap-1.5 text-sm text-slate-500 no-underline hover:text-[#111018] hover:underline dark:text-slate-400 dark:hover:text-slate-100"
+            className="mt-2 inline-flex items-center gap-1.5 text-sm text-slate-500 no-underline hover:text-[#0f0a26] hover:underline dark:text-slate-400 dark:hover:text-slate-100"
           >
             <ArrowLeft size={16} />
             {back.label}

@@ -22,7 +22,7 @@ const DARK_MAX_LIGHTNESS = 0.86;
  */
 const READABLE_TEXT_THRESHOLD = 0.179;
 
-const BRAND_INK = "#111018";
+const BRAND_INK = "#0f0a26";
 const WHITE = "#ffffff";
 
 const SHORT_HEX = /^#([0-9a-fA-F]{3})$/;
@@ -181,7 +181,7 @@ function relativeLuminance(hex: string): number {
  * Picks the text color that reads over a brand swatch: the brand ink on light
  * colors, white on dark ones. Invalid values fall back to the brand ink.
  */
-export function deriveReadableText(hex: string): "#111018" | "#ffffff" {
+export function deriveReadableText(hex: string): "#0f0a26" | "#ffffff" {
   const normalized = normalizeBrandHex(hex);
   if (!normalized) return BRAND_INK;
 

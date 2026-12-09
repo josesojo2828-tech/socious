@@ -31,7 +31,7 @@ function apiMessage(error: unknown, fallback: string): string {
 
 const LABEL = "text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400";
 const INPUT =
-  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#b2944a]/40";
+  "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ef5f18]/40";
 
 /**
  * Rollos de un producto con control por lotes (S3): cada rollo guarda su ancho
@@ -223,7 +223,7 @@ export function LotsCard({
                             type="button"
                             disabled={busy}
                             onClick={() => void saveAdjust(lot)}
-                            className="rounded-lg bg-[#b2944a] px-2 py-1 text-xs font-semibold text-[#111018] disabled:opacity-50"
+                            className="rounded-lg bg-[#ef5f18] px-2 py-1 text-xs font-semibold text-[#0f0a26] disabled:opacity-50"
                           >
                             Guardar
                           </button>
@@ -317,7 +317,7 @@ export function LotsCard({
               type="button"
               disabled={busy}
               onClick={() => void addLot()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b2944a] px-3 py-2 text-sm font-semibold text-[#111018] hover:bg-[#bf9f54] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ef5f18] px-3 py-2 text-sm font-semibold text-[#0f0a26] hover:bg-[#ff7a3d] disabled:opacity-50"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

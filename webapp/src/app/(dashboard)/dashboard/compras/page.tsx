@@ -190,7 +190,7 @@ export default function PurchasesPage() {
           <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Compras del mes en página
           </p>
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {formatMoneyUSD(monthTotalUSD)}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -202,7 +202,7 @@ export default function PurchasesPage() {
           <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Pendientes de pago en página
           </p>
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {formatMoneyUSD(openUnpaidUSD)}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -239,7 +239,7 @@ export default function PurchasesPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Facturas
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -278,16 +278,16 @@ export default function PurchasesPage() {
                     }
                     className={`cursor-pointer ${TABLE_ROW}`}
                   >
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {purchase.purchaseNumber}
                     </td>
-                    <td className="px-4 py-2.5 text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
                       {purchase.supplier?.name ?? "—"}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(purchase.issueDate).toLocaleDateString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {formatMoneyUSD(purchase.totalUSD)}
                     </td>
                     <td className="px-4 py-2.5">

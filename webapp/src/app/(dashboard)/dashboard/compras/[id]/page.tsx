@@ -104,7 +104,7 @@ function FactRow({
         {label}
       </p>
       <p
-        className={`text-sm text-right text-[#111018] dark:text-slate-100 break-words ${
+        className={`text-sm text-right text-[#0f0a26] dark:text-slate-100 break-words ${
           mono ? "font-mono tabular-nums" : ""
         }`}
       >
@@ -332,7 +332,7 @@ export default function PurchaseDetailPage() {
         <InternalLink
           href="/dashboard/compras"
           variant="hover"
-          className="text-sm text-slate-500 hover:text-[#111018] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
+          className="text-sm text-slate-500 hover:text-[#0f0a26] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={16} />
           Volver a compras
@@ -350,7 +350,7 @@ export default function PurchaseDetailPage() {
       <InternalLink
         href="/dashboard/compras"
         variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
+        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0f0a26] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
       >
         <ArrowLeft size={16} />
         Volver a compras
@@ -413,11 +413,11 @@ export default function PurchaseDetailPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className={`rounded-xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Datos de la factura
             </h3>
           </div>
-          <div className="px-5 py-2 divide-y divide-[#1a2a46]/8 dark:divide-white/5">
+          <div className="px-5 py-2 divide-y divide-[#261a66]/8 dark:divide-white/5">
             <FactRow label="Número" value={purchase.purchaseNumber} mono />
             <FactRow
               label="Proveedor"
@@ -448,7 +448,7 @@ export default function PurchaseDetailPage() {
 
           {/* Factura adjunta (S14 #5): URL firmada, nunca la ruta pública. */}
           {purchase.invoiceKey ? (
-            <div className="px-5 py-3 border-t border-[#1a2a46]/8 dark:border-white/5 space-y-2">
+            <div className="px-5 py-3 border-t border-[#261a66]/8 dark:border-white/5 space-y-2">
               {!invoice.data ? (
                 <button
                   type="button"
@@ -479,14 +479,14 @@ export default function PurchaseDetailPage() {
                   <img
                     src={invoice.data.url}
                     alt="Factura de la compra"
-                    className="max-h-96 w-auto rounded-lg border border-[#1a2a46]/10 dark:border-white/10"
+                    className="max-h-96 w-auto rounded-lg border border-[#261a66]/10 dark:border-white/10"
                   />
                 ) : (
                   <a
                     href={invoice.data.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#b2944a] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#ef5f18] hover:underline"
                   >
                     <FileText className="h-4 w-4" /> Abrir factura en una
                     pestaña nueva
@@ -499,7 +499,7 @@ export default function PurchaseDetailPage() {
 
         <div className={`rounded-xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Resumen
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -509,7 +509,7 @@ export default function PurchaseDetailPage() {
           <div className="px-5 py-3 space-y-2 text-sm">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-slate-500 dark:text-slate-400">Total</span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {formatMoneyUSD(total)}
               </span>
             </div>
@@ -517,12 +517,12 @@ export default function PurchaseDetailPage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Pagado
               </span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {formatMoneyUSD(paid)}
               </span>
             </div>
-            <div className="flex items-baseline justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-2">
-              <span className="font-medium text-[#111018] dark:text-slate-100">
+            <div className="flex items-baseline justify-between gap-3 border-t border-[#261a66]/10 dark:border-white/10 pt-2">
+              <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                 Pendiente
               </span>
               <span className="font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
@@ -536,7 +536,7 @@ export default function PurchaseDetailPage() {
       {/* ===== Artículos ===== */}
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Artículos
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -563,7 +563,7 @@ export default function PurchaseDetailPage() {
             <tbody>
               {purchase.items.map((item) => (
                 <tr key={item.id} className={TABLE_ROW}>
-                  <td className="px-4 py-2.5 text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
                     {item.productName}
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -572,7 +572,7 @@ export default function PurchaseDetailPage() {
                   <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {formatMoneyUSD(item.unitCostUSD)}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                     {formatMoneyUSD(item.totalUSD)}
                   </td>
                 </tr>
@@ -580,11 +580,11 @@ export default function PurchaseDetailPage() {
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-3 border-t border-[#1b1d21]/12 dark:border-white/10 flex items-baseline justify-end gap-3">
-          <span className="text-sm font-medium text-[#111018] dark:text-slate-100">
+        <div className="px-4 py-3 border-t border-[#150f2b]/12 dark:border-white/10 flex items-baseline justify-end gap-3">
+          <span className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
             Total
           </span>
-          <span className="font-mono tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <span className="font-mono tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {formatMoneyUSD(total)}
           </span>
         </div>
@@ -594,7 +594,7 @@ export default function PurchaseDetailPage() {
       {purchase.status !== "CANCELLED" ? (
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Pago
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -671,7 +671,7 @@ export default function PurchaseDetailPage() {
       {purchase.payments.length > 0 ? (
         <div className={`rounded-2xl ${CARD}`}>
           <div className={CARD_HEADER}>
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               Pagos registrados
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -679,13 +679,13 @@ export default function PurchaseDetailPage() {
               {purchase.payments.length === 1 ? "" : "s"}
             </span>
           </div>
-          <ul className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
+          <ul className="divide-y divide-[#261a66]/8 dark:divide-white/5">
             {purchase.payments.map((payment) => (
               <li
                 key={payment.id}
                 className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm"
               >
-                <span className="text-[#111018] dark:text-slate-100">
+                <span className="text-[#0f0a26] dark:text-slate-100">
                   {formatDate(payment.paidAt)}{" "}
                   <span className="text-slate-400">
                     {payment.paymentMethod}
@@ -694,7 +694,7 @@ export default function PurchaseDetailPage() {
                     <span className="text-slate-400"> · {payment.reference}</span>
                   ) : null}
                 </span>
-                <span className="font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                <span className="font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                   {formatMoneyUSD(payment.amountUSD)}
                 </span>
               </li>

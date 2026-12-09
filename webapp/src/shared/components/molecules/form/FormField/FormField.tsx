@@ -19,7 +19,7 @@ export const FormField = ({
           {label && (
             <label 
               htmlFor={htmlFor} 
-              className="text-xs font-semibold uppercase tracking-wider text-[#111018] dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold uppercase tracking-wider text-[#0f0a26] dark:text-slate-200 flex items-center gap-1 cursor-pointer"
             >
               {label}
               {required && <span className="text-rose-500 font-bold ml-0.5" title="Campo requerido">*</span>}

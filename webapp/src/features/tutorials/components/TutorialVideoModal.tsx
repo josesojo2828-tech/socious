@@ -24,10 +24,10 @@ export function TutorialVideoModal({
     <div className="space-y-3">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#b2944a]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#ef5f18]">
             Tutorial {tutorial.code} · {tutorial.duration}
           </p>
-          <h2 className="mt-1 font-display text-lg font-semibold text-[#111018] dark:text-slate-50">
+          <h2 className="mt-1 font-display text-lg font-semibold text-[#0f0a26] dark:text-slate-50">
             {tutorial.title}
           </h2>
         </div>
@@ -35,7 +35,7 @@ export function TutorialVideoModal({
           type="button"
           onClick={close}
           aria-label="Cerrar"
-          className="rounded-lg p-1.5 text-slate-400 hover:text-[#111018] dark:hover:text-white"
+          className="rounded-lg p-1.5 text-slate-400 hover:text-[#0f0a26] dark:hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>

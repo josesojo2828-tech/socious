@@ -136,7 +136,7 @@ export default function ClientsPage() {
             <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
               {stat.label}
             </p>
-            <p className="mt-1 font-mono text-2xl tabular-nums text-[#111018] dark:text-slate-100">
+            <p className="mt-1 font-mono text-2xl tabular-nums text-[#0f0a26] dark:text-slate-100">
               {stat.value}
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function ClientsPage() {
 
       <div className={`rounded-xl ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Cartera
           </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -154,14 +154,14 @@ export default function ClientsPage() {
         </div>
 
         {/* Búsqueda (mismo filtro de siempre: nombre, documento, correo, teléfono) */}
-        <div className="px-5 py-3 border-b border-[#1b1d21]/12 dark:border-white/10 flex items-center gap-2">
+        <div className="px-5 py-3 border-b border-[#150f2b]/12 dark:border-white/10 flex items-center gap-2">
           <Search className="h-4 w-4 text-slate-400 shrink-0" />
           <input
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar por nombre, documento, correo o teléfono"
-            className="w-full bg-transparent text-sm outline-none text-[#111018] dark:text-slate-100 placeholder:text-slate-400"
+            className="w-full bg-transparent text-sm outline-none text-[#0f0a26] dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
 
@@ -188,7 +188,7 @@ export default function ClientsPage() {
                         href={`/dashboard/clientes/${client.id}`}
                         className="block min-w-0"
                       >
-                        <p className="font-medium text-[#111018] dark:text-slate-100 truncate">
+                        <p className="font-medium text-[#0f0a26] dark:text-slate-100 truncate">
                           {client.name}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">

@@ -39,8 +39,8 @@ const SALES_WHATSAPP = "584243153383";
 
 /** One accent per series, kept inside the Maison palette. */
 const SERIES_ACCENT: Record<TutorialSeriesKey, string> = {
-  "primeros-pasos": "#b2944a",
-  "dia-a-dia": "#1a2a46",
+  "primeros-pasos": "#ef5f18",
+  "dia-a-dia": "#261a66",
   diferencias: "#2f6f5e",
 };
 
@@ -121,7 +121,7 @@ function TutorialCard({
       />
 
       <div
-        className={`relative w-full overflow-hidden bg-gradient-to-br from-[#1a2a46] to-[#243a5e] ${
+        className={`relative w-full overflow-hidden bg-gradient-to-br from-[#261a66] to-[#33237f] ${
           size === "lg" ? "aspect-[16/9]" : "aspect-video"
         }`}
       >
@@ -141,14 +141,14 @@ function TutorialCard({
         )}
 
         {!published ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1a2a46] shadow-sm">
+          <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#261a66] shadow-sm">
             Próximamente
           </span>
         ) : null}
 
         {published ? (
-          <span className="absolute inset-0 flex items-center justify-center bg-[#0c101c]/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#b2944a] text-[#111018] shadow-2xl">
+          <span className="absolute inset-0 flex items-center justify-center bg-[#0b0718]/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ef5f18] text-[#0f0a26] shadow-2xl">
               <Play className="ml-1 h-6 w-6" />
             </span>
           </span>
@@ -171,7 +171,7 @@ function TutorialCard({
           {serie?.label}
         </span>
         <h3
-          className={`font-semibold leading-snug text-[#111018] dark:text-slate-100 ${
+          className={`font-semibold leading-snug text-[#0f0a26] dark:text-slate-100 ${
             size === "lg" ? "text-base" : "text-sm"
           }`}
         >
@@ -247,14 +247,14 @@ export function TutorialsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f0ede4]/50 pb-20 dark:bg-[#0c101c]">
+    <div className="min-h-screen bg-[#e5e8ef]/50 pb-20 dark:bg-[#0b0718]">
       <header
         className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link
             href="/login"
-            className="font-display text-lg font-semibold text-[#111018] dark:text-slate-50"
+            className="font-display text-lg font-semibold text-[#0f0a26] dark:text-slate-50"
           >
             Socius
           </Link>
@@ -263,13 +263,13 @@ export function TutorialsPage() {
               href={YOUTUBE_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-xl border border-[#1a2a46]/15 px-3 py-2 text-xs font-semibold text-[#1a2a46] transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5 sm:inline-flex"
+              className="hidden items-center gap-2 rounded-xl border border-[#261a66]/15 px-3 py-2 text-xs font-semibold text-[#261a66] transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5 sm:inline-flex"
             >
               <Youtube className="h-4 w-4" /> Canal
             </a>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1a2a46] px-4 py-2 text-sm font-semibold text-[#f0ede4] transition-colors hover:bg-[#243a5e]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#261a66] px-4 py-2 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f]"
             >
               Iniciar sesión
             </Link>
@@ -301,14 +301,14 @@ export function TutorialsPage() {
 
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <Play className="h-3.5 w-3.5 text-[#b2944a]" />
+                <Play className="h-3.5 w-3.5 text-[#ef5f18]" />
                 {catalog.length} tutoriales
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#b2944a]" />3 minutos promedio
+                <Clock className="h-3.5 w-3.5 text-[#ef5f18]" />3 minutos promedio
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ArrowRight className="h-3.5 w-3.5 text-[#b2944a]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#ef5f18]" />
                 Uno por tarea
               </span>
             </div>
@@ -316,7 +316,7 @@ export function TutorialsPage() {
 
           {hero ? (
             <div className="relative">
-              <span className="absolute -left-3 -top-3 z-10 rounded-full bg-[#b2944a] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#111018] shadow-lg">
+              <span className="absolute -left-3 -top-3 z-10 rounded-full bg-[#ef5f18] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0f0a26] shadow-lg">
                 Empezá acá
               </span>
               <TutorialCard tutorial={hero} onOpen={open} size="lg" />
@@ -325,15 +325,15 @@ export function TutorialsPage() {
         </section>
 
         {/* Category bar: sticky so the filter follows the scroll. */}
-        <nav className="sticky top-[57px] z-20 -mx-4 mb-8 border-y border-[#1a2a46]/10 bg-[#f0ede4]/90 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0c101c]/90">
+        <nav className="sticky top-[57px] z-20 -mx-4 mb-8 border-y border-[#261a66]/10 bg-[#e5e8ef]/90 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0b0718]/90">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setSeries("todos")}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 series === "todos"
-                  ? "bg-[#1a2a46] text-[#f0ede4]"
-                  : "border border-[#1a2a46]/15 text-slate-600 hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                  ? "bg-[#261a66] text-[#e5e8ef]"
+                  : "border border-[#261a66]/15 text-slate-600 hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
               }`}
             >
               Todos · {catalog.length}
@@ -346,8 +346,8 @@ export function TutorialsPage() {
                 title={item.description}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   series === item.key
-                    ? "bg-[#1a2a46] text-[#f0ede4]"
-                    : "border border-[#1a2a46]/15 text-slate-600 hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                    ? "bg-[#261a66] text-[#e5e8ef]"
+                    : "border border-[#261a66]/15 text-slate-600 hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                 }`}
               >
                 {item.label} · {seriesCount(catalog, item.key)}
@@ -376,7 +376,7 @@ export function TutorialsPage() {
                       {index + 1}
                     </span>
                     <div>
-                      <h2 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-50">
+                      <h2 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50">
                         {serie.label}
                       </h2>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -410,7 +410,7 @@ export function TutorialsPage() {
             </p>
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#1a2a46]/20 px-6 py-14 text-center dark:border-white/15">
+              <div className="rounded-2xl border border-dashed border-[#261a66]/20 px-6 py-14 text-center dark:border-white/15">
                 <Search className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
                 <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
                   No encontramos tutoriales con esa búsqueda.
@@ -421,7 +421,7 @@ export function TutorialsPage() {
                     setQuery("");
                     setSeries("todos");
                   }}
-                  className="mt-3 text-sm font-semibold text-[#8e7538] underline-offset-2 hover:underline dark:text-[#d8c084]"
+                  className="mt-3 text-sm font-semibold text-[#c24a10] underline-offset-2 hover:underline dark:text-[#ffb594]"
                 >
                   Ver todos
                 </button>
@@ -445,9 +445,9 @@ export function TutorialsPage() {
         >
           <div
             aria-hidden
-            className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#b2944a]/10 blur-3xl"
+            className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#ef5f18]/10 blur-3xl"
           />
-          <h2 className="font-display text-2xl font-semibold text-[#111018] dark:text-slate-50">
+          <h2 className="font-display text-2xl font-semibold text-[#0f0a26] dark:text-slate-50">
             Dejá de ver y empezá a probar
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
@@ -464,7 +464,7 @@ export function TutorialsPage() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#1a2a46]/15 px-5 py-3 text-sm font-semibold text-[#1a2a46] transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#261a66]/15 px-5 py-3 text-sm font-semibold text-[#261a66] transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
             >
               <MessageCircle className="h-4 w-4" /> Hablar por WhatsApp
             </a>
@@ -472,7 +472,7 @@ export function TutorialsPage() {
               href={YOUTUBE_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#111018] dark:text-slate-400 dark:hover:text-white"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#0f0a26] dark:text-slate-400 dark:hover:text-white"
             >
               <Youtube className="h-4 w-4" /> Ver el canal
             </a>

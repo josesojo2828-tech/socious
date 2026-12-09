@@ -170,7 +170,7 @@ export function ProductImportReviewTable({
         <input
           type="checkbox"
           aria-label={`${COLUMN_LABELS[field]} de la fila ${row.line}`}
-          className="h-4 w-4 cursor-pointer accent-[#b2944a]"
+          className="h-4 w-4 cursor-pointer accent-[#ef5f18]"
           title={title}
           checked={row.values.publico}
           onChange={(event) =>
@@ -213,14 +213,14 @@ export function ProductImportReviewTable({
   return (
     <section className="space-y-4">
       {/* Top Filter and Actions Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1a2a46]/12 bg-slate-50/70 p-3 text-xs dark:border-white/10 dark:bg-slate-900/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#261a66]/12 bg-slate-50/70 p-3 text-xs dark:border-white/10 dark:bg-slate-900/40">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setFilter("all")}
             className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               filter === "all"
-                ? "bg-[#1a2a46] text-white dark:bg-white dark:text-slate-900"
+                ? "bg-[#261a66] text-white dark:bg-white dark:text-slate-900"
                 : "bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             }`}
           >
@@ -273,7 +273,7 @@ export function ProductImportReviewTable({
               placeholder="Buscar producto o SKU…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#b2944a] focus:outline-none dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
+              className="h-8 rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#ef5f18] focus:outline-none dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
           <Button
@@ -295,11 +295,11 @@ export function ProductImportReviewTable({
 
       {/* Main Table: Natural height, no trapped vertical scroll */}
       <div
-        className={`w-full overflow-x-auto rounded-xl border border-[#1a2a46]/12 dark:border-white/10 ${tableClassName}`}
+        className={`w-full overflow-x-auto rounded-xl border border-[#261a66]/12 dark:border-white/10 ${tableClassName}`}
       >
         <table className="w-full min-w-[1280px] border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm">
-            <tr className="border-b border-[#1b1d21]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+            <tr className="border-b border-[#150f2b]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
               <th scope="col" className="px-3 py-2.5 text-center w-12">Incluir</th>
               <th scope="col" className="px-2 py-2.5 w-12 text-center">Fila</th>
               {COLUMN_ORDER.map((column) => (
@@ -310,7 +310,7 @@ export function ProductImportReviewTable({
               <th scope="col" className="px-3 py-2.5 w-24">Estado</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+          <tbody className="divide-y divide-[#150f2b]/8 dark:divide-white/5">
             {displayedRows.length === 0 ? (
               <tr>
                 <td
@@ -334,7 +334,7 @@ export function ProductImportReviewTable({
                     <input
                       type="checkbox"
                       aria-label={`Incluir la fila ${row.line}`}
-                      className="h-4 w-4 cursor-pointer accent-[#b2944a]"
+                      className="h-4 w-4 cursor-pointer accent-[#ef5f18]"
                       checked={row.include}
                       onChange={(event) =>
                         toggleInclude(row.line, event.target.checked)
@@ -380,7 +380,7 @@ export function ProductImportReviewTable({
       </div>
 
       {/* Sticky Bottom Action Toolbar */}
-      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1a2a46]/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-slate-900/95">
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#261a66]/15 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-slate-900/95">
         <div className="flex items-center gap-2">
           {blockedReason ? (
             <div className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">

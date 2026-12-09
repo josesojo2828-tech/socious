@@ -49,7 +49,7 @@ export default function CarnesPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[400px]">
-          <Loader2 className="w-8 h-8 animate-spin text-[#b2944a]" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#ef5f18]" />
         </div>
       }
     >
@@ -364,7 +364,7 @@ function CarnesContent() {
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-[#b2944a]/10 text-[#b2944a] rounded-xl">
+            <span className="p-2 bg-[#ef5f18]/10 text-[#ef5f18] rounded-xl">
               <Beef className="w-6 h-6" />
             </span>
             <div>
@@ -383,7 +383,7 @@ function CarnesContent() {
             onClick={() => setCarcassModalOpen(true)}
             className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer shadow-xs"
           >
-            <Building className="w-4 h-4 text-[#b2944a]" /> Catálogo de Canales ({carcasses.length})
+            <Building className="w-4 h-4 text-[#ef5f18]" /> Catálogo de Canales ({carcasses.length})
           </button>
         </div>
       </header>
@@ -394,7 +394,7 @@ function CarnesContent() {
           onClick={() => setActiveTab("new")}
           className={`pb-3 flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
             activeTab === "new"
-              ? "border-[#b2944a] text-[#b2944a]"
+              ? "border-[#ef5f18] text-[#ef5f18]"
               : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
           }`}
         >
@@ -404,7 +404,7 @@ function CarnesContent() {
           onClick={() => setActiveTab("history")}
           className={`pb-3 flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
             activeTab === "history"
-              ? "border-[#b2944a] text-[#b2944a]"
+              ? "border-[#ef5f18] text-[#ef5f18]"
               : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
           }`}
         >
@@ -449,7 +449,7 @@ function CarnesContent() {
                     <select
                       value={selectedCarcassId}
                       onChange={(e) => setSelectedCarcassId(e.target.value)}
-                      className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium focus:outline-none focus:ring-1 focus:ring-[#b2944a]"
+                      className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium focus:outline-none focus:ring-1 focus:ring-[#ef5f18]"
                     >
                       {carcasses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -462,9 +462,9 @@ function CarnesContent() {
 
                 {/* S5 Memory badge & Template loader */}
                 {lastDeconstruction && (
-                  <div className="p-3 bg-[#b2944a]/10 border border-[#b2944a]/20 rounded-xl space-y-2">
+                  <div className="p-3 bg-[#ef5f18]/10 border border-[#ef5f18]/20 rounded-xl space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#8c7438] dark:text-[#d8c084] flex items-center gap-1.5">
+                      <span className="font-semibold text-[#8c7438] dark:text-[#ffb594] flex items-center gap-1.5">
                         <History className="w-3.5 h-3.5" /> Última compra registrada:
                       </span>
                       <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
@@ -478,7 +478,7 @@ function CarnesContent() {
                     <button
                       type="button"
                       onClick={handleApplyPreviousTemplate}
-                      className="w-full mt-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white dark:bg-slate-800 border border-[#b2944a]/40 text-[#b2944a] text-xs font-semibold rounded-lg hover:bg-[#b2944a]/10 transition-colors cursor-pointer"
+                      className="w-full mt-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white dark:bg-slate-800 border border-[#ef5f18]/40 text-[#ef5f18] text-xs font-semibold rounded-lg hover:bg-[#ef5f18]/10 transition-colors cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" /> Precargar plantilla de cortes anteriores
                     </button>
@@ -550,7 +550,7 @@ function CarnesContent() {
                     onChange={(e) => setNotes(e.target.value)}
                     rows={2}
                     placeholder="Ej. Cochino de granja San José, grasa limpia, pesaje de mañana"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#b2944a]"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#ef5f18]"
                   />
                 </div>
               </div>
@@ -599,7 +599,7 @@ function CarnesContent() {
                     type="button"
                     onClick={handleAddCutLine}
                     disabled={!selectedCutProductId}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-[#b2944a] hover:bg-[#9d803d] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-[#ef5f18] hover:bg-[#b04510] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="w-4 h-4" /> Agregar Corte
                   </button>
@@ -641,7 +641,7 @@ function CarnesContent() {
                                   type="checkbox"
                                   checked={line.isByProduct}
                                   onChange={(e) => handleUpdateLine(line.id, "isByProduct", e.target.checked)}
-                                  className="rounded text-[#b2944a] focus:ring-[#b2944a] cursor-pointer"
+                                  className="rounded text-[#ef5f18] focus:ring-[#ef5f18] cursor-pointer"
                                   title="Marcar si es subproducto (grasa, hueso comercial, cuero)"
                                 />
                               </td>
@@ -729,7 +729,7 @@ function CarnesContent() {
                 type="button"
                 onClick={handleSubmitOrder}
                 disabled={submitting || numericIncomingWeight <= 0 || cutLines.length === 0}
-                className="px-6 py-3 bg-[#b2944a] hover:bg-[#9d803d] text-white text-sm font-semibold rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-6 py-3 bg-[#ef5f18] hover:bg-[#b04510] text-white text-sm font-semibold rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -837,7 +837,7 @@ function CarnesContent() {
                                 setSelectedOrder(ord);
                               }
                             }}
-                            className="p-1.5 text-slate-500 hover:text-[#b2944a] hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-[#ef5f18] hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors"
                             title="Ver Acta Completa de Despiece"
                           >
                             <Eye className="w-4 h-4" />

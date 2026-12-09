@@ -204,7 +204,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f0ede4]/50 dark:bg-[#0c101c]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 dark:bg-[#0b0718]">
         <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
       </div>
     );
@@ -212,7 +212,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   if (storeMissing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f0ede4]/50 px-4 dark:bg-[#0c101c]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 px-4 dark:bg-[#0b0718]">
         <div className={`${CARD} max-w-md p-8 text-center`}>
           <h1 className={PAGE_TITLE}>Tienda no encontrada</h1>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
@@ -226,11 +226,8 @@ export function PublicStorefront({ slug }: { slug: string }) {
   const storeName = config?.store.name ?? slug;
 
   return (
-    <TenantTheme
-      primary={config?.store.brandPrimary}
-      accent={config?.store.brandAccent}
-    >
-    <div className="min-h-screen bg-[#f0ede4]/50 dark:bg-[#0c101c] pb-24">
+    <TenantTheme accent={config?.store.brandAccent}>
+    <div className="min-h-screen bg-[#e5e8ef]/50 dark:bg-[#0b0718] pb-24">
       <header className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -242,19 +239,19 @@ export function PublicStorefront({ slug }: { slug: string }) {
                 className="h-10 w-10 rounded-xl object-cover"
               />
             ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#b2944a] font-semibold text-[#111018]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ef5f18] font-semibold text-[#0f0a26]">
                 {storeName.charAt(0).toUpperCase()}
               </span>
             )}
             <div className="min-w-0">
               <p className={EYEBROW}>Tienda</p>
-              <h1 className="truncate font-display text-lg font-semibold text-[#111018] dark:text-slate-50">
+              <h1 className="truncate font-display text-lg font-semibold text-[#0f0a26] dark:text-slate-50">
                 {storeName}
               </h1>
             </div>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-sm font-semibold text-[#111018] dark:bg-slate-900/70 dark:text-slate-100">
-            <ShoppingBag className="h-4 w-4 text-[#b2944a]" />
+          <span className="inline-flex items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-sm font-semibold text-[#0f0a26] dark:bg-slate-900/70 dark:text-slate-100">
+            <ShoppingBag className="h-4 w-4 text-[#ef5f18]" />
             {cart.reduce((sum, line) => sum + line.quantity, 0)}
           </span>
         </div>
@@ -303,20 +300,20 @@ export function PublicStorefront({ slug }: { slug: string }) {
                             className="h-36 w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-36 w-full items-center justify-center bg-[#1a2a46]/5 dark:bg-white/5">
-                            <ShoppingBag className="h-8 w-8 text-[#1a2a46]/20 dark:text-white/20" />
+                          <div className="flex h-36 w-full items-center justify-center bg-[#261a66]/5 dark:bg-white/5">
+                            <ShoppingBag className="h-8 w-8 text-[#261a66]/20 dark:text-white/20" />
                           </div>
                         )}
                         <div className="p-3">
-                          <h2 className="line-clamp-2 text-sm font-medium text-[#111018] dark:text-slate-100">
+                          <h2 className="line-clamp-2 text-sm font-medium text-[#0f0a26] dark:text-slate-100">
                             {product.name}
                           </h2>
                           <p className="mt-1 flex items-baseline gap-2">
-                            <span className="font-mono text-sm font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                            <span className="font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                               {money(Number(product.salePriceUSD))}
                             </span>
                             {product.offerPercent ? (
-                              <span className="rounded-full bg-[#b2944a]/15 px-1.5 text-[10px] font-bold text-[#8e7538]">
+                              <span className="rounded-full bg-[#ef5f18]/15 px-1.5 text-[10px] font-bold text-[#c24a10]">
                                 −{product.offerPercent}%
                               </span>
                             ) : null}
@@ -348,19 +345,19 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
             <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
               <section className={`${CARD} p-4`}>
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-[#111018] dark:text-slate-100">
-                  <ShoppingBag className="h-4 w-4 text-[#b2944a]" /> Tu carrito
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
+                  <ShoppingBag className="h-4 w-4 text-[#ef5f18]" /> Tu carrito
                 </h2>
                 {cart.length === 0 ? (
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                     Agregá productos para armar tu pedido.
                   </p>
                 ) : (
-                  <ul className="mt-3 divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+                  <ul className="mt-3 divide-y divide-[#150f2b]/8 dark:divide-white/5">
                     {cart.map((line) => (
                       <li key={line.productId} className="flex items-center gap-2 py-2">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-[#111018] dark:text-slate-100">
+                          <p className="truncate text-xs font-medium text-[#0f0a26] dark:text-slate-100">
                             {line.productName}
                           </p>
                           <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -400,7 +397,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
                               ),
                             )
                           }
-                          className="rounded p-1 text-slate-400 hover:text-[#b2944a]"
+                          className="rounded p-1 text-slate-400 hover:text-[#ef5f18]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -425,7 +422,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
                   </ul>
                 )}
 
-                <div className="mt-3 space-y-1 border-t border-[#1b1d21]/8 pt-3 text-sm dark:border-white/10">
+                <div className="mt-3 space-y-1 border-t border-[#150f2b]/8 pt-3 text-sm dark:border-white/10">
                   <div className="flex justify-between text-slate-600 dark:text-slate-300">
                     <span>Subtotal</span>
                     <span className="font-mono tabular-nums">
@@ -440,7 +437,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
                       </span>
                     </div>
                   ) : null}
-                  <div className="flex justify-between font-semibold text-[#111018] dark:text-slate-50">
+                  <div className="flex justify-between font-semibold text-[#0f0a26] dark:text-slate-50">
                     <span>Total</span>
                     <span className="font-mono tabular-nums">
                       {money(totalWithDelivery)}
@@ -458,7 +455,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
               </section>
 
               <section className={`${CARD} p-4`}>
-                <h2 className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+                <h2 className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                   Tus datos
                 </h2>
                 <div className="mt-3 space-y-3">
@@ -547,7 +544,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
                 </div>
 
                 {!needsFulfillmentStep ? (
-                  <p className="mt-3 rounded-lg bg-[#1a2a46]/5 px-3 py-2 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-400">
+                  <p className="mt-3 rounded-lg bg-[#261a66]/5 px-3 py-2 text-[11px] text-slate-600 dark:bg-white/5 dark:text-slate-400">
                     La entrega se coordina directamente con la tienda.
                   </p>
                 ) : null}
@@ -633,7 +630,7 @@ function Receipt({
           <CheckCircle2 className="h-6 w-6" />
         </span>
         <div>
-          <h2 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-50">
+          <h2 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50">
             Pedido {created.orderNumber}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -642,7 +639,7 @@ function Receipt({
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl border border-dashed border-[#1a2a46]/20 p-4 dark:border-white/15">
+      <div className="mt-5 rounded-xl border border-dashed border-[#261a66]/20 p-4 dark:border-white/15">
         <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
           <ReceiptIcon className="h-3.5 w-3.5" /> Resumen
         </p>
@@ -658,7 +655,7 @@ function Receipt({
             </li>
           ))}
         </ul>
-        <div className="mt-3 space-y-1 border-t border-[#1b1d21]/8 pt-3 text-sm dark:border-white/10">
+        <div className="mt-3 space-y-1 border-t border-[#150f2b]/8 pt-3 text-sm dark:border-white/10">
           <div className="flex justify-between text-slate-600 dark:text-slate-300">
             <span>Subtotal</span>
             <span className="font-mono tabular-nums">{money(totals.totalUSD)}</span>
@@ -669,7 +666,7 @@ function Receipt({
               <span className="font-mono tabular-nums">{money(deliveryFee)}</span>
             </div>
           ) : null}
-          <div className="flex justify-between font-semibold text-[#111018] dark:text-slate-50">
+          <div className="flex justify-between font-semibold text-[#0f0a26] dark:text-slate-50">
             <span>Total</span>
             <span className="font-mono tabular-nums">{money(total)}</span>
           </div>
@@ -698,7 +695,7 @@ function Receipt({
         <button
           type="button"
           onClick={onNewOrder}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1a2a46]/15 px-4 py-3 text-sm font-medium text-[#1a2a46]/80 hover:bg-[#1a2a46]/[0.05] dark:border-white/15 dark:text-slate-300"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#261a66]/15 px-4 py-3 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300"
         >
           Hacer otro pedido
         </button>

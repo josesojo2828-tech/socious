@@ -104,7 +104,7 @@ export const DynamicForm = ({ formData, onSubmit, isLoading }: DynamicFormProps)
       return (
         <fieldset className="p-0 mb-6 w-full border-0" key={section.title}>
           {section.title && (
-            <legend className="text-base font-bold text-[#111018] dark:text-slate-100 mb-3 px-0 border-b-0">
+            <legend className="text-base font-bold text-[#0f0a26] dark:text-slate-100 mb-3 px-0 border-b-0">
               {ensureString(t(section.title))}
             </legend>
           )}

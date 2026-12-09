@@ -21,13 +21,13 @@ import {
 import type { SearchableSelectProps } from "./SearchableSelect.types";
 
 const LIST_BOX =
-  "absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-[#1a2a46]/15 bg-white py-1 shadow-xl dark:border-white/15 dark:bg-slate-950";
+  "absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-[#261a66]/15 bg-white py-1 shadow-xl dark:border-white/15 dark:bg-slate-950";
 const OPTION_BASE =
   "cursor-pointer px-3 py-2 text-sm transition-colors";
 const OPTION_IDLE =
-  "text-slate-700 hover:bg-[#b2944a]/10 dark:text-slate-200";
+  "text-slate-700 hover:bg-[#ef5f18]/10 dark:text-slate-200";
 const OPTION_ACTIVE =
-  "bg-[#b2944a]/15 text-[#111018] dark:bg-[#b2944a]/20 dark:text-slate-50";
+  "bg-[#ef5f18]/15 text-[#0f0a26] dark:bg-[#ef5f18]/20 dark:text-slate-50";
 
 /**
  * Type-to-search select: the caller keeps control of the value, the field only

@@ -108,7 +108,7 @@ const NutriMapPicker: React.FC<NutriMapPickerProps> = ({
                             >
                                 <MarkerContent>
                                     <MapPin
-                                        className="fill-[#b2944a] stroke-white dark:fill-[#b2944a]"
+                                        className="fill-[#ef5f18] stroke-white dark:fill-[#ef5f18]"
                                         size={22}
                                     />
                                 </MarkerContent>

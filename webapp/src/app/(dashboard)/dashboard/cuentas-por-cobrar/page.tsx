@@ -102,7 +102,7 @@ export default function ReceivablesPage() {
 
       <div className={`rounded-2xl ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Deuda de la cartera
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -114,18 +114,18 @@ export default function ReceivablesPage() {
             Agrupada por antigüedad desde la fecha de la venta.
           </p>
           <div className="grid gap-3 sm:grid-cols-6">
-            <div className="rounded-2xl border border-[#1a2a46]/8 dark:border-white/10 bg-white/60 dark:bg-slate-950/30 px-4 py-3.5">
+            <div className="rounded-2xl border border-[#261a66]/8 dark:border-white/10 bg-white/60 dark:bg-slate-950/30 px-4 py-3.5">
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Total por cobrar
               </p>
-              <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#8e7538] dark:text-[#d8c084]">
+              <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#c24a10] dark:text-[#ffb594]">
                 ${total.toFixed(2)}
               </p>
             </div>
             {BUCKETS.map((bucket) => (
               <div
                 key={bucket.key}
-                className="rounded-2xl border border-[#1a2a46]/8 dark:border-white/10 bg-white/60 dark:bg-slate-950/30 px-4 py-3.5"
+                className="rounded-2xl border border-[#261a66]/8 dark:border-white/10 bg-white/60 dark:bg-slate-950/30 px-4 py-3.5"
               >
                 <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                   {bucket.label}
@@ -134,7 +134,7 @@ export default function ReceivablesPage() {
                   className={`mt-1 font-mono text-xl tabular-nums font-semibold ${
                     bucket.key === "over60"
                       ? "text-red-600 dark:text-red-400"
-                      : "text-[#111018] dark:text-slate-100"
+                      : "text-[#0f0a26] dark:text-slate-100"
                   }`}
                 >
                   ${report.aging[bucket.key].toFixed(2)}
@@ -147,7 +147,7 @@ export default function ReceivablesPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Facturas abiertas
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -172,7 +172,7 @@ export default function ReceivablesPage() {
             <tbody>
               {report.openItems.map((item) => (
                 <tr key={item.id} className={TABLE_ROW}>
-                  <td className="px-4 py-2.5 font-medium text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                     {item.saleNumber}
                   </td>
                   <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">
@@ -181,7 +181,7 @@ export default function ReceivablesPage() {
                   <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                     {new Date(item.issueDate).toLocaleDateString("es-VE")}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                     ${(item.balanceUSD ?? item.totalUSD).toFixed(2)}
                   </td>
                   <td

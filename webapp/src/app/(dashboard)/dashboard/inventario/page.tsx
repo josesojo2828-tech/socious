@@ -50,9 +50,9 @@ function SectionPanel({
     <section className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="shrink-0 text-[#b2944a]">{icon}</span>
+          <span className="shrink-0 text-[#ef5f18]">{icon}</span>
           <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -250,10 +250,10 @@ export default function InventoryPage() {
                     <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(movement.createdAt).toLocaleString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
                       {TYPE_LABEL[movement.type] ?? movement.type}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {Number(movement.quantity)}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">

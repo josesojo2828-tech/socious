@@ -184,7 +184,7 @@ export function OfferFormCard({ offer }: OfferFormCardProps) {
     <form onSubmit={submitForm} className="space-y-5">
       <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Oferta
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -244,7 +244,7 @@ export function OfferFormCard({ offer }: OfferFormCardProps) {
 
       <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Banner
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -266,7 +266,7 @@ export function OfferFormCard({ offer }: OfferFormCardProps) {
             <img
               src={offerBannerSrc(form.bannerKey)}
               alt="Vista previa del banner"
-              className="h-24 w-48 rounded-xl border border-[#1b1d21]/12 object-cover dark:border-white/10"
+              className="h-24 w-48 rounded-xl border border-[#150f2b]/12 object-cover dark:border-white/10"
             />
             <div className="flex gap-2">
               <button
@@ -313,7 +313,7 @@ export function OfferFormCard({ offer }: OfferFormCardProps) {
 
       <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Productos
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -343,21 +343,21 @@ export function OfferFormCard({ offer }: OfferFormCardProps) {
               : "Ningún producto coincide con la búsqueda."}
           </p>
         ) : (
-          <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-[#1b1d21]/12 dark:divide-slate-800 dark:border-white/10">
+          <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-[#150f2b]/12 dark:divide-slate-800 dark:border-white/10">
             {filteredProducts.map((product) => {
               const checked = form.productIds.includes(product.id);
               return (
                 <label
                   key={product.id}
-                  className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-[#1a2a46]/[0.03] dark:hover:bg-white/5"
+                  className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-[#261a66]/[0.03] dark:hover:bg-white/5"
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleProduct(product.id)}
-                    className="h-4 w-4 accent-[#b2944a]"
+                    className="h-4 w-4 accent-[#ef5f18]"
                   />
-                  <span className="flex-1 truncate text-[#111018] dark:text-slate-100">
+                  <span className="flex-1 truncate text-[#0f0a26] dark:text-slate-100">
                     {product.name}
                   </span>
                   <span className="font-mono text-[11px] tabular-nums text-slate-400">

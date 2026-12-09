@@ -126,8 +126,8 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
   return (
     <div className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
-        <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
-          <ShoppingBag className="h-4 w-4 text-[#b2944a]" />
+        <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+          <ShoppingBag className="h-4 w-4 text-[#ef5f18]" />
           {t("common.ux.purchases.title")}
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -150,7 +150,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
           className="px-5"
         />
       ) : (
-        <div className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
+        <div className="divide-y divide-[#261a66]/8 dark:divide-white/5">
           {sales.map((sale) => {
             const saleStatus = SALE_STATUS[sale.status];
             const saleStatusLabel = saleStatus ? t(saleStatus.labelKey) : sale.status;
@@ -168,7 +168,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
               <div key={sale.id} className="px-5 py-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+                    <p className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                       {sale.saleNumber}
                     </p>
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -187,7 +187,7 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                     >
                       {paymentStatusLabel}
                     </span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                    <span className="font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {formatMoneyUSD(Number(sale.totalUSD))}
                     </span>
                   </div>
@@ -220,14 +220,14 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm text-[#111018] dark:text-slate-100">
+                          <p className="truncate text-sm text-[#0f0a26] dark:text-slate-100">
                             {item.productName}
                           </p>
                           <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                             {Number(item.quantity)} × {formatMoneyUSD(Number(item.unitPriceUSD))}
                           </p>
                         </div>
-                        <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+                        <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
                           {formatMoneyUSD(Number(item.totalUSD))}
                         </span>
                       </li>

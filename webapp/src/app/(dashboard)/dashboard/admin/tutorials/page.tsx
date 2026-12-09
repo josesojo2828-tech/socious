@@ -137,7 +137,7 @@ export default function AdminTutorialsPage() {
 
       <div className={`overflow-hidden rounded-2xl ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Catálogo
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -175,7 +175,7 @@ export default function AdminTutorialsPage() {
                       {row.code ?? "—"}
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className="block font-medium text-[#111018] dark:text-slate-100">
+                      <span className="block font-medium text-[#0f0a26] dark:text-slate-100">
                         {row.title}
                       </span>
                       {row.youtubeId ? (
@@ -210,7 +210,7 @@ export default function AdminTutorialsPage() {
                           type="button"
                           aria-label={`Editar ${row.title}`}
                           onClick={() => openForm(row)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:text-[#b2944a]"
+                          className="rounded-lg p-1.5 text-slate-400 hover:text-[#ef5f18]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

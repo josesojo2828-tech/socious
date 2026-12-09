@@ -99,7 +99,7 @@ export default function EditOfferPage() {
           </p>
           <Link
             href="/dashboard/ofertas"
-            className="text-sm text-slate-500 hover:text-[#111018] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
+            className="text-sm text-slate-500 hover:text-[#0f0a26] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
           >
             <ArrowLeft size={16} />
             Volver a ofertas

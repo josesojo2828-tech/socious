@@ -11,8 +11,10 @@
 
 /** Fallback pair when the logo has no useful colors or no logo was picked. */
 export const DEFAULT_BRAND_PAIR = {
-  primary: "#b2944a",
-  accent: "#1a2a46",
+  /** Structural indigo: fixed in the app, not tenant-tunable. */
+  primary: "#261a66",
+  /** Action accent: the one color a business can override. */
+  accent: "#ef5f18",
 } as const;
 
 /** Longest side of the sampling canvas — enough for color, cheap to read. */
@@ -34,7 +36,7 @@ const MIN_DISTINCT_DISTANCE = 120;
 const PERCEIVED_LUMINANCE_THRESHOLD = 0.179;
 
 /** WCAG relative luminance for readable black/white text over a swatch. */
-const INK = "#111018";
+const INK = "#0f0a26";
 const WHITE = "#ffffff";
 
 const HEX_PATTERN = /^#?([0-9a-fA-F]{6})$/;
@@ -71,7 +73,7 @@ function relativeLuminance(hex: string): number {
  * Chooses readable text over a swatch: brand ink on light colors, white on
  * dark ones. Invalid values fall back to the brand ink.
  */
-export function contrastText(hex: string): "#111018" | "#ffffff" {
+export function contrastText(hex: string): "#0f0a26" | "#ffffff" {
   const normalized = normalizeHex(hex);
   if (!normalized) return INK;
   return relativeLuminance(normalized) > PERCEIVED_LUMINANCE_THRESHOLD
@@ -129,11 +131,11 @@ function farthestColor(from: string, candidates: string[]): string | null {
  * from it so the preview still shows a usable pair.
  */
 function fallbackAccent(primary: string): string {
-  const navyDistance = colorDistance(primary, DEFAULT_BRAND_PAIR.accent);
-  const brassDistance = colorDistance(primary, DEFAULT_BRAND_PAIR.primary);
-  return navyDistance >= brassDistance
-    ? DEFAULT_BRAND_PAIR.accent
-    : DEFAULT_BRAND_PAIR.primary;
+  const structuralDistance = colorDistance(primary, DEFAULT_BRAND_PAIR.primary);
+  const actionDistance = colorDistance(primary, DEFAULT_BRAND_PAIR.accent);
+  return structuralDistance >= actionDistance
+    ? DEFAULT_BRAND_PAIR.primary
+    : DEFAULT_BRAND_PAIR.accent;
 }
 
 /**

@@ -123,7 +123,7 @@ export default function EditSupplierPage() {
         <InternalLink
           href="/dashboard/proveedores"
           variant="hover"
-          className="text-sm text-slate-500 hover:text-[#111018] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
+          className="text-sm text-slate-500 hover:text-[#0f0a26] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={16} />
           Volver a proveedores
@@ -137,7 +137,7 @@ export default function EditSupplierPage() {
       <InternalLink
         href={`/dashboard/proveedores/${supplier.id}`}
         variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
+        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0f0a26] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
       >
         <ArrowLeft size={16} />
         Volver a la ficha
@@ -239,7 +239,7 @@ export default function EditSupplierPage() {
           </label>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
+        <div className="flex flex-wrap gap-2 border-t border-[#261a66]/10 dark:border-white/10 pt-4">
           <button type="submit" disabled={busy} className={`${CTA_BRASS} px-4 py-2.5 text-sm`}>
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />

@@ -49,10 +49,10 @@ interface NutritionistDetailModalProps {
 }
 
 const AVAILABLE_COLORS = [
-  '#4F46E5', // Indigo
+  '#261a66', // Indigo
   '#059669', // Emerald
   '#D97706', // Amber
-  '#4338ca', // Violet
+  '#33237f', // Violet
   '#DB2777', // Pink
   '#2563EB', // Blue
   '#DC2626', // Red
@@ -158,7 +158,7 @@ export const NutritionistDetailModal: React.FC<NutritionistDetailModalProps> = (
         <div className="flex items-center gap-4">
           <div
             className="w-16 h-16 rounded-2xl font-black text-2xl text-white flex items-center justify-center shadow-lg shrink-0"
-            style={{ backgroundColor: memberData.colorHex || '#4F46E5' }}
+            style={{ backgroundColor: memberData.colorHex || '#261a66' }}
           >
             {memberData.user.firstName?.[0] || 'N'}
           </div>

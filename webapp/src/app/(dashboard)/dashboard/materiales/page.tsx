@@ -177,7 +177,7 @@ export default function MaterialesPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Materias primas
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -210,7 +210,7 @@ export default function MaterialesPage() {
                     <td className="px-4 py-2.5">
                       <Link
                         href={`/dashboard/productos/${row.id}`}
-                        className="font-medium text-[#111018] dark:text-slate-100 hover:text-[#b2944a] transition-colors"
+                        className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
                       >
                         {row.name}
                       </Link>
@@ -218,7 +218,7 @@ export default function MaterialesPage() {
                     <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {row.sku}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {Number(row.stock).toLocaleString("es-VE", {
                         maximumFractionDigits: 2,
                       })}{" "}
@@ -226,7 +226,7 @@ export default function MaterialesPage() {
                         {row.unit}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-[#1b1d21]/70 dark:text-slate-300 max-w-[280px] truncate">
+                    <td className="px-4 py-2.5 text-[#150f2b]/70 dark:text-slate-300 max-w-[280px] truncate">
                       {row.usedIn > 0
                         ? `${row.usedIn} · ${row.usedInNames.join(", ")}`
                         : "Sin usar aún"}

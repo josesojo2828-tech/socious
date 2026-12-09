@@ -219,7 +219,7 @@ export default function StudioSpacesPage() {
                   <button
                     type="button"
                     aria-label={`Editar ${space.name}`}
-                    className="inline-flex items-center justify-center rounded-lg border border-[#1a2a46]/15 p-1.5 text-slate-500 transition-colors hover:bg-[#1a2a46]/[0.05] hover:text-[#1a2a46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 dark:border-white/15 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
+                    className="inline-flex items-center justify-center rounded-lg border border-[#261a66]/15 p-1.5 text-slate-500 transition-colors hover:bg-[#261a66]/[0.05] hover:text-[#261a66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 dark:border-white/15 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
                     onClick={() => openEdit(space)}
                   >
                     <Pencil className="h-4 w-4" />
@@ -242,7 +242,7 @@ export default function StudioSpacesPage() {
                 <button
                   type="button"
                   onClick={() => void toggleActive(space)}
-                  className={`${BADGE} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 ${
+                  className={`${BADGE} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 ${
                     space.isActive
                       ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                       : "border-slate-300 bg-white/60 text-slate-500 dark:border-slate-600 dark:bg-transparent dark:text-slate-400"
@@ -260,7 +260,7 @@ export default function StudioSpacesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className={`w-full max-w-md ${GLASS} rounded-3xl p-6`}>
             <div className={EYEBROW}>Studio</div>
-            <h2 className="text-lg font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="text-lg font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
               {form.id ? "Editar espacio" : "Nuevo espacio"}
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

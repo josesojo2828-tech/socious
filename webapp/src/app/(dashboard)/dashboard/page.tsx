@@ -59,7 +59,7 @@ export default function AppDashboardPage() {
         return (
             <div className="min-h-[60vh] w-full flex flex-col items-center justify-center text-center px-4">
                 <Briefcase className="h-10 w-10 text-[var(--brand-primary)] mb-4" />
-                <h1 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-100">
+                <h1 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-100">
                     Elegí un espacio de trabajo
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-sm">

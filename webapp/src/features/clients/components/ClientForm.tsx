@@ -145,17 +145,17 @@ export function ClientForm({ clientId }: { clientId?: string }) {
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
       <header>
         <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-2">
-          Clientes <span className="inline-block w-[3px] h-[3px] rounded-full bg-[#b2944a] mx-2.5 align-middle" />
+          Clientes <span className="inline-block w-[3px] h-[3px] rounded-full bg-[#ef5f18] mx-2.5 align-middle" />
           {clientId ? "Editar" : "Nuevo"}
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none text-[#111018] dark:text-slate-50">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-none text-[#0f0a26] dark:text-slate-50">
           {clientId ? "Editar cliente" : "Nuevo cliente"}
         </h1>
       </header>
 
       <div className={`rounded-xl p-5 sm:p-6 ${CARD}`}>
         <div className={`mb-5 ${CARD_HEADER} border-0 px-0 py-0`}>
-          <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Datos del cliente
           </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">

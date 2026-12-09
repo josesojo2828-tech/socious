@@ -3,8 +3,8 @@ import { cn } from '@/shared/lib/utils';
 import { InputProps } from './Input.types';
 
 const variantMap = {
-  bordered: 'border border-[#1a2a46]/15 bg-white/70 hover:border-[#1a2a46]/25 focus:bg-white focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10 text-[#111018] placeholder:text-slate-400 dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100 dark:placeholder:text-slate-500',
-  ghost: 'input-ghost border-0 bg-transparent hover:bg-[#1a2a46]/[0.04] text-[#111018] placeholder:text-slate-400 dark:text-slate-100 dark:hover:bg-white/5',
+  bordered: 'border border-[#261a66]/15 bg-white/70 hover:border-[#261a66]/25 focus:bg-white focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10 text-[#0f0a26] placeholder:text-slate-400 dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100 dark:placeholder:text-slate-500',
+  ghost: 'input-ghost border-0 bg-transparent hover:bg-[#261a66]/[0.04] text-[#0f0a26] placeholder:text-slate-400 dark:text-slate-100 dark:hover:bg-white/5',
 };
 
 const sizeMap = {

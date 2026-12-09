@@ -195,7 +195,7 @@ export function ServiceFormModal({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Briefcase className="h-4 w-4 text-[#b2944a]" />
+        <Briefcase className="h-4 w-4 text-[#ef5f18]" />
         Cargar servicio
       </div>
 
@@ -293,10 +293,10 @@ export function ServiceFormModal({
         </label>
       </div>
 
-      <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-4 space-y-3">
+      <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
               Materiales que consume
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -307,14 +307,14 @@ export function ServiceFormModal({
             <button
               type="button"
               onClick={addComponent}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
             >
               <Plus className="h-3.5 w-3.5" /> Agregar
             </button>
           ) : (
             <Link
               href="/dashboard/materiales"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
             >
               <Plus className="h-3.5 w-3.5" /> Cargar material
             </Link>
@@ -326,7 +326,7 @@ export function ServiceFormModal({
             No hay materiales cargados.{" "}
             <Link
               href="/dashboard/materiales"
-              className="text-[#b2944a] font-semibold hover:underline"
+              className="text-[#ef5f18] font-semibold hover:underline"
             >
               Cargá el material
             </Link>{" "}
@@ -385,7 +385,7 @@ export function ServiceFormModal({
                   type="button"
                   aria-label="Quitar material"
                   onClick={() => removeComponent(index)}
-                  className="rounded-lg border border-[#1a2a46]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 transition-colors"
+                  className="rounded-lg border border-[#261a66]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

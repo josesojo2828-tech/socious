@@ -58,7 +58,7 @@ function requireTranslation(
 
 /** Auth field language — Maison navy border, brass focus (not Daisy indigo). */
 const AUTH_INPUT =
-  "w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/80 dark:bg-[#0c101c]/60 px-4 py-3.5 text-[#111018] dark:text-[#f0ede4] placeholder:text-[#1a2a46]/35 dark:placeholder:text-[#f0ede4]/30 focus:border-[#b2944a] focus:ring-4 focus:ring-[#b2944a]/15 outline-none transition-all font-medium";
+  "w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/80 dark:bg-[#0b0718]/60 px-4 py-3.5 text-[#0f0a26] dark:text-[#e5e8ef] placeholder:text-[#261a66]/35 dark:placeholder:text-[#e5e8ef]/30 focus:border-[#ef5f18] focus:ring-4 focus:ring-[#ef5f18]/15 outline-none transition-all font-medium";
 
 function RegisterFormContent() {
   const searchParams = useSearchParams();
@@ -202,26 +202,26 @@ function RegisterFormContent() {
         <Link href="/" className="inline-flex items-center gap-3 group mb-1">
           <SociusBulb
             size={52}
-            className="text-[#1a2a46] dark:text-[#f0ede4] shrink-0 transition-transform group-hover:scale-105"
+            className="text-[#261a66] dark:text-[#e5e8ef] shrink-0 transition-transform group-hover:scale-105"
           />
           <div className="flex flex-col text-left">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#111018] dark:text-[#f0ede4] leading-none">
+            <span className="font-display text-2xl font-bold tracking-tight text-[#0f0a26] dark:text-[#e5e8ef] leading-none">
               Socius
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#b2944a] font-semibold mt-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#ef5f18] font-semibold mt-1">
               ERP
             </span>
           </div>
         </Link>
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#b2944a]">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ef5f18]">
           {t('form.title.create_user') || 'Crear cuenta'}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-[#111018] dark:text-[#f0ede4]">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-[#0f0a26] dark:text-[#e5e8ef]">
           Empezá tu negocio
         </h1>
-        <p className="text-sm text-[#1a2a46]/65 dark:text-[#f0ede4]/55 font-medium">
+        <p className="text-sm text-[#261a66]/65 dark:text-[#e5e8ef]/55 font-medium">
           {t('auth.already_have_account') || '¿Ya tenés una cuenta?'}{' '}
-          <Link href="/login" className="text-[#b2944a] font-bold hover:underline transition-all inline-flex items-center gap-1">
+          <Link href="/login" className="text-[#ef5f18] font-bold hover:underline transition-all inline-flex items-center gap-1">
             {t('auth.login_link') || 'Iniciar sesión'}
             <ArrowRight size={14} />
           </Link>
@@ -233,11 +233,11 @@ function RegisterFormContent() {
         {/* Nombre & Apellido */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
               {t('form.labels.firstName') || 'Nombre'}
             </label>
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
                 <User size={18} />
               </div>
               <input
@@ -251,11 +251,11 @@ function RegisterFormContent() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
               {t('form.labels.lastName') || 'Apellido'}
             </label>
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
                 <User size={18} />
               </div>
               <input
@@ -271,11 +271,11 @@ function RegisterFormContent() {
 
         {/* Email */}
         <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
             {t('form.labels.email') || 'Correo electrónico'}
           </label>
           <div className="relative group">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
               <Mail size={18} />
             </div>
               <input
@@ -290,11 +290,11 @@ function RegisterFormContent() {
 
         {/* Género */}
         <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
             {t('form.labels.gender') || 'Género'}
           </label>
           <div className="relative group">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
               <UserCircle size={18} />
             </div>
             <select
@@ -306,7 +306,7 @@ function RegisterFormContent() {
               <option value="FEMALE">{t('form.gender_options.female') || 'Femenino'}</option>
               <option value="OTHER">{t('form.gender_options.other') || 'Otro'}</option>
             </select>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#1a2a46]/40 dark:text-[#f0ede4]/40">
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#261a66]/40 dark:text-[#e5e8ef]/40">
               <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
                 <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
               </svg>
@@ -317,7 +317,7 @@ function RegisterFormContent() {
 
         {/* Fecha de Nacimiento — S7 (legal-compliance): gate de edad */}
         <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
             {birthDateLabel}
           </label>
           <input
@@ -331,11 +331,11 @@ function RegisterFormContent() {
         {/* Contraseña & Confirmación */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
               {t('form.labels.password') || 'Contraseña'}
             </label>
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
                 <Lock size={18} />
               </div>
               <input
@@ -347,7 +347,7 @@ function RegisterFormContent() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 hover:text-[#1a2a46] transition-colors p-1 dark:text-[#f0ede4]/40 dark:hover:text-[#f0ede4]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 hover:text-[#261a66] transition-colors p-1 dark:text-[#e5e8ef]/40 dark:hover:text-[#e5e8ef]"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -357,11 +357,11 @@ function RegisterFormContent() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
               {t('form.labels.password_confirm') || 'Confirmar Contraseña'}
             </label>
             <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors dark:text-[#f0ede4]/40 pointer-events-none">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
                 <Lock size={18} />
               </div>
               <input
@@ -373,7 +373,7 @@ function RegisterFormContent() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 hover:text-[#1a2a46] transition-colors p-1 dark:text-[#f0ede4]/40 dark:hover:text-[#f0ede4]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 hover:text-[#261a66] transition-colors p-1 dark:text-[#e5e8ef]/40 dark:hover:text-[#e5e8ef]"
                 tabIndex={-1}
               >
                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -393,15 +393,15 @@ function RegisterFormContent() {
                 setAcceptedTerms(e.target.checked);
                 if (e.target.checked) setTermsError(false);
               }}
-              className="w-4 h-4 mt-0.5 rounded border-2 border-[#1a2a46]/25 dark:border-white/20 focus:ring-[#b2944a]/25 accent-[#b2944a] cursor-pointer"
+              className="w-4 h-4 mt-0.5 rounded border-2 border-[#261a66]/25 dark:border-white/20 focus:ring-[#ef5f18]/25 accent-[#ef5f18] cursor-pointer"
             />
-            <span className="text-xs text-[#1a2a46]/70 dark:text-[#f0ede4]/65 leading-relaxed font-medium group-hover:text-[#111018] dark:group-hover:text-[#f0ede4] transition-colors">
+            <span className="text-xs text-[#261a66]/70 dark:text-[#e5e8ef]/65 leading-relaxed font-medium group-hover:text-[#0f0a26] dark:group-hover:text-[#e5e8ef] transition-colors">
               Acepto los{' '}
-              <Link href="/terms" className="text-[#b2944a] underline font-semibold hover:underline">
+              <Link href="/terms" className="text-[#ef5f18] underline font-semibold hover:underline">
                 Términos de Servicio
               </Link>{' '}
               y la{' '}
-              <Link href="/privacy" className="text-[#b2944a] underline font-semibold hover:underline">
+              <Link href="/privacy" className="text-[#ef5f18] underline font-semibold hover:underline">
                 Política de Privacidad
               </Link>{' '}
               de Socius.
@@ -420,7 +420,7 @@ function RegisterFormContent() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 rounded-2xl bg-[#b2944a] hover:bg-[#bf9f54] active:scale-[0.99] text-[#111018] font-semibold text-base shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed group"
+            className="w-full py-4 rounded-2xl bg-[#ef5f18] hover:bg-[#ff7a3d] active:scale-[0.99] text-[#0f0a26] font-semibold text-base shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed group"
           >
             {isSubmitting ? (
               <>
@@ -446,11 +446,11 @@ function RegisterFormContent() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f0ede4]/50 dark:bg-[#0c101c] text-[#111018] dark:text-[#f0ede4] font-sans antialiased selection:bg-[#b2944a] selection:text-[#111018]">
+    <div className="min-h-screen flex flex-col bg-[#e5e8ef]/50 dark:bg-[#0b0718] text-[#0f0a26] dark:text-[#e5e8ef] font-sans antialiased selection:bg-[#ef5f18] selection:text-[#0f0a26]">
       {/* Main Content Area */}
       <div className="flex-1 flex w-full overflow-hidden">
         {/* Left Panel: Desktop Hero Branding */}
-        <section className="hidden lg:flex lg:w-[45%] xl:w-[42%] relative overflow-hidden border-r border-[#1a2a46]/10 dark:border-white/10">
+        <section className="hidden lg:flex lg:w-[45%] xl:w-[42%] relative overflow-hidden border-r border-[#261a66]/10 dark:border-white/10">
           <AuthHeroSlider />
         </section>
 
@@ -459,7 +459,7 @@ export default function RegisterPage() {
           <Suspense
             fallback={
               <div className="flex items-center justify-center py-12">
-                <Loader2 size={32} className="animate-spin text-[#b2944a]" />
+                <Loader2 size={32} className="animate-spin text-[#ef5f18]" />
               </div>
             }
           >

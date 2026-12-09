@@ -239,8 +239,8 @@ export default function NewSupplierPage() {
 
         {/* Ubicaciones en el mapa: solo al crear (en edición se gestionan
             desde la ficha con SupplierLocationsCard). */}
-        <div className="space-y-2 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
-          <p className="text-sm font-medium text-[#111018] dark:text-slate-200">
+        <div className="space-y-2 border-t border-[#261a66]/10 dark:border-white/10 pt-4">
+          <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-200">
             Ubicaciones (opcionales, varias)
           </p>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -270,7 +270,7 @@ export default function NewSupplierPage() {
               + Agregar punto
             </button>
           </div>
-          <div className="overflow-hidden rounded-xl border border-[#1a2a46]/15 dark:border-white/15">
+          <div className="overflow-hidden rounded-xl border border-[#261a66]/15 dark:border-white/15">
             <NutriMapPicker
               height="220px"
               lat={locPick?.lat}
@@ -289,9 +289,9 @@ export default function NewSupplierPage() {
               {locPoints.map((point, index) => (
                 <li
                   key={`${point.lat}-${point.lng}-${index}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[#1a2a46]/10 dark:border-white/10 px-3 py-1.5 text-sm"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[#261a66]/10 dark:border-white/10 px-3 py-1.5 text-sm"
                 >
-                  <span className="text-[#111018] dark:text-slate-200">
+                  <span className="text-[#0f0a26] dark:text-slate-200">
                     {point.label}{" "}
                     <span className="font-mono text-xs text-slate-400">
                       {point.lat.toFixed(5)}, {point.lng.toFixed(5)}
@@ -314,9 +314,9 @@ export default function NewSupplierPage() {
           ) : null}
         </div>
 
-        <div className="space-y-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
+        <div className="space-y-3 border-t border-[#261a66]/10 dark:border-white/10 pt-4">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+            <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
               Productos que provee
             </p>
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -334,9 +334,9 @@ export default function NewSupplierPage() {
                 value={linkQuery}
                 onChange={(event) => setLinkQuery(event.target.value)}
                 placeholder="Buscar producto…"
-                className="w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
               />
-              <ul className="max-h-52 overflow-y-auto rounded-xl border border-[#1a2a46]/10 dark:border-white/10 divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+              <ul className="max-h-52 overflow-y-auto rounded-xl border border-[#261a66]/10 dark:border-white/10 divide-y divide-[#150f2b]/8 dark:divide-white/5">
                 {candidates
                   .filter((row) => {
                     const term = linkQuery.trim().toLowerCase();
@@ -350,7 +350,7 @@ export default function NewSupplierPage() {
                     >
                       <input
                         type="checkbox"
-                        className="accent-[#b2944a]"
+                        className="accent-[#ef5f18]"
                         checked={linkProductIds.includes(product.id)}
                         onChange={(event) =>
                           setLinkProductIds((current) =>
@@ -360,7 +360,7 @@ export default function NewSupplierPage() {
                           )
                         }
                       />
-                      <span className="flex-1 min-w-0 text-sm text-[#111018] dark:text-slate-100 truncate">
+                      <span className="flex-1 min-w-0 text-sm text-[#0f0a26] dark:text-slate-100 truncate">
                         {product.name}
                       </span>
                       <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
@@ -373,7 +373,7 @@ export default function NewSupplierPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
+        <div className="flex flex-wrap gap-2 border-t border-[#261a66]/10 dark:border-white/10 pt-4">
           <button type="submit" disabled={busy} className={`${CTA_BRASS} px-4 py-2.5 text-sm`}>
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />

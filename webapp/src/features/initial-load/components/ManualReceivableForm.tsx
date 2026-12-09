@@ -246,7 +246,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
       }}
     >
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Plus className="h-4 w-4 text-[#b2944a]" />
+        <Plus className="h-4 w-4 text-[#ef5f18]" />
         Alta manual de una cuenta por cobrar
       </div>
 
@@ -273,19 +273,19 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
         </div>
       ) : null}
 
-      <section className="space-y-3 rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+      <section className="space-y-3 rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-          <User className="h-4 w-4 text-[#b2944a]" /> Cliente
+          <User className="h-4 w-4 text-[#ef5f18]" /> Cliente
         </p>
 
         {selectedClient ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#b2944a]/50 px-3 py-1 text-sm text-[#111018] dark:text-slate-100">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ef5f18]/50 px-3 py-1 text-sm text-[#0f0a26] dark:text-slate-100">
               {selectedClient.name}
               <button
                 type="button"
                 onClick={clearClient}
-                className="text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+                className="text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
               >
                 Cambiar
               </button>
@@ -331,7 +331,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
               onClick={() =>
                 update({ createClient: false, clientName: "", clientPhone: "", clientEmail: "" })
               }
-              className="text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+              className="text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
             >
               Buscar un cliente existente
             </button>
@@ -366,15 +366,15 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
             ) : null}
 
             {clients.results.length > 0 ? (
-              <ul className="max-h-56 divide-y divide-[#1a2a46]/8 overflow-auto rounded-xl border border-[#1a2a46]/12 dark:divide-white/5 dark:border-white/10">
+              <ul className="max-h-56 divide-y divide-[#261a66]/8 overflow-auto rounded-xl border border-[#261a66]/12 dark:divide-white/5 dark:border-white/10">
                 {clients.results.map((client) => (
                   <li key={client.id}>
                     <button
                       type="button"
                       onClick={() => chooseClient(client)}
-                      className="flex w-full flex-col items-start px-3 py-2 text-left text-sm transition-colors hover:bg-[#1a2a46]/[0.04] dark:hover:bg-white/5"
+                      className="flex w-full flex-col items-start px-3 py-2 text-left text-sm transition-colors hover:bg-[#261a66]/[0.04] dark:hover:bg-white/5"
                     >
-                      <span className="font-medium text-[#111018] dark:text-slate-100">
+                      <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                         {client.name}
                       </span>
                       {client.phone || client.email ? (
@@ -412,7 +412,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
                 setSelectedClient(null);
                 setClientQuery("");
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
             >
               <Plus className="h-3.5 w-3.5" /> Crear cliente nuevo
             </button>
@@ -422,14 +422,14 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
         )}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+      <section className="space-y-3 rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-          <Package className="h-4 w-4 text-[#b2944a]" /> Producto
+          <Package className="h-4 w-4 text-[#ef5f18]" /> Producto
         </p>
 
         {selectedProduct ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#b2944a]/50 px-3 py-1 text-sm text-[#111018] dark:text-slate-100">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ef5f18]/50 px-3 py-1 text-sm text-[#0f0a26] dark:text-slate-100">
               {selectedProduct.name}
               <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                 {selectedProduct.sku}
@@ -437,7 +437,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
               <button
                 type="button"
                 onClick={clearProduct}
-                className="text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+                className="text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
               >
                 Cambiar
               </button>
@@ -477,7 +477,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
               onClick={() =>
                 update({ createProduct: false, productName: "", productSku: "" })
               }
-              className="text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+              className="text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
             >
               Buscar un producto existente
             </button>
@@ -512,16 +512,16 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
             ) : null}
 
             {products.results.length > 0 ? (
-              <ul className="max-h-56 divide-y divide-[#1a2a46]/8 overflow-auto rounded-xl border border-[#1a2a46]/12 dark:divide-white/5 dark:border-white/10">
+              <ul className="max-h-56 divide-y divide-[#261a66]/8 overflow-auto rounded-xl border border-[#261a66]/12 dark:divide-white/5 dark:border-white/10">
                 {products.results.map((product) => (
                   <li key={product.id}>
                     <button
                       type="button"
                       onClick={() => chooseProduct(product)}
-                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-[#1a2a46]/[0.04] dark:hover:bg-white/5"
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-[#261a66]/[0.04] dark:hover:bg-white/5"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-[#111018] dark:text-slate-100">
+                        <span className="block truncate font-medium text-[#0f0a26] dark:text-slate-100">
                           {product.name}
                         </span>
                         <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -558,7 +558,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
                 setSelectedProduct(null);
                 setProductQuery("");
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
             >
               <Plus className="h-3.5 w-3.5" /> Crear producto nuevo
             </button>
@@ -568,7 +568,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
         )}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+      <section className="space-y-3 rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className={LABEL_SM}>
             Cantidad *
@@ -602,7 +602,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
           </label>
           <div className={LABEL_SM}>
             Total
-            <p className="mt-1 rounded-xl border border-[#1a2a46]/15 bg-[#f7f5f0] px-3 py-2 font-mono text-sm tabular-nums text-[#111018] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100">
+            <p className="mt-1 rounded-xl border border-[#261a66]/15 bg-[#e5e8ef] px-3 py-2 font-mono text-sm tabular-nums text-[#0f0a26] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100">
               ${total.toFixed(2)}
             </p>
           </div>
@@ -614,7 +614,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
         </p>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+      <section className="space-y-3 rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className={LABEL_SM}>
             Fecha de la venta
@@ -687,7 +687,7 @@ export function ManualReceivableForm({ onCreated }: ManualReceivableFormProps) {
         ) : null}
       </section>
 
-      <section className="grid gap-3 rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10 sm:grid-cols-2">
+      <section className="grid gap-3 rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10 sm:grid-cols-2">
         <label className={LABEL_SM}>
           Pago inicial (USD)
           <input

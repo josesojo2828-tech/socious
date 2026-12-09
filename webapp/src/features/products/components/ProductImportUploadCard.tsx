@@ -111,7 +111,7 @@ export function ProductImportUploadCard({
   return (
     <div className="space-y-3">
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#1a2a46]/12 p-3 dark:border-white/10">
+        <div className="rounded-xl border border-[#261a66]/12 p-3 dark:border-white/10">
           <p className={LABEL_SM}>1. Plantilla opcional</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Puedes descargar nuestra plantilla modelo en Excel o CSV con las columnas sugeridas.
@@ -134,7 +134,7 @@ export function ProductImportUploadCard({
               type="button"
               onClick={() => void downloadTemplate("csv")}
               disabled={downloading}
-              className="h-9 rounded-lg border border-[#1a2a46]/15 px-3 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="h-9 rounded-lg border border-[#261a66]/15 px-3 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Download className="h-3.5 w-3.5 inline mr-1" />
               CSV
@@ -142,7 +142,7 @@ export function ProductImportUploadCard({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#1a2a46]/12 p-3 dark:border-white/10">
+        <div className="rounded-xl border border-[#261a66]/12 p-3 dark:border-white/10">
           <p className={LABEL_SM}>2. Archivo de productos</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Sube tu archivo en Excel (.xlsx, .xls) o CSV de hasta 5 MB. Reconocemos automáticamente tus columnas.
@@ -154,7 +154,7 @@ export function ProductImportUploadCard({
             aria-label="Archivo Excel o CSV para importar"
             onChange={(event) => void onFileChange(event)}
             disabled={validating}
-            className="mt-3 block w-full cursor-pointer rounded-xl border border-[#1a2a46]/15 bg-white/70 px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#1a2a46] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#f0ede4] dark:border-white/15 dark:bg-slate-950/40"
+            className="mt-3 block w-full cursor-pointer rounded-xl border border-[#261a66]/15 bg-white/70 px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#261a66] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#e5e8ef] dark:border-white/15 dark:bg-slate-950/40"
           />
           {fileName ? (
             <p className="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">
@@ -165,7 +165,7 @@ export function ProductImportUploadCard({
       </section>
 
       {validating ? (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#1a2a46]/12 py-8 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#261a66]/12 py-8 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
           <Loader2 className="h-5 w-5 animate-spin" /> Procesando y validando archivo…
         </div>
       ) : null}

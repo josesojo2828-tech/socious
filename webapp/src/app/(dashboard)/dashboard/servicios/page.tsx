@@ -178,7 +178,7 @@ export default function ServiciosPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Servicios
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -213,7 +213,7 @@ export default function ServiciosPage() {
                     <td className="px-4 py-2.5">
                       <Link
                         href={`/dashboard/productos/${row.id}`}
-                        className="font-medium text-[#111018] dark:text-slate-100 hover:text-[#b2944a] transition-colors"
+                        className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
                       >
                         {row.name}
                       </Link>
@@ -221,7 +221,7 @@ export default function ServiciosPage() {
                     <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {row.sku}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       ${Number(row.salePriceUSD || 0).toFixed(2)}{" "}
                       <span className="text-xs font-normal text-slate-400">
                         USD

@@ -9,7 +9,7 @@
  * `globals.css` (`:root` defaults) and overridden per tenant by `TenantTheme`.
  * Brass maps to `--brand-primary` and navy to `--brand-accent`; a tenant with
  * no brand falls back to the defaults, so today's look is preserved. The
- * neutral ink (`#111018`) and cream canvas (`#f0ede4`) stay literal where they
+ * neutral ink (`#0f0a26`) and cream canvas (`#e5e8ef`) stay literal where they
  * are page text/background; only their `*-contrast` counterparts sit on a
  * brand fill.
  */
@@ -36,7 +36,7 @@ export const EYEBROW =
 
 /** Título display de página. */
 export const PAGE_TITLE =
-  "font-display text-3xl sm:text-4xl font-semibold leading-none text-[#111018] dark:text-slate-50";
+  "font-display text-3xl sm:text-4xl font-semibold leading-none text-[#0f0a26] dark:text-slate-50";
 
 /** Punto de latón (separadores tipo divider-dot del mockup). */
 export const BRASS_DOT =
@@ -44,11 +44,11 @@ export const BRASS_DOT =
 
 /** Card blanca estándar (misma sombra que el resto del sistema). */
 export const CARD =
-  "rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)]";
+  "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)]";
 
 /** Cabecera de card con título + nota mono a la derecha. */
 export const CARD_HEADER =
-  "px-5 py-3.5 border-b border-[#1b1d21]/12 dark:border-white/10 flex items-baseline justify-between gap-3";
+  "px-5 py-3.5 border-b border-[#150f2b]/12 dark:border-white/10 flex items-baseline justify-between gap-3";
 
 /** Píldora de estado (forma + tipografía; cada estado aporta su color). */
 export const BADGE =
@@ -56,13 +56,13 @@ export const BADGE =
 
 /** Tabla Maison. */
 export const TABLE_HEAD =
-  "text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#1b1d21]/12 dark:border-white/10";
+  "text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#150f2b]/12 dark:border-white/10";
 
 export const TABLE_ROW =
-  "border-b border-[#1b1d21]/8 dark:border-white/5 last:border-0 hover:bg-[#1a2a46]/[0.03] dark:hover:bg-white/5 transition-colors";
+  "border-b border-[#150f2b]/8 dark:border-white/5 last:border-0 hover:bg-[#261a66]/[0.03] dark:hover:bg-white/5 transition-colors";
 
 /** Inputs (select/input) en lenguaje navy. */
 export const INPUT =
-  "w-full rounded-xl border border-[var(--brand-accent)]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100";
+  "w-full rounded-xl border border-[var(--brand-accent)]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
 
 export const LABEL_SM = "block text-xs text-slate-500 dark:text-slate-400";

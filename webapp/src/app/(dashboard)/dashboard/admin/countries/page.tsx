@@ -127,7 +127,7 @@ export default function AdminCountriesPage() {
           <button
             onClick={fetchCountries}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#1a2a46]/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#111018] transition-colors hover:bg-[#1a2a46]/[0.05] disabled:opacity-50 dark:border-white/15 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-white/5"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#261a66]/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#0f0a26] transition-colors hover:bg-[#261a66]/[0.05] disabled:opacity-50 dark:border-white/15 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-white/5"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Recargar

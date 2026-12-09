@@ -65,7 +65,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 
 /** Cuerpo de INPUT para controles en línea (sin el ancho completo). */
 const INLINE_INPUT =
-  "rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100";
+  "rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
 
 /** Orders inbox (S9): filter what to ship, move the state machine, dispatch. */
 export default function OrdersPage() {
@@ -374,7 +374,7 @@ export default function OrdersPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Pedidos
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -399,19 +399,19 @@ export default function OrdersPage() {
                   key={order.id}
                   className={`${TABLE_ROW} ${
                     selected?.id === order.id
-                      ? "bg-[#1a2a46]/[0.06] dark:bg-white/10"
+                      ? "bg-[#261a66]/[0.06] dark:bg-white/10"
                       : ""
                   }`}
                 >
                   <td className="px-4 py-2.5">
-                    <p className="font-mono text-xs tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <p className="font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {order.orderNumber}
                     </p>
                     <p className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(order.createdAt).toLocaleDateString("es-VE")}
                     </p>
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 text-xs text-[#0f0a26] dark:text-slate-100">
                     {order.customerName}
                   </td>
                   <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
@@ -419,7 +419,7 @@ export default function OrdersPage() {
                     {order.agency ? ` · ${order.agency.name}` : ""}
                     {order.shippedAt ? " · enviado" : ""}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                     ${Number(order.totalUSD).toFixed(2)}
                   </td>
                   <td className="px-4 py-2.5">
@@ -433,7 +433,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => void openDetail(order.id)}
-                      className="rounded-lg border border-[#1a2a46]/15 px-2.5 py-1 text-xs font-medium text-[#1a2a46]/80 hover:bg-[#1a2a46]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                      className="rounded-lg border border-[#261a66]/15 px-2.5 py-1 text-xs font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                     >
                       Ver
                     </button>
@@ -450,7 +450,7 @@ export default function OrdersPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-[#1b1d21]/12 px-4 py-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div className="flex items-center justify-between border-t border-[#150f2b]/12 px-4 py-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
           <span className="font-mono tabular-nums">
             Página {page} de {totalPages}
           </span>
@@ -459,7 +459,7 @@ export default function OrdersPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="rounded-lg border border-[#1a2a46]/15 px-2.5 py-1 text-xs font-medium text-[#1a2a46]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 px-2.5 py-1 text-xs font-medium text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               Anterior
             </button>
@@ -467,7 +467,7 @@ export default function OrdersPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((value) => value + 1)}
-              className="rounded-lg border border-[#1a2a46]/15 px-2.5 py-1 text-xs font-medium text-[#1a2a46]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 px-2.5 py-1 text-xs font-medium text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               Siguiente
             </button>
@@ -479,7 +479,7 @@ export default function OrdersPage() {
         <div className={`rounded-2xl overflow-hidden ${CARD}`}>
           <div className={CARD_HEADER}>
             <div className="min-w-0">
-              <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                 {selected.orderNumber} · {selected.customerName}
               </h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -520,7 +520,7 @@ export default function OrdersPage() {
                 </SectionRow>
                 {selected.sale ? (
                   <SectionRow label="Venta generada">
-                    <span className="text-sm font-mono tabular-nums text-[#8e7538] dark:text-[#d8c084]">
+                    <span className="text-sm font-mono tabular-nums text-[#c24a10] dark:text-[#ffb594]">
                       {selected.sale.saleNumber}
                     </span>
                   </SectionRow>
@@ -568,7 +568,7 @@ export default function OrdersPage() {
               ) : null}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#1b1d21]/12 pt-3 dark:border-white/10">
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#150f2b]/12 pt-3 dark:border-white/10">
               {!selected.saleId && selected.status !== "CANCELLED" ? (
                 <button
                   type="button"

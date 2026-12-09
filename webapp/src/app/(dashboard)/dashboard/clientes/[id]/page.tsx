@@ -197,13 +197,13 @@ export default function ClientDetailPage() {
       />
 
       {/* Saldo como héroe (S3: énfasis en crédito) */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#1a2a46] p-6 sm:p-7 text-[#f0ede4]">
+      <div className="relative overflow-hidden rounded-3xl bg-[#261a66] p-6 sm:p-7 text-[#e5e8ef]">
         <div
           aria-hidden
-          className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#b2944a]/20 blur-3xl"
+          className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#ef5f18]/20 blur-3xl"
         />
         <div className="flex items-center justify-between mb-4 relative">
-          <span className="text-[10px] uppercase tracking-[0.24em] text-[#f0ede4]/60">
+          <span className="text-[10px] uppercase tracking-[0.24em] text-[#e5e8ef]/60">
             Saldo pendiente
           </span>
           <span
@@ -212,7 +212,7 @@ export default function ClientDetailPage() {
                 ? "bg-emerald-400/20 text-emerald-200"
                 : state.tone === "over"
                   ? "bg-red-400/20 text-red-200"
-                  : "bg-[#b2944a]/25 text-[#d8c084]"
+                  : "bg-[#ef5f18]/25 text-[#ffb594]"
             }`}
           >
             {state.label}
@@ -223,7 +223,7 @@ export default function ClientDetailPage() {
         </div>
         <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-4 relative text-sm">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#f0ede4]/50">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5e8ef]/50">
               Límite de crédito
             </p>
             <p className="font-mono tabular-nums mt-0.5">
@@ -231,7 +231,7 @@ export default function ClientDetailPage() {
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#f0ede4]/50">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5e8ef]/50">
               Crédito disponible
             </p>
             <p className="font-mono tabular-nums mt-0.5">
@@ -239,7 +239,7 @@ export default function ClientDetailPage() {
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#f0ede4]/50">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5e8ef]/50">
               Total facturado
             </p>
             <p className="font-mono tabular-nums mt-0.5">
@@ -260,8 +260,8 @@ export default function ClientDetailPage() {
           return (
             <div key={section.title} className={`rounded-xl ${CARD}`}>
               <div className={CARD_HEADER}>
-                <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100 flex items-center gap-2">
-                  <SectionIcon className="h-4 w-4 text-[#b2944a]" />
+                <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100 flex items-center gap-2">
+                  <SectionIcon className="h-4 w-4 text-[#ef5f18]" />
                   {section.title}
                 </h3>
               </div>
@@ -272,7 +272,7 @@ export default function ClientDetailPage() {
                       {row.label}
                     </dt>
                     <dd
-                      className={`text-right text-[#111018] dark:text-slate-100 ${
+                      className={`text-right text-[#0f0a26] dark:text-slate-100 ${
                         row.mono ? "font-mono tabular-nums" : ""
                       } ${row.value === "—" ? "text-slate-400" : ""}`}
                     >

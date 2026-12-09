@@ -87,7 +87,7 @@ export const PrivateHeader = () => {
     }) ?? null;
 
   return (
-    <div className="relative h-full px-4 md:px-8 flex items-center justify-between transition-colors duration-300 bg-transparent text-[#1a2a46] dark:text-[#e6e1d5]">
+    <div className="relative h-full px-4 md:px-8 flex items-center justify-between transition-colors duration-300 bg-transparent text-[#261a66] dark:text-[#e6e1d5]">
 
       {/* Izquierda: Toggle Menu + Workspace Switcher */}
       <div className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export const PrivateHeader = () => {
           className="hover:bg-[#f1f2f5] text-[#575d67] border-0 p-2 dark:hover:bg-[#1b1e24] dark:text-[#9aa1ad]"
           onClick={handleToggle}
         >
-          <Menu size={22} className="text-[#1a2a46]/70 dark:text-[#c9ced6]" />
+          <Menu size={22} className="text-[#261a66]/70 dark:text-[#c9ced6]" />
         </Button>
 
       </div>
@@ -114,7 +114,7 @@ export const PrivateHeader = () => {
                 ? "bg-red-500/90 text-white border-red-400/50"
                 : badge.tone === "warning"
                   ? "bg-amber-400/90 text-black border-amber-300/50"
-                  : "bg-[#1a2a46]/[0.05] text-[#1a2a46]/70 border-[#1a2a46]/15 dark:bg-white/5 dark:text-[#c9ced6] dark:border-white/10"
+                  : "bg-[#261a66]/[0.05] text-[#261a66]/70 border-[#261a66]/15 dark:bg-white/5 dark:text-[#c9ced6] dark:border-white/10"
             }`}
             title={badge.title}
           >
@@ -138,7 +138,7 @@ export const PrivateHeader = () => {
               setIsNotifOpen(!isNotifOpen);
               setIsProfileOpen(false); // Cerrar el otro por si acaso
             }}
-            className={`relative text-[#575d67] hover:bg-[#f1f2f5] hover:text-[#171a1f] border-0 transition-all dark:text-[#9aa1ad] dark:hover:bg-[#1b1e24] dark:hover:text-white ${isNotifOpen ? 'bg-[#b2944a]/12 text-[#8e7538] dark:bg-[#b2944a]/20 dark:text-[#d8c084]' : ''}`}
+            className={`relative text-[#575d67] hover:bg-[#f1f2f5] hover:text-[#171a1f] border-0 transition-all dark:text-[#9aa1ad] dark:hover:bg-[#1b1e24] dark:hover:text-white ${isNotifOpen ? 'bg-[#ef5f18]/12 text-[#c24a10] dark:bg-[#ef5f18]/20 dark:text-[#ffb594]' : ''}`}
           >
             <Bell size={20} />
             {unreadCount > 0 && (
@@ -182,7 +182,7 @@ export const PrivateHeader = () => {
         </div>
 
         {/* Separador */}
-        <div className="h-6 w-px bg-[#1a2a46]/10 dark:bg-white/10 hidden md:block"></div>
+        <div className="h-6 w-px bg-[#261a66]/10 dark:bg-white/10 hidden md:block"></div>
 
         {/* Dropdown de Usuario */}
         <div className="relative" ref={profileRef}>
@@ -192,11 +192,11 @@ export const PrivateHeader = () => {
               setIsNotifOpen(false); // Cerrar el otro por si acaso
             }}
             variant="ghost"
-            className="hover:bg-[#1a2a46]/[0.05] text-[#111018] dark:hover:bg-[#1b1e24] dark:text-[#e7eaef] border-0 px-2 gap-3 rounded-[7px]"
+            className="hover:bg-[#261a66]/[0.05] text-[#0f0a26] dark:hover:bg-[#1b1e24] dark:text-[#e7eaef] border-0 px-2 gap-3 rounded-[7px]"
           >
             <div className="text-right hidden md:block">
-              <Text as={'p'} className="text-sm font-semibold text-[#111018] dark:text-white leading-none">@{user?.username}</Text>
-              <Text as={'p'} className="text-[10px] font-bold text-[#8e7538] dark:text-[#d8c084] uppercase tracking-wider mt-1">
+              <Text as={'p'} className="text-sm font-semibold text-[#0f0a26] dark:text-white leading-none">@{user?.username}</Text>
+              <Text as={'p'} className="text-[10px] font-bold text-[#c24a10] dark:text-[#ffb594] uppercase tracking-wider mt-1">
                 {roleLabel({
                   permitName: user?.permits?.name,
                   workspaceType: activeWorkspace?.type,

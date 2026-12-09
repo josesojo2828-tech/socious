@@ -52,7 +52,7 @@ export function ConfirmDialog({
       aria-label={title}
     >
       <div className={`w-full max-w-md p-6 ${CARD}`}>
-        <h2 className="text-lg font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+        <h2 className="text-lg font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
           {title}
         </h2>
         {description ? (

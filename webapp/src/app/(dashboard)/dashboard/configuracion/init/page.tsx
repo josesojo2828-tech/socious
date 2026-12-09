@@ -65,9 +65,9 @@ function StepPanel({
     <section className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="shrink-0 text-[#b2944a]">{icon}</span>
+          <span className="shrink-0 text-[#ef5f18]">{icon}</span>
           <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -84,11 +84,11 @@ function StepPanel({
 /** One count card of the summary: label plus a number, or an em dash when unknown. */
 function SummaryCount({ label, value }: { label: string; value: number | null }) {
   return (
-    <div className="rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+    <div className="rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
       <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+      <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
         {value === null ? "—" : value}
       </p>
     </div>
@@ -170,7 +170,7 @@ function SummaryPanel({
         <SummaryCount label="Cuentas por cobrar" value={receivables} />
       </div>
 
-      <div className="mt-3 rounded-xl border border-[#1a2a46]/8 px-4 py-3.5 dark:border-white/10">
+      <div className="mt-3 rounded-xl border border-[#261a66]/8 px-4 py-3.5 dark:border-white/10">
         <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           Total por cobrar en USD
         </p>
@@ -184,7 +184,7 @@ function SummaryPanel({
             {error ?? "No se pudo calcular el saldo por cobrar."}
           </p>
         ) : (
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#8e7538] dark:text-[#d8c084]">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#c24a10] dark:text-[#ffb594]">
             ${openBalance.toFixed(2)}
           </p>
         )}
@@ -194,7 +194,7 @@ function SummaryPanel({
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
           Estado de la carga
         </p>
-        <ul className="mt-1.5 divide-y divide-[#1a2a46]/8 rounded-xl border border-[#1a2a46]/12 px-4 dark:divide-white/10 dark:border-white/10">
+        <ul className="mt-1.5 divide-y divide-[#261a66]/8 rounded-xl border border-[#261a66]/12 px-4 dark:divide-white/10 dark:border-white/10">
           {checklist.map((item) => (
             <SummaryChecklistRow
               key={item.label}
@@ -338,10 +338,10 @@ export default function InitialLoadPage() {
         <section className={`rounded-2xl overflow-hidden ${CARD}`}>
           <div className={CARD_HEADER}>
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="shrink-0 text-[#b2944a]">
+              <span className="shrink-0 text-[#ef5f18]">
                 <Building2 className="h-5 w-5" />
               </span>
-              <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                 Se necesita un espacio de negocio
               </h2>
             </div>
@@ -390,10 +390,10 @@ export default function InitialLoadPage() {
         <section className={`rounded-2xl overflow-hidden ${CARD}`}>
           <div className={CARD_HEADER}>
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="shrink-0 text-[#b2944a]">
+              <span className="shrink-0 text-[#ef5f18]">
                 <Eye className="h-5 w-5" />
               </span>
-              <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                 Solo lectura
               </h2>
             </div>
@@ -474,10 +474,10 @@ export default function InitialLoadPage() {
               type="button"
               onClick={() => setStep(item.id)}
               aria-current={isActive ? "step" : undefined}
-              className={`rounded-xl border px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b2944a] ${
+              className={`rounded-xl border px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef5f18] ${
                 isActive
-                  ? "border-[#1a2a46] bg-[#1a2a46] font-semibold text-[#f0ede4]"
-                  : "border-[#1a2a46]/15 font-medium text-slate-600 hover:bg-[#1a2a46]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                  ? "border-[#261a66] bg-[#261a66] font-semibold text-[#e5e8ef]"
+                  : "border-[#261a66]/15 font-medium text-slate-600 hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
               }`}
             >
               {item.label}
@@ -493,10 +493,10 @@ export default function InitialLoadPage() {
           description="Carga el catálogo con el que vas a operar en tu negocio. Puedes importar una planilla de Excel (.xlsx, .xls) o CSV, o registrarlos uno a uno."
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border-2 border-dashed border-[#1a2a46]/20 bg-slate-50/60 p-5 dark:border-white/15 dark:bg-slate-900/40">
+            <div className="rounded-xl border-2 border-dashed border-[#261a66]/20 bg-slate-50/60 p-5 dark:border-white/15 dark:bg-slate-900/40">
               <div className="flex items-center gap-2">
-                <FileSpreadsheet className="h-5 w-5 text-[#b2944a]" />
-                <p className="font-semibold text-[#111018] dark:text-slate-100">
+                <FileSpreadsheet className="h-5 w-5 text-[#ef5f18]" />
+                <p className="font-semibold text-[#0f0a26] dark:text-slate-100">
                   Importar Excel o CSV
                 </p>
               </div>
@@ -513,10 +513,10 @@ export default function InitialLoadPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#1a2a46]/12 p-5 dark:border-white/10">
+            <div className="rounded-xl border border-[#261a66]/12 p-5 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#b2944a]" />
-                <p className="font-semibold text-[#111018] dark:text-slate-100">
+                <Plus className="h-5 w-5 text-[#ef5f18]" />
+                <p className="font-semibold text-[#0f0a26] dark:text-slate-100">
                   Carga manual
                 </p>
               </div>
@@ -551,16 +551,16 @@ export default function InitialLoadPage() {
           <div
             role="group"
             aria-label="Forma de carga de cuentas por cobrar"
-            className="mb-4 inline-flex flex-wrap gap-1 rounded-xl border border-[#1a2a46]/15 p-1 dark:border-white/15"
+            className="mb-4 inline-flex flex-wrap gap-1 rounded-xl border border-[#261a66]/15 p-1 dark:border-white/15"
           >
             <button
               type="button"
               aria-pressed={receivableView === "import"}
               onClick={() => setReceivableView("import")}
-              className={`rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b2944a] ${
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef5f18] ${
                 receivableView === "import"
-                  ? "bg-[#1a2a46] font-semibold text-[#f0ede4]"
-                  : "font-medium text-slate-600 hover:bg-[#1a2a46]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
+                  ? "bg-[#261a66] font-semibold text-[#e5e8ef]"
+                  : "font-medium text-slate-600 hover:bg-[#261a66]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
               }`}
             >
               Importar planilla
@@ -569,10 +569,10 @@ export default function InitialLoadPage() {
               type="button"
               aria-pressed={receivableView === "manual"}
               onClick={() => setReceivableView("manual")}
-              className={`rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b2944a] ${
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef5f18] ${
                 receivableView === "manual"
-                  ? "bg-[#1a2a46] font-semibold text-[#f0ede4]"
-                  : "font-medium text-slate-600 hover:bg-[#1a2a46]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
+                  ? "bg-[#261a66] font-semibold text-[#e5e8ef]"
+                  : "font-medium text-slate-600 hover:bg-[#261a66]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
               }`}
             >
               Alta manual

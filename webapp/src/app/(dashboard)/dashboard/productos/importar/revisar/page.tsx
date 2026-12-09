@@ -100,7 +100,7 @@ export default function ProductImportReviewPage() {
           </p>
           <Link
             href="/dashboard/productos/importar"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#b2944a] hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#ef5f18] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> Subir un archivo
           </Link>
@@ -121,7 +121,7 @@ export default function ProductImportReviewPage() {
         </div>
         <h1 className={PAGE_TITLE}>Revisar importación</h1>
         <p className="mt-2 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-          <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#b2944a]" />
+          <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#ef5f18]" />
           <span className="truncate">
             {fileName ? `Archivo: ${fileName}. ` : ""}
             Edita las celdas que necesites directamente en la tabla. Al confirmar, los productos se crean y vuelves al catálogo.

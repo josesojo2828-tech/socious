@@ -150,9 +150,9 @@ export function LeadsBoard() {
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-[#1b1d21]/12 bg-white px-4 py-3 dark:border-white/10 dark:bg-slate-900"
+            className="rounded-xl border border-[#150f2b]/12 bg-white px-4 py-3 dark:border-white/10 dark:bg-slate-900"
           >
-            <b className="block font-display text-2xl font-semibold text-[#111018] dark:text-slate-50">
+            <b className="block font-display text-2xl font-semibold text-[#0f0a26] dark:text-slate-50">
               {item.value}
             </b>
             <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
@@ -219,7 +219,7 @@ export function LeadsBoard() {
           </label>
         </div>
 
-        <div className="hidden border-b border-[#1b1d21]/12 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 md:grid md:grid-cols-[130px_1.5fr_120px_1.4fr_1.6fr] md:gap-3">
+        <div className="hidden border-b border-[#150f2b]/12 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 md:grid md:grid-cols-[130px_1.5fr_120px_1.4fr_1.6fr] md:gap-3">
           <span>Estado</span>
           <span>Negocio</span>
           <span>Rubro</span>
@@ -240,7 +240,7 @@ export function LeadsBoard() {
             return (
               <div
                 key={lead.name}
-                className="grid grid-cols-1 gap-2 border-b border-[#1b1d21]/8 px-4 py-4 last:border-0 hover:bg-[#1a2a46]/[0.03] dark:border-white/5 dark:hover:bg-white/5 md:grid-cols-[130px_1.5fr_120px_1.4fr_1.6fr] md:gap-3 md:py-3"
+                className="grid grid-cols-1 gap-2 border-b border-[#150f2b]/8 px-4 py-4 last:border-0 hover:bg-[#261a66]/[0.03] dark:border-white/5 dark:hover:bg-white/5 md:grid-cols-[130px_1.5fr_120px_1.4fr_1.6fr] md:gap-3 md:py-3"
               >
                 <div>
                   <MobileLabel>Estado</MobileLabel>
@@ -252,7 +252,7 @@ export function LeadsBoard() {
                         event.target.value as LeadStatus,
                       )
                     }
-                    className="w-full rounded-lg border border-[var(--brand-accent)]/15 bg-white/70 px-2 py-1.5 text-xs text-[#111018] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100 md:w-[120px]"
+                    className="w-full rounded-lg border border-[var(--brand-accent)]/15 bg-white/70 px-2 py-1.5 text-xs text-[#0f0a26] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100 md:w-[120px]"
                     aria-label={`Estado de ${lead.name}`}
                   >
                     {STATUS_OPTIONS.map((option) => (
@@ -273,7 +273,7 @@ export function LeadsBoard() {
                       {lead.priority}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+                      <p className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                         {lead.name}
                       </p>
                       <p className="text-[11px] text-slate-500">
@@ -346,7 +346,7 @@ export function LeadsBoard() {
       </div>
 
       <section className="mt-8">
-        <h2 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-50">
+        <h2 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50">
           Mensajes de primer contacto
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

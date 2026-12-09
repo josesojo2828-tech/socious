@@ -49,18 +49,24 @@
 @plugin "daisyui/theme" {
   name: "light";
   color-scheme: "light";
-  --color-base-100: oklch(96% 0.007 247.896);
-  --color-base-200: oklch(93% 0.010 252.894);
-  --color-base-300: oklch(88% 0.012 257.417);
-  --color-base-content: oklch(27% 0.041 260.031);
-  --color-primary: #b2944a; /* Socius: latón Maison */
-  --color-primary-content: #111018;
-  --color-secondary: #334155;
-  --color-secondary-content: #ffffff;
-  --color-accent: #1a2a46; /* Socius: navy Maison */
-  --color-accent-content: #f0ede4;
-  --color-neutral: #1e293b;
-  --color-neutral-content: #f8fafc;
+  /* ---- 60/30/10 SOCIUS PALETTE ----
+   * 60% primary  #261A66 — structural indigo: chrome, headings, structure.
+   * 30% secondary #E5E8EF — working surface: canvas and neutral fills.
+   * 10% accent   #EF5F18 — action only: CTAs, links, active state, focus.
+   * `secondary` carries the chrome color and `primary` the action color, so
+   * `btn-primary` is the orange action and `bg-secondary` is the frame. */
+  --color-base-100: #ffffff; /* cards, tables, inputs */
+  --color-base-200: #e5e8ef; /* canvas — the 30% */
+  --color-base-300: #ccd2e0; /* borders, dividers */
+  --color-base-content: #1b1436; /* ink: primary tuned for text */
+  --color-primary: #ef5f18; /* action — the 10% */
+  --color-primary-content: #ffffff;
+  --color-secondary: #261a66; /* structural — the 60% */
+  --color-secondary-content: #e5e8ef;
+  --color-accent: #261a66;
+  --color-accent-content: #e5e8ef;
+  --color-neutral: #261a66;
+  --color-neutral-content: #e5e8ef;
   --color-info: oklch(54% 0.245 262.881);
   --color-info-content: oklch(97% 0.014 254.604);
   --color-success: #059669;
@@ -82,16 +88,16 @@
 @plugin "daisyui/theme" {
   name: "dark";
   color-scheme: "dark";
-  --color-base-100: oklch(17% 0.012 260);
-  --color-base-200: oklch(13% 0.012 260);
-  --color-base-300: oklch(24% 0.012 260);
-  --color-base-content: oklch(97% 0.004 260);
-  --color-primary: #d8bd77; /* brass lifted for dark contrast */
-  --color-primary-content: #111018;
-  --color-secondary: #94a3b8;
-  --color-secondary-content: #0f172a;
-  --color-accent: #2f4a78; /* navy lifted for dark */
-  --color-accent-content: #f0ede4;
+  --color-base-100: #1a1230;
+  --color-base-200: #120c24;
+  --color-base-300: #2e2352;
+  --color-base-content: #eef0f6;
+  --color-primary: #ff7a3d; /* orange lifted for dark contrast */
+  --color-primary-content: #1b1436;
+  --color-secondary: #2f2380; /* indigo lifted for dark */
+  --color-secondary-content: #e5e8ef;
+  --color-accent: #2f2380;
+  --color-accent-content: #e5e8ef;
   --color-neutral: oklch(30% 0.03 265);
   --color-neutral-content: oklch(96% 0.01 265);
   --color-info: oklch(70% 0.16 250);
@@ -110,19 +116,19 @@
 
 /* ---- MAISON BRAND TOKENS ----
  * Runtime palette consumed by `maison-style.ts`. These defaults reproduce the
- * Maison Lévrier look for a tenant without a brand; `TenantTheme` overrides
+ * Socius 60/30/10 palette for a tenant without a brand; `TenantTheme` overrides
  * them (inline, per subtree) when the organization defines a brand color.
- * Brass -> primary, navy -> accent. Keep these equal to today's hexes: the
- * brand-theme spec pins every value so default-look parity cannot drift. */
+ * `brand-primary` is the ACTION color (orange) and `brand-accent` the
+ * STRUCTURAL one (indigo), matching the daisyUI theme above. */
 :root {
-  --brand-primary: #b2944a;
-  --brand-primary-hover: #bf9f54;
-  --brand-primary-soft: #8e7538;
-  --brand-primary-on-dark: #d8bd77;
-  --brand-primary-contrast: #111018;
-  --brand-accent: #1a2a46;
-  --brand-accent-hover: #243a5e;
-  --brand-accent-contrast: #f0ede4;
+  --brand-primary: #ef5f18;
+  --brand-primary-hover: #ff7a3d;
+  --brand-primary-soft: #c24a10;
+  --brand-primary-on-dark: #ffb594;
+  --brand-primary-contrast: #ffffff;
+  --brand-accent: #261a66;
+  --brand-accent-hover: #33237f;
+  --brand-accent-contrast: #e5e8ef;
 }
 
 button, 

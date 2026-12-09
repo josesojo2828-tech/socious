@@ -209,7 +209,7 @@ export default function OffersPage() {
           <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Ofertas en página
           </p>
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {rows.length}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -220,7 +220,7 @@ export default function OffersPage() {
           <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Activas en página
           </p>
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {activeCount}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -231,7 +231,7 @@ export default function OffersPage() {
           <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Vencidas en página
           </p>
-          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
             {expiredCount}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -252,7 +252,7 @@ export default function OffersPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Promociones
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -286,11 +286,11 @@ export default function OffersPage() {
                   const status = offerStatus(offer, now);
                   return (
                     <tr key={offer.id} className={TABLE_ROW}>
-                      <td className="px-4 py-2.5 font-medium text-[#111018] dark:text-slate-100">
+                      <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                         <span className="inline-flex items-center gap-2">
                           {offer.name}
                           {(offer.discountPercent ?? 0) > 0 ? (
-                            <span className="rounded-full bg-[#b2944a]/15 border border-[#b2944a]/40 px-2 py-0.5 text-[10px] font-bold text-[#8e7538] dark:text-[#d8c084]">
+                            <span className="rounded-full bg-[#ef5f18]/15 border border-[#ef5f18]/40 px-2 py-0.5 text-[10px] font-bold text-[#c24a10] dark:text-[#ffb594]">
                               −{offer.discountPercent}%
                             </span>
                           ) : null}
@@ -311,7 +311,7 @@ export default function OffersPage() {
                           </span>
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                         {offer.items.length}
                       </td>
                       <td className="px-4 py-2.5">
@@ -322,7 +322,7 @@ export default function OffersPage() {
                             onClick={() =>
                               router.push(`/dashboard/ofertas/${offer.id}/editar`)
                             }
-                            className="rounded-lg border border-[#1a2a46]/15 p-1.5 text-[#1a2a46]/70 hover:bg-[#1a2a46]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                            className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -331,7 +331,7 @@ export default function OffersPage() {
                             title="Eliminar oferta"
                             disabled={deletingId === offer.id}
                             onClick={() => void removeOffer(offer)}
-                            className="rounded-lg border border-[#1a2a46]/15 p-1.5 text-[#1a2a46]/70 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-red-950/40"
+                            className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-red-950/40"
                           >
                             {deletingId === offer.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />

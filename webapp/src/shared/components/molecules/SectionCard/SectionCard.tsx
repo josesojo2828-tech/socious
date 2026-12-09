@@ -41,7 +41,7 @@ export function SectionCard({
             </span>
           ) : null}
           <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {title}
             </h2>
             {description ? (
@@ -71,7 +71,7 @@ export function SectionRow({
   return (
     <div className="flex items-center justify-between gap-4 py-2">
       <div>
-        <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+        <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
           {label}
         </p>
         {hint ? (

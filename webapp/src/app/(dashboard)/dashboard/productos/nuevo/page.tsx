@@ -207,7 +207,7 @@ function NewProductContent() {
             <span className={BRASS_DOT} />
             <Link
               href="/dashboard/productos"
-              className="inline-flex items-center gap-1 hover:text-[#111018] dark:hover:text-slate-100 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-[#0f0a26] dark:hover:text-slate-100 transition-colors"
             >
               <ArrowLeft className="h-3 w-3" /> Productos
             </Link>

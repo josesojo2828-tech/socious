@@ -39,10 +39,10 @@ export function TablePagination({
   };
 
   const buttonClass =
-    "rounded-lg border border-[#1a2a46]/15 dark:border-white/15 p-1.5 text-[#1a2a46]/80 dark:text-slate-300 hover:bg-[#1a2a46]/[0.05] dark:hover:bg-white/5 transition-colors disabled:opacity-40 disabled:pointer-events-none";
+    "rounded-lg border border-[#261a66]/15 dark:border-white/15 p-1.5 text-[#261a66]/80 dark:text-slate-300 hover:bg-[#261a66]/[0.05] dark:hover:bg-white/5 transition-colors disabled:opacity-40 disabled:pointer-events-none";
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-[#1b1d21]/12 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+    <div className="flex items-center justify-between gap-3 border-t border-[#150f2b]/12 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
       <span aria-live="polite">
         Página {current} de {last} · {count} registro{count === 1 ? "" : "s"}
       </span>

@@ -73,7 +73,7 @@ export function ProductImportPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <FileSpreadsheet className="h-4 w-4 text-[#b2944a]" />
+        <FileSpreadsheet className="h-4 w-4 text-[#ef5f18]" />
         Importar productos
       </div>
 
@@ -102,7 +102,7 @@ export function ProductImportPanel({
           tableClassName={tableClassName}
         />
       ) : !error ? (
-        <p className="rounded-xl border border-dashed border-[#1a2a46]/15 px-3 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <p className="rounded-xl border border-dashed border-[#261a66]/15 px-3 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
           Descarga la plantilla o elige un CSV para ver la vista previa.
         </p>
       ) : null}

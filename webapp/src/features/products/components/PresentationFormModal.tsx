@@ -197,7 +197,7 @@ export function PresentationFormModal({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Boxes className="h-4 w-4 text-[#b2944a]" />
+        <Boxes className="h-4 w-4 text-[#ef5f18]" />
         {presentation ? "Editar tipo" : "Nuevo tipo"}
       </div>
 
@@ -225,9 +225,9 @@ export function PresentationFormModal({
             <input
               type="color"
               aria-label="Color del tipo"
-              value={HEX_COLOR.test(color) ? color : "#b2944a"}
+              value={HEX_COLOR.test(color) ? color : "#ef5f18"}
               onChange={(event) => setColor(event.target.value)}
-              className="h-10 w-14 cursor-pointer rounded-lg border border-[#1a2a46]/15 bg-transparent p-1 dark:border-white/15"
+              className="h-10 w-14 cursor-pointer rounded-lg border border-[#261a66]/15 bg-transparent p-1 dark:border-white/15"
             />
             <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
               {color.trim() || "sin color"}

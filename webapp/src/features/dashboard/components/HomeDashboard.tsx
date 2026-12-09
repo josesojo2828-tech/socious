@@ -119,11 +119,11 @@ const ORDER_STATUS: Record<OrderRow["status"], { label: string; className: strin
 
 function CardHeader({ title, note }: { title: string; note: string }) {
   return (
-    <div className="px-5 py-3.5 border-b border-[#1b1d21]/12 flex items-baseline justify-between">
-      <h2 className="font-semibold text-[15px] tracking-tight text-[#1b1d21]">
+    <div className="px-5 py-3.5 border-b border-[#150f2b]/12 flex items-baseline justify-between">
+      <h2 className="font-semibold text-[15px] tracking-tight text-[#150f2b]">
         {title}
       </h2>
-      <span className="font-mono text-[10px] text-[#1b1d21]/65 uppercase tracking-[0.14em]">
+      <span className="font-mono text-[10px] text-[#150f2b]/65 uppercase tracking-[0.14em]">
         {note}
       </span>
     </div>
@@ -373,14 +373,14 @@ export default function HomeDashboard() {
       {/* Título sobre el fondo de la página */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#111018] dark:text-slate-50">
+          <h1 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
             Dashboard
           </h1>
-          <p className="font-mono text-[11px] text-[#1b1d21]/65 dark:text-slate-400 mt-1">
+          <p className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 mt-1">
             DATOS EN VIVO · SOCIUS ERP
           </p>
         </div>
-        <span className="font-mono text-[11px] text-[#1b1d21]/65 dark:text-slate-400 tnum">
+        <span className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 tnum">
           {new Date().toLocaleDateString("es-VE", {
             weekday: "long",
             day: "2-digit",
@@ -399,13 +399,13 @@ export default function HomeDashboard() {
           return (
             <div
               key={kpi.label}
-              className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
+              className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
             >
-              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                 {kpi.label}
               </p>
               <div className="mt-4 flex items-end justify-between gap-2">
-                <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#1b1d21] dark:text-slate-50">
+                <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
                   {kpi.value}
                 </span>
                 {showDelta ? (
@@ -424,7 +424,7 @@ export default function HomeDashboard() {
                   </span>
                 ) : null}
               </div>
-              <p className="mt-2 text-xs text-[#1b1d21]/55 dark:text-slate-400">
+              <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
                 {kpi.sub}
               </p>
             </div>
@@ -435,23 +435,23 @@ export default function HomeDashboard() {
       {/* Tasa del día (monedas visibles) + accesos directos */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <section className="xl:col-span-5">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
             <CardHeader title="Tasa del día" note="en bolívares" />
             {rateLines.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-[#1b1d21]/55 dark:text-slate-400 text-center">
+              <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
                 No hay monedas habilitadas en Configuración.
               </p>
             ) : (
-              <ul className="divide-y divide-[#1b1d21]/12 dark:divide-white/10">
+              <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
                 {rateLines.map((line) => (
                   <li
                     key={line.key}
                     className="px-5 py-3 flex items-center justify-between gap-3"
                   >
-                    <span className="text-[13px] text-[#1b1d21] dark:text-slate-100">
+                    <span className="text-[13px] text-[#150f2b] dark:text-slate-100">
                       {line.label}
                     </span>
-                    <span className="font-mono text-[13px] tnum font-medium text-[#1b1d21] dark:text-slate-100">
+                    <span className="font-mono text-[13px] tnum font-medium text-[#150f2b] dark:text-slate-100">
                       {line.value}
                     </span>
                   </li>
@@ -462,20 +462,20 @@ export default function HomeDashboard() {
         </section>
 
         <section className="xl:col-span-7">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
             <CardHeader title="Accesos directos" note="atajos" />
             <div className="p-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
               {SHORTCUTS.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
-                  className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#1b1d21]/12 dark:border-white/10 bg-[#1b1d21]/[0.03] dark:bg-white/5 px-3 py-5 text-center transition-colors hover:bg-[#b2944a]/10 hover:border-[#b2944a]/40 dark:hover:bg-[#b2944a]/15 focus-visible:outline-2 focus-visible:outline-[#b2944a] focus-visible:-outline-offset-2"
+                  className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#150f2b]/12 dark:border-white/10 bg-[#150f2b]/[0.03] dark:bg-white/5 px-3 py-5 text-center transition-colors hover:bg-[#ef5f18]/10 hover:border-[#ef5f18]/40 dark:hover:bg-[#ef5f18]/15 focus-visible:outline-2 focus-visible:outline-[#ef5f18] focus-visible:-outline-offset-2"
                 >
                   <Icon
-                    className="h-5 w-5 text-[#b2944a] dark:text-[#d8c084]"
+                    className="h-5 w-5 text-[#ef5f18] dark:text-[#ffb594]"
                     strokeWidth={1.8}
                   />
-                  <span className="text-[13px] font-medium text-[#1b1d21] dark:text-slate-100 leading-tight">
+                  <span className="text-[13px] font-medium text-[#150f2b] dark:text-slate-100 leading-tight">
                     {label}
                   </span>
                 </Link>
@@ -488,7 +488,7 @@ export default function HomeDashboard() {
       {/* Cuerpo: heat + tablas, cada uno en su card */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <section className="xl:col-span-7">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
             <CardHeader
               title={studioHeat ? "Ventas y agenda por día" : "Ventas por día"}
               note="últimas 4 semanas"
@@ -510,14 +510,14 @@ export default function HomeDashboard() {
                         {heat.weekdays.map((day) => (
                           <span
                             key={day}
-                            className="text-center font-mono text-[10px] text-[#1b1d21]/55 dark:text-slate-400 pb-1"
+                            className="text-center font-mono text-[10px] text-[#150f2b]/55 dark:text-slate-400 pb-1"
                           >
                             {day}
                           </span>
                         ))}
                         {heat.cells.map((row, weekIdx) => (
                           <Fragment key={heat.labels[weekIdx]}>
-                            <span className="flex items-center justify-end pr-2 font-mono text-[10px] text-[#1b1d21]/55 dark:text-slate-400">
+                            <span className="flex items-center justify-end pr-2 font-mono text-[10px] text-[#150f2b]/55 dark:text-slate-400">
                               {heat.labels[weekIdx]}
                             </span>
                             {row.map((count, dayIdx) => {
@@ -525,7 +525,7 @@ export default function HomeDashboard() {
                                 return (
                                   <div
                                     key={dayIdx}
-                                    className="h-9 rounded-[3px] border border-dashed border-[#1b1d21]/10 dark:border-white/10"
+                                    className="h-9 rounded-[3px] border border-dashed border-[#150f2b]/10 dark:border-white/10"
                                   />
                                 );
                               }
@@ -555,12 +555,12 @@ export default function HomeDashboard() {
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-[#1b1d21]/12 dark:border-white/10 flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+                  <div className="mt-5 pt-4 border-t border-[#150f2b]/12 dark:border-white/10 flex items-center justify-between">
+                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                       Ventas
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-[#1b1d21]/65 dark:text-slate-400">
+                      <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400">
                         0
                       </span>
                       <div className="flex">
@@ -574,7 +574,7 @@ export default function HomeDashboard() {
                           />
                         ))}
                       </div>
-                      <span className="font-mono text-[10px] text-[#1b1d21]/65 dark:text-slate-400">
+                      <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400">
                         {heat.max}
                       </span>
                     </div>
@@ -589,33 +589,33 @@ export default function HomeDashboard() {
           </div>
           {/* Cuentas por pagar — misma estructura que las demás tablas */}
           <section>
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+            <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
               <CardHeader
                 title="Cuentas por pagar"
                 note="proveedores · recientes"
               />
               {apTop.length === 0 ? (
-                <p className="px-5 py-6 text-sm text-[#1b1d21]/55 dark:text-slate-400 text-center">
+                <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
                   Sin deudas con proveedores.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#1b1d21]/12 dark:divide-white/10">
+                <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
                   {apTop.map((item) => (
                     <li
                       key={item.id}
                       className="px-5 py-3 flex items-center gap-3"
                     >
-                      <span className="font-mono text-[12px] tnum text-[#1b1d21]/75 dark:text-slate-300 w-24 shrink-0">
+                      <span className="font-mono text-[12px] tnum text-[#150f2b]/75 dark:text-slate-300 w-24 shrink-0">
                         {item.purchaseNumber}
                       </span>
-                      <span className="flex-1 min-w-0 text-[13px] truncate text-[#1b1d21] dark:text-slate-100">
+                      <span className="flex-1 min-w-0 text-[13px] truncate text-[#150f2b] dark:text-slate-100">
                         {item.supplier?.name ?? "Sin proveedor"}
                       </span>
                       <span
                         className={`font-mono text-[11px] tnum ${
                           item.daysOverdue > 0
                             ? "text-[#c63749]"
-                            : "text-[#1b1d21]/55 dark:text-slate-400"
+                            : "text-[#150f2b]/55 dark:text-slate-400"
                         }`}
                       >
                         {item.daysOverdue > 0 ? `${item.daysOverdue}d` : "al día"}
@@ -632,32 +632,32 @@ export default function HomeDashboard() {
         </section>
 
         <section className="xl:col-span-5 space-y-6">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
             <CardHeader title="Cuentas por cobrar" note="más recientes" />
             {arTop.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-[#1b1d21]/55 dark:text-slate-400 text-center">
+              <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
                 Todo cobrado: no hay cuentas abiertas.
               </p>
             ) : (
-              <ul className="divide-y divide-[#1b1d21]/12 dark:divide-white/10">
+              <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
                 {arTop.map((item) => (
                   <li key={item.id} className="px-5 py-3 flex items-center gap-3">
-                    <span className="font-mono text-[12px] tnum text-[#1b1d21]/75 dark:text-slate-300 w-24 shrink-0">
+                    <span className="font-mono text-[12px] tnum text-[#150f2b]/75 dark:text-slate-300 w-24 shrink-0">
                       {item.saleNumber}
                     </span>
-                    <span className="flex-1 min-w-0 text-[13px] truncate text-[#1b1d21] dark:text-slate-100">
+                    <span className="flex-1 min-w-0 text-[13px] truncate text-[#150f2b] dark:text-slate-100">
                       {item.client?.name ?? "Sin cliente"}
                     </span>
                     <span
                       className={`font-mono text-[11px] tnum ${
                         item.daysOverdue > 0
                           ? "text-[#c63749]"
-                          : "text-[#1b1d21]/55 dark:text-slate-400"
+                          : "text-[#150f2b]/55 dark:text-slate-400"
                       }`}
                     >
                       {item.daysOverdue > 0 ? `${item.daysOverdue}d` : "al día"}
                     </span>
-                    <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#1b1d21] dark:text-slate-100">
+                    <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#150f2b] dark:text-slate-100">
                       {usd(item.totalUSD)}
                     </span>
                   </li>
@@ -667,14 +667,14 @@ export default function HomeDashboard() {
           </div>
 
           {hasOrders ? (
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#1b1d21]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
             <CardHeader title="Pedidos" note="recientes" />
             {recentOrders.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-[#1b1d21]/55 dark:text-slate-400 text-center">
+              <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
                 Sin pedidos todavía.
               </p>
             ) : (
-              <ul className="divide-y divide-[#1b1d21]/12 dark:divide-white/10">
+              <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
                 {recentOrders.map((order) => {
                   const status =
                     ORDER_STATUS[order.status] ?? ORDER_STATUS.PENDING;
@@ -683,10 +683,10 @@ export default function HomeDashboard() {
                       key={order.id}
                       className="px-5 py-3 flex items-center gap-3"
                     >
-                      <span className="font-mono text-[12px] tnum text-[#1b1d21]/75 dark:text-slate-300 w-24 shrink-0">
+                      <span className="font-mono text-[12px] tnum text-[#150f2b]/75 dark:text-slate-300 w-24 shrink-0">
                         {order.orderNumber}
                       </span>
-                      <span className="flex-1 min-w-0 text-[13px] truncate text-[#1b1d21] dark:text-slate-100">
+                      <span className="flex-1 min-w-0 text-[13px] truncate text-[#150f2b] dark:text-slate-100">
                         {order.customerName}
                       </span>
                       <span
@@ -694,7 +694,7 @@ export default function HomeDashboard() {
                       >
                         {status.label}
                       </span>
-                      <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#1b1d21] dark:text-slate-100">
+                      <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#150f2b] dark:text-slate-100">
                         {usd(Number(order.totalUSD))}
                       </span>
                     </li>
@@ -728,14 +728,14 @@ function DualHeatGrid({ heat }: { heat: StudioWeekHeat }) {
             {heat.weekdays.map((day) => (
               <span
                 key={day}
-                className="text-center font-mono text-[10px] text-[#1b1d21]/55 dark:text-slate-400 pb-1"
+                className="text-center font-mono text-[10px] text-[#150f2b]/55 dark:text-slate-400 pb-1"
               >
                 {day}
               </span>
             ))}
             {heat.sales.map((row, weekIdx) => (
               <Fragment key={heat.labels[weekIdx]}>
-                <span className="flex items-center justify-end pr-2 font-mono text-[10px] text-[#1b1d21]/55 dark:text-slate-400">
+                <span className="flex items-center justify-end pr-2 font-mono text-[10px] text-[#150f2b]/55 dark:text-slate-400">
                   {heat.labels[weekIdx]}
                 </span>
                 {row.map((salesCount, dayIdx) => {
@@ -744,7 +744,7 @@ function DualHeatGrid({ heat }: { heat: StudioWeekHeat }) {
                     return (
                       <div
                         key={dayIdx}
-                        className="h-9 rounded-[3px] border border-dashed border-[#1b1d21]/10 dark:border-white/10"
+                        className="h-9 rounded-[3px] border border-dashed border-[#150f2b]/10 dark:border-white/10"
                       />
                     );
                   }
@@ -789,12 +789,12 @@ function DualHeatGrid({ heat }: { heat: StudioWeekHeat }) {
         </div>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#1b1d21]/12 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 pt-4 border-t border-[#150f2b]/12 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <HeatLegend color="79,70,229" label="Ventas" max={heat.maxSales} />
           <HeatLegend color="139,92,246" label="Agenda" max={heat.maxAgenda} />
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1b1d21]/55 dark:text-slate-400">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#150f2b]/55 dark:text-slate-400">
           mitad azul + mitad violeta = ambas
         </span>
       </div>
@@ -813,7 +813,7 @@ function HeatLegend({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1b1d21]/65 dark:text-slate-400">
+      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#150f2b]/65 dark:text-slate-400">
         {label}
       </span>
       <div className="flex">
@@ -825,7 +825,7 @@ function HeatLegend({
           />
         ))}
       </div>
-      <span className="font-mono text-[10px] text-[#1b1d21]/65 dark:text-slate-400">
+      <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400">
         {max}
       </span>
     </div>

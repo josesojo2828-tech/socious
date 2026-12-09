@@ -157,7 +157,7 @@ export default function AdminOrganizationsPage() {
         />
         <div className={`rounded-2xl px-6 py-10 text-center ${GLASS}`}>
           <Building2 className="mx-auto h-8 w-8 text-slate-400" aria-hidden />
-          <p className="mt-3 font-semibold text-[#111018] dark:text-slate-100">
+          <p className="mt-3 font-semibold text-[#0f0a26] dark:text-slate-100">
             Solo roles globales
           </p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -194,7 +194,7 @@ export default function AdminOrganizationsPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Organizaciones
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -235,7 +235,7 @@ export default function AdminOrganizationsPage() {
                   const busy = togglingId === org.id;
                   return (
                     <tr key={org.id} className={TABLE_ROW}>
-                      <td className="px-4 py-2.5 font-medium text-[#111018] dark:text-slate-100">
+                      <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                         <span className="inline-flex items-center gap-2">
                           <Building2 className="h-4 w-4 text-slate-400" aria-hidden />
                           {org.name}
@@ -266,7 +266,7 @@ export default function AdminOrganizationsPage() {
                               <span
                                 key={chip.id}
                                 title="Módulo activo (solo lectura)"
-                                className="inline-flex rounded-full border border-[#1a2a46]/15 bg-[#1a2a46]/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#1a2a46]/70 dark:border-white/15 dark:bg-white/5 dark:text-slate-300"
+                                className="inline-flex rounded-full border border-[#261a66]/15 bg-[#261a66]/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#261a66]/70 dark:border-white/15 dark:bg-white/5 dark:text-slate-300"
                               >
                                 {chip.moduleKey}
                               </span>
@@ -285,7 +285,7 @@ export default function AdminOrganizationsPage() {
                             onClick={() => void toggleBranches(org)}
                             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
                               branchesOn
-                                ? "bg-[#b2944a]"
+                                ? "bg-[#ef5f18]"
                                 : "bg-slate-300 dark:bg-slate-700"
                             }`}
                           >

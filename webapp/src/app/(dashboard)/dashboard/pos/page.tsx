@@ -135,7 +135,7 @@ function apiMessage(error: unknown, fallback: string): string {
 const DOT = (
   <span
     aria-hidden
-    className="inline-block w-[3px] h-[3px] rounded-full bg-[#b2944a] mx-2.5 align-middle"
+    className="inline-block w-[3px] h-[3px] rounded-full bg-[#ef5f18] mx-2.5 align-middle"
   />
 );
 
@@ -950,10 +950,10 @@ export default function PosPage() {
               title="Hora local"
             >
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
               </span>
-              <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {clockTime}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -979,8 +979,8 @@ export default function PosPage() {
                     aria-pressed={kind === value}
                     className={
                       kind === value
-                        ? "rounded-full bg-[#1a2a46] px-3.5 py-1.5 text-xs font-semibold text-[#f0ede4]"
-                        : "rounded-full border border-[#1a2a46]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        ? "rounded-full bg-[#261a66] px-3.5 py-1.5 text-xs font-semibold text-[#e5e8ef]"
+                        : "rounded-full border border-[#261a66]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                     }
                   >
                     {PRODUCT_KIND_LABELS[value]}
@@ -998,7 +998,7 @@ export default function PosPage() {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="text-[11px] uppercase tracking-[0.16em] text-[#b2944a] font-semibold hover:underline"
+                  className="text-[11px] uppercase tracking-[0.16em] text-[#ef5f18] font-semibold hover:underline"
                 >
                   Limpiar búsqueda
                 </button>
@@ -1025,7 +1025,7 @@ export default function PosPage() {
                   onClick={() => handleSelectProduct(product)}
                   className={`group text-left rounded-2xl p-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(26,42,70,0.25)] ${GLASS}`}
                 >
-                  <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#1a2a46]/5 dark:bg-slate-800 mb-3 relative flex items-center justify-center">
+                  <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#261a66]/5 dark:bg-slate-800 mb-3 relative flex items-center justify-center">
                     {(() => {
                       const cover = product.images?.[0]?.key
                         ? publicFileUrl(product.images[0].key)
@@ -1039,16 +1039,16 @@ export default function PosPage() {
                         />
                       ) : null;
                     })() || (
-                      <span className="text-3xl font-semibold text-[#1a2a46]/30 dark:text-[#f0ede4]/30">
+                      <span className="text-3xl font-semibold text-[#261a66]/30 dark:text-[#e5e8ef]/30">
                         {product.name.trim().charAt(0).toUpperCase() || "?"}
                       </span>
                     )}
                     {!out ? (
-                      <span className="absolute top-2 left-2 text-[9px] tracking-[0.16em] uppercase text-[#111018] bg-white/85 px-2 py-0.5 rounded-full font-medium">
+                      <span className="absolute top-2 left-2 text-[9px] tracking-[0.16em] uppercase text-[#0f0a26] bg-white/85 px-2 py-0.5 rounded-full font-medium">
                         {stockLabel}
                       </span>
                     ) : (
-                      <span className="absolute top-2 left-2 text-[9px] tracking-[0.16em] uppercase text-white bg-[#c87878] px-2 py-0.5 rounded-full font-medium">
+                      <span className="absolute top-2 left-2 text-[9px] tracking-[0.16em] uppercase text-white bg-[#d9544f] px-2 py-0.5 rounded-full font-medium">
                         Sin stock
                       </span>
                     )}
@@ -1066,11 +1066,11 @@ export default function PosPage() {
                       <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                         {product.sku}
                       </div>
-                      <p className="text-[15px] font-semibold leading-tight text-[#111018] dark:text-slate-100 truncate">
+                      <p className="text-[15px] font-semibold leading-tight text-[#0f0a26] dark:text-slate-100 truncate">
                         {product.name}
                       </p>
                     </div>
-                    <div className="font-mono text-[13px] tabular-nums text-[#111018] dark:text-slate-100 whitespace-nowrap">
+                    <div className="font-mono text-[13px] tabular-nums text-[#0f0a26] dark:text-slate-100 whitespace-nowrap">
                       ${Number(product.salePriceUSD).toFixed(2)}
                     </div>
                   </div>
@@ -1095,7 +1095,7 @@ export default function PosPage() {
                   Venta en curso · {cart.length} artículo
                   {cart.length === 1 ? "" : "s"}
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#111018] dark:text-slate-50">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#0f0a26] dark:text-slate-50">
                   Carrito
                 </h2>
               </div>
@@ -1112,8 +1112,8 @@ export default function PosPage() {
             </div>
 
             {/* chip de cliente */}
-            <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl border border-[#b2944a]/40 bg-[#b2944a]/6">
-              <div className="w-9 h-9 rounded-full bg-[#1a2a46] text-[#f0ede4] flex items-center justify-center text-sm font-semibold shrink-0">
+            <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl border border-[#ef5f18]/40 bg-[#ef5f18]/6">
+              <div className="w-9 h-9 rounded-full bg-[#261a66] text-[#e5e8ef] flex items-center justify-center text-sm font-semibold shrink-0">
                 {(clients.find((client) => client.id === clientId)?.name ??
                   "?")
                   .charAt(0)
@@ -1122,7 +1122,7 @@ export default function PosPage() {
               <select
                 value={clientId}
                 onChange={(event) => setClientId(event.target.value)}
-                className="flex-1 min-w-0 bg-transparent text-sm text-[#111018] dark:text-slate-100 outline-none cursor-pointer"
+                className="flex-1 min-w-0 bg-transparent text-sm text-[#0f0a26] dark:text-slate-100 outline-none cursor-pointer"
               >
                 <option value="">Venta sin cliente</option>
                 {clients.map((client) => (
@@ -1134,7 +1134,7 @@ export default function PosPage() {
               <button
                 type="button"
                 onClick={openClientCreate}
-                className="shrink-0 rounded-full border border-[#b2944a]/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8e7538] transition-colors hover:bg-[#b2944a]/10 dark:text-[#d8bd7a]"
+                className="shrink-0 rounded-full border border-[#ef5f18]/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#c24a10] transition-colors hover:bg-[#ef5f18]/10 dark:text-[#d8bd7a]"
               >
                 Nuevo cliente
               </button>
@@ -1157,7 +1157,7 @@ export default function PosPage() {
                       key={`${line.productId}:${line.presentationId ?? ""}`}
                       className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-white/50 dark:hover:bg-white/5 transition-colors"
                     >
-                      <div className="relative w-10 h-10 rounded-xl bg-[#1a2a46] text-[#f0ede4] flex items-center justify-center text-sm font-semibold shrink-0">
+                      <div className="relative w-10 h-10 rounded-xl bg-[#261a66] text-[#e5e8ef] flex items-center justify-center text-sm font-semibold shrink-0">
                         {line.productName.trim().charAt(0).toUpperCase() || "?"}
                         {lineColor ? (
                           <span
@@ -1168,7 +1168,7 @@ export default function PosPage() {
                         ) : null}
                       </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] leading-tight text-[#111018] dark:text-slate-100 truncate">
+                      <p className="text-[13px] leading-tight text-[#0f0a26] dark:text-slate-100 truncate">
                         {line.productName}
                       </p>
                       <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
@@ -1180,7 +1180,7 @@ export default function PosPage() {
                       <button
                         type="button"
                         aria-label="Restar"
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#1a2a46] dark:text-slate-200 hover:bg-[#1a2a46]/10 transition-colors"
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#261a66] dark:text-slate-200 hover:bg-[#261a66]/10 transition-colors"
                         onClick={() =>
                           setCart((current) =>
                             changeQuantity(
@@ -1254,7 +1254,7 @@ export default function PosPage() {
                               }
                             }}
                             aria-label={`Cantidad de ${line.productName}`}
-                            className="w-16 bg-transparent text-center font-mono text-xs tabular-nums text-[#111018] dark:text-slate-100 focus:outline-none"
+                            className="w-16 bg-transparent text-center font-mono text-xs tabular-nums text-[#0f0a26] dark:text-slate-100 focus:outline-none"
                           />
                         );
                       })()}
@@ -1266,7 +1266,7 @@ export default function PosPage() {
                       <button
                         type="button"
                         aria-label="Sumar"
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#1a2a46] dark:text-slate-200 hover:bg-[#1a2a46]/10 transition-colors"
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#261a66] dark:text-slate-200 hover:bg-[#261a66]/10 transition-colors"
                         onClick={() =>
                           setCart((current) =>
                             changeQuantity(
@@ -1281,7 +1281,7 @@ export default function PosPage() {
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <span className="font-mono text-xs tabular-nums font-medium text-[#111018] dark:text-slate-100 w-16 text-right">
+                    <span className="font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100 w-16 text-right">
                       ${lineTotal(line).toFixed(2)}
                     </span>
                     <button
@@ -1307,12 +1307,12 @@ export default function PosPage() {
             )}
 
             {/* totales */}
-            <div className="mt-4 pt-4 border-t border-[#1a2a46]/12 dark:border-white/10 space-y-1.5">
+            <div className="mt-4 pt-4 border-t border-[#261a66]/12 dark:border-white/10 space-y-1.5">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-slate-500 dark:text-slate-400">
                   Subtotal
                 </span>
-                <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                   ${totals.subtotalUSD.toFixed(2)}
                 </span>
               </div>
@@ -1320,17 +1320,17 @@ export default function PosPage() {
                 <span className="text-slate-500 dark:text-slate-400">
                   Impuestos
                 </span>
-                <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                   ${totals.taxUSD.toFixed(2)}
                 </span>
               </div>
-              <div className="flex items-end justify-between pt-2 border-t border-[#1a2a46]/12 dark:border-white/10">
+              <div className="flex items-end justify-between pt-2 border-t border-[#261a66]/12 dark:border-white/10">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
                     Total
                   </div>
                 </div>
-                <div className="font-mono text-2xl leading-none tabular-nums text-[#111018] dark:text-slate-50">
+                <div className="font-mono text-2xl leading-none tabular-nums text-[#0f0a26] dark:text-slate-50">
                   ${totals.totalUSD.toFixed(2)}
                 </div>
               </div>
@@ -1363,8 +1363,8 @@ export default function PosPage() {
                   onClick={() => setMode(key)}
                   className={
                     mode === key
-                      ? "flex-1 h-9 rounded-full bg-[#1a2a46] text-[#f0ede4] text-xs font-semibold tracking-wide transition-colors"
-                      : "flex-1 h-9 rounded-full text-xs font-medium text-[#1a2a46]/70 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
+                      ? "flex-1 h-9 rounded-full bg-[#261a66] text-[#e5e8ef] text-xs font-semibold tracking-wide transition-colors"
+                      : "flex-1 h-9 rounded-full text-xs font-medium text-[#261a66]/70 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
                   }
                 >
                   {label}
@@ -1382,7 +1382,7 @@ export default function PosPage() {
               ) : null}
 
               {mode === "credit" ? (
-                <div className="space-y-2 rounded-xl border border-[#b2944a]/40 bg-[#b2944a]/8 p-3">
+                <div className="space-y-2 rounded-xl border border-[#ef5f18]/40 bg-[#ef5f18]/8 p-3">
                   <label className="block text-xs text-slate-500 dark:text-slate-400">
                     Pago inicial ahora (opcional)
                     <DecimalInput
@@ -1391,15 +1391,15 @@ export default function PosPage() {
                       value={creditInitial}
                       onValueChange={setCreditInitial}
                       placeholder="0 = todo a crédito"
-                      className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
                     />
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#8e7538] dark:text-[#d8bd7a]">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#c24a10] dark:text-[#d8bd7a]">
                     <input
                       type="checkbox"
                       checked={isCashea}
                       onChange={(event) => setIsCashea(event.target.checked)}
-                      className="h-4 w-4 accent-[#b2944a]"
+                      className="h-4 w-4 accent-[#ef5f18]"
                     />
                     <CasheaLogo size="sm" />
                     Venta con Cashea
@@ -1421,7 +1421,7 @@ export default function PosPage() {
                               ),
                             )
                           }
-                          className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
+                          className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
                         />
                       </label>
                       <label className="block text-xs text-slate-500 dark:text-slate-400">
@@ -1432,12 +1432,12 @@ export default function PosPage() {
                           onChange={(event) =>
                             setCasheaFirstDueDate(event.target.value)
                           }
-                          className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-sm"
+                          className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-sm"
                         />
                       </label>
                       {casheaEntries.length > 0 ? (
                         <div>
-                          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8e7538]">
+                          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c24a10]">
                             <CasheaLogo size="sm" />
                             Cuotas que paga Cashea
                           </p>
@@ -1478,7 +1478,7 @@ export default function PosPage() {
                               event.target.value as TenantSettings["credit"]["cadence"],
                             )
                           }
-                          className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-sm"
+                          className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-sm"
                         >
                           {(
                             Object.keys(CREDIT_CADENCE_LABELS) as Array<
@@ -1503,7 +1503,7 @@ export default function PosPage() {
                             onChange={(event) =>
                               setCreditDays(Number(event.target.value) || 15)
                             }
-                            className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
+                            className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
                           />
                         </label>
                       ) : null}
@@ -1518,13 +1518,13 @@ export default function PosPage() {
                             onChange={(event) =>
                               setCreditMonthlyDay(Number(event.target.value) || 1)
                             }
-                            className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
+                            className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm tabular-nums"
                           />
                         </label>
                       ) : null}
                       {schedule.length > 0 ? (
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8e7538]">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c24a10]">
                             Cómo caen los pagos
                           </p>
                           <ul className="mt-1.5 space-y-1">
@@ -1567,7 +1567,7 @@ export default function PosPage() {
                   <select
                     value={methodCode}
                     onChange={(event) => handleMethodChange(event.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
                   >
                     {methods.map((method) => (
                       <option key={method.code} value={method.code}>
@@ -1595,17 +1595,17 @@ export default function PosPage() {
               ) : null}
 
               {mode === "now" && methodCode === "CASHEA" ? (
-                <div className="space-y-3 rounded-2xl border border-[#b2944a]/40 bg-[#b2944a]/8 p-4">
-                  <div className="flex items-center justify-between border-b border-[#b2944a]/20 pb-2">
+                <div className="space-y-3 rounded-2xl border border-[#ef5f18]/40 bg-[#ef5f18]/8 p-4">
+                  <div className="flex items-center justify-between border-b border-[#ef5f18]/20 pb-2">
                     <div className="flex items-center gap-1.5">
                       <CasheaLogo size="sm" />
-                      <span className="text-xs font-bold text-[#8e7538] dark:text-[#d8bd7a]">
+                      <span className="text-xs font-bold text-[#c24a10] dark:text-[#d8bd7a]">
                         Venta con Cashea (BNPL)
                       </span>
                     </div>
                     <Link
                       href="/dashboard/configuracion"
-                      className="text-[10px] font-semibold text-[#b2944a] hover:underline"
+                      className="text-[10px] font-semibold text-[#ef5f18] hover:underline"
                     >
                       {casheaConfig.allianceType === "EXPRESS"
                         ? "Aliado Express"
@@ -1619,7 +1619,7 @@ export default function PosPage() {
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Inicial del cliente (en caja)
                       </label>
-                      <span className="font-mono text-xs font-bold text-[#b2944a]">
+                      <span className="font-mono text-xs font-bold text-[#ef5f18]">
                         ${Number(casheaInitialAmount || 0).toFixed(2)} USD
                       </span>
                     </div>
@@ -1638,8 +1638,8 @@ export default function PosPage() {
                           }}
                           className={`flex-1 rounded-lg border py-1 text-[11px] font-semibold transition-colors ${
                             casheaDownPercent === pct
-                              ? "border-[#b2944a] bg-[#b2944a] text-white"
-                              : "border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-900 text-slate-700 dark:text-slate-300"
+                              ? "border-[#ef5f18] bg-[#ef5f18] text-white"
+                              : "border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-900 text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {pct}%
@@ -1657,7 +1657,7 @@ export default function PosPage() {
                           setCasheaDownPercent(0);
                         }}
                         placeholder="Monto inicial en USD"
-                        className="w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm"
+                        className="w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 font-mono text-sm"
                       />
                     </div>
                   </div>
@@ -1671,7 +1671,7 @@ export default function PosPage() {
                         onChange={(e) =>
                           setCasheaInitialMethodCode(e.target.value)
                         }
-                        className="mt-1 w-full rounded-lg border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+                        className="mt-1 w-full rounded-lg border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100"
                       >
                         {methods
                           .filter((m) => m.code !== "CASHEA")
@@ -1698,7 +1698,7 @@ export default function PosPage() {
                   <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/60">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
                       <p className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-                        <Coins className="h-3.5 w-3.5 text-[#b2944a]" />
+                        <Coins className="h-3.5 w-3.5 text-[#ef5f18]" />
                         Cómo te caerá el dinero:
                       </p>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -1797,7 +1797,7 @@ export default function PosPage() {
                 <div className={mode !== "now" ? "hidden" : ""}>
                   <label className="block text-xs text-slate-500 dark:text-slate-400">
                     Monto cobrado
-                    <span className="ml-1 font-semibold text-[#b2944a]">
+                    <span className="ml-1 font-semibold text-[#ef5f18]">
                       ({currency})
                     </span>
                     <DecimalInput
@@ -1805,7 +1805,7 @@ export default function PosPage() {
                       allowEmpty
                       value={amount}
                       onValueChange={setAmount}
-                      className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-lg tabular-nums"
+                      className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-lg tabular-nums"
                     />
                     <AmountEquivalents
                       amount={Number(amount)}
@@ -1824,7 +1824,7 @@ export default function PosPage() {
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
                   placeholder="Referencia, aclaración…"
-                  className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
                 />
               </label>
 

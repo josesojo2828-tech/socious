@@ -101,8 +101,8 @@ describe("product-form (S7)", () => {
     });
 
     it("passes the color through trimmed (S6)", () => {
-      expect(buildProductPayload(form({ color: "  #c87878 " }), "create").color)
-        .toBe("#c87878");
+      expect(buildProductPayload(form({ color: "  #d9544f " }), "create").color)
+        .toBe("#d9544f");
     });
 
     it("sends color as null when the form leaves it empty (S6)", () => {
@@ -262,7 +262,7 @@ describe("product-form (S7)", () => {
     });
 
     it("maps the stored color, or empty when the product has none (S6)", () => {
-      expect(toForm(product({ color: "#1a2a46" })).color).toBe("#1a2a46");
+      expect(toForm(product({ color: "#261a66" })).color).toBe("#261a66");
       expect(toForm(product()).color).toBe("");
     });
 

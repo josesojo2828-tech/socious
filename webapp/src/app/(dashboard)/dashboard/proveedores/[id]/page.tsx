@@ -74,7 +74,7 @@ function IdentityRow({
         <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
           {label}
         </p>
-        <p className="text-sm text-[#111018] dark:text-slate-100 break-words">
+        <p className="text-sm text-[#0f0a26] dark:text-slate-100 break-words">
           {value}
         </p>
       </div>
@@ -424,7 +424,7 @@ export default function SupplierDetailPage() {
         <InternalLink
           href="/dashboard/proveedores"
           variant="hover"
-          className="text-sm text-slate-500 hover:text-[#111018] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
+          className="text-sm text-slate-500 hover:text-[#0f0a26] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={16} />
           Volver a proveedores
@@ -447,11 +447,11 @@ export default function SupplierDetailPage() {
           <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
             <div className={`rounded-xl ${CARD}`}>
               <div className={CARD_HEADER}>
-                <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+                <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Datos de contacto
                 </h3>
               </div>
-              <div className="px-5 py-2 divide-y divide-[#1a2a46]/8 dark:divide-white/5">
+              <div className="px-5 py-2 divide-y divide-[#261a66]/8 dark:divide-white/5">
                 <IdentityRow
                   icon={<User className="h-4 w-4" />}
                   label="Contacto"
@@ -474,7 +474,7 @@ export default function SupplierDetailPage() {
                 />
               </div>
               {supplier.notes ? (
-                <div className="px-5 py-3 border-t border-[#1b1d21]/12 dark:border-white/10">
+                <div className="px-5 py-3 border-t border-[#150f2b]/12 dark:border-white/10">
                   <IdentityRow
                     icon={<StickyNote className="h-4 w-4" />}
                     label="Notas"
@@ -486,7 +486,7 @@ export default function SupplierDetailPage() {
 
             <div className={`rounded-xl ${CARD}`}>
               <div className={CARD_HEADER}>
-                <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+                <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Cuenta por pagar
                 </h3>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -499,7 +499,7 @@ export default function SupplierDetailPage() {
                     <span className="text-slate-500 dark:text-slate-400">
                       Total comprado
                     </span>
-                    <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {formatMoneyUSD(Number(balance.totalUSD))}
                     </span>
                   </div>
@@ -507,12 +507,12 @@ export default function SupplierDetailPage() {
                     <span className="text-slate-500 dark:text-slate-400">
                       Pagado
                     </span>
-                    <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {formatMoneyUSD(Number(balance.paidUSD))}
                     </span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-2">
-                    <span className="font-medium text-[#111018] dark:text-slate-100">
+                  <div className="flex items-baseline justify-between gap-3 border-t border-[#261a66]/10 dark:border-white/10 pt-2">
+                    <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                       Pendiente
                     </span>
                     <span className="font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
@@ -546,7 +546,7 @@ export default function SupplierDetailPage() {
       content: (
         <div className={`rounded-3xl p-6 ${GLASS}`}>
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-50">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-50">
               Productos que provee
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -560,14 +560,14 @@ export default function SupplierDetailPage() {
               del catálogo de abajo los que te provee.
             </p>
           ) : (
-            <ul className="mb-4 divide-y divide-[#1b1d21]/10 dark:divide-white/10">
+            <ul className="mb-4 divide-y divide-[#150f2b]/10 dark:divide-white/10">
               {supplied.map((product) => (
                 <li
                   key={product.id}
                   className="flex items-center justify-between gap-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#111018] dark:text-slate-100 truncate">
+                    <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100 truncate">
                       {product.name}
                     </p>
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -588,9 +588,9 @@ export default function SupplierDetailPage() {
             </ul>
           )}
 
-          <div className="border-t border-[#1a2a46]/10 dark:border-white/10 pt-4 space-y-3">
+          <div className="border-t border-[#261a66]/10 dark:border-white/10 pt-4 space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+              <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
                 Productos del catálogo
               </p>
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -612,7 +612,7 @@ export default function SupplierDetailPage() {
                   placeholder="Buscar producto por nombre o SKU…"
                   className={`${INPUT}`}
                 />
-                <ul className="max-h-64 overflow-y-auto rounded-xl border border-[#1a2a46]/10 dark:border-white/10 divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+                <ul className="max-h-64 overflow-y-auto rounded-xl border border-[#261a66]/10 dark:border-white/10 divide-y divide-[#150f2b]/8 dark:divide-white/5">
                   {candidates
                     .filter((product) => {
                       const term = linkQuery.trim().toLowerCase();
@@ -628,7 +628,7 @@ export default function SupplierDetailPage() {
                       >
                         <input
                           type="checkbox"
-                          className="accent-[#b2944a]"
+                          className="accent-[#ef5f18]"
                           checked={linkSelection.includes(product.id)}
                           onChange={(event) =>
                             setLinkSelection((current) =>
@@ -638,7 +638,7 @@ export default function SupplierDetailPage() {
                             )
                           }
                         />
-                        <span className="flex-1 min-w-0 text-sm text-[#111018] dark:text-slate-100 truncate">
+                        <span className="flex-1 min-w-0 text-sm text-[#0f0a26] dark:text-slate-100 truncate">
                           {product.name}
                         </span>
                         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
@@ -674,7 +674,7 @@ export default function SupplierDetailPage() {
           <div className={`rounded-2xl p-5 space-y-4 ${CARD}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#111018] dark:text-slate-100">
+                <h2 className="text-base font-semibold text-[#0f0a26] dark:text-slate-100">
                   Registrar ingreso
                 </h2>
                 <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -794,7 +794,7 @@ export default function SupplierDetailPage() {
                   <button
                     type="button"
                     onClick={addIncomeLine}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#c24a10] hover:underline dark:text-[#ffb594]"
                   >
                     <Plus className="h-4 w-4" /> Agregar línea
                   </button>
@@ -806,17 +806,17 @@ export default function SupplierDetailPage() {
                   </p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-3">
-                  <label className="flex items-center gap-2 text-sm text-[#111018] dark:text-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#261a66]/10 dark:border-white/10 pt-3">
+                  <label className="flex items-center gap-2 text-sm text-[#0f0a26] dark:text-slate-100">
                     <input
                       type="checkbox"
                       checked={receiveNow}
                       onChange={(event) => setReceiveNow(event.target.checked)}
-                      className="h-4 w-4 rounded border-[#1a2a46]/30"
+                      className="h-4 w-4 rounded border-[#261a66]/30"
                     />
                     Sumar al inventario ahora
                   </label>
-                  <p className="font-mono text-base font-semibold text-[#111018] dark:text-slate-100">
+                  <p className="font-mono text-base font-semibold text-[#0f0a26] dark:text-slate-100">
                     Total: {formatMoneyUSD(incomeTotal)}
                   </p>
                 </div>
@@ -852,7 +852,7 @@ export default function SupplierDetailPage() {
 
           <div className={`rounded-2xl overflow-hidden ${CARD}`}>
             <div className={CARD_HEADER}>
-              <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                 Compras e ingresos
               </h2>
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -871,7 +871,7 @@ export default function SupplierDetailPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#1b1d21]/12 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <tr className="border-b border-[#150f2b]/12 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 dark:text-slate-400">
                       <th scope="col" className="px-4 py-2.5 text-left font-medium">
                         Número
                       </th>
@@ -893,9 +893,9 @@ export default function SupplierDetailPage() {
                     {purchases.map((purchase) => (
                       <tr
                         key={purchase.id}
-                        className="border-b border-[#1b1d21]/8 last:border-0 dark:border-white/5"
+                        className="border-b border-[#150f2b]/8 last:border-0 dark:border-white/5"
                       >
-                        <td className="px-4 py-2.5 font-medium text-[#111018] dark:text-slate-100">
+                        <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                           {purchase.purchaseNumber}
                         </td>
                         <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -903,7 +903,7 @@ export default function SupplierDetailPage() {
                             "es-VE",
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                        <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                           {formatMoneyUSD(Number(purchase.totalUSD))}
                         </td>
                         <td className="px-4 py-2.5">

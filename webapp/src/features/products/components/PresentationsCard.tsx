@@ -284,7 +284,7 @@ export function PresentationsCard({
                   {rows.map((row) => (
                     <tr key={row.id} className={TABLE_ROW}>
                       <td className="px-3 py-2.5">
-                        <span className="block font-medium text-[#111018] dark:text-slate-100">
+                        <span className="block font-medium text-[#0f0a26] dark:text-slate-100">
                           {row.name}
                         </span>
                         {row.sku ? (
@@ -340,7 +340,7 @@ export function PresentationsCard({
                             {(row.images ?? []).map((image) => (
                               <span
                                 key={image.id}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#1b1d21]/12 bg-white/70 py-0.5 pl-0.5 pr-1 dark:border-white/10 dark:bg-slate-950/40"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#150f2b]/12 bg-white/70 py-0.5 pl-0.5 pr-1 dark:border-white/10 dark:bg-slate-950/40"
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
@@ -367,7 +367,7 @@ export function PresentationsCard({
                               row.images?.length ?? 0,
                               imageLimit,
                             ) ? (
-                              <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-dashed border-[#1a2a46]/25 px-2 py-1 text-[11px] text-slate-500 transition-colors hover:border-[#b2944a] hover:text-[#b2944a] dark:border-white/20 dark:text-slate-400">
+                              <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-dashed border-[#261a66]/25 px-2 py-1 text-[11px] text-slate-500 transition-colors hover:border-[#ef5f18] hover:text-[#ef5f18] dark:border-white/20 dark:text-slate-400">
                                 <input
                                   type="file"
                                   accept="image/png,image/jpeg,image/jpg,image/webp"
@@ -399,7 +399,7 @@ export function PresentationsCard({
                             type="button"
                             aria-label={`Editar ${row.name}`}
                             onClick={() => openForm(row)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:text-[#b2944a]"
+                            className="rounded-lg p-1.5 text-slate-400 hover:text-[#ef5f18]"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>

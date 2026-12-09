@@ -133,7 +133,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.firstName || item.lastName ? `${item.firstName ?? ''} ${item.lastName ?? ''}` : 'Sin nombre'}
           </td>
           <td className="px-6 py-4 font-mono text-slate-500 dark:text-slate-400">@{item.username || 'n/a'}</td>
@@ -166,7 +166,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.plan?.name || 'Plan básico'}
           </td>
           <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -205,10 +205,10 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
             {item.referenceCode || 'n/a'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
             ${Number(item.amount || 0).toFixed(2)}
           </td>
           <td className="px-6 py-4">
@@ -244,7 +244,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] max-w-md truncate dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] max-w-md truncate dark:text-slate-100">
             {item.message}
           </td>
           <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
@@ -267,7 +267,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.user?.email || '-'}
           </td>
           <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
@@ -294,9 +294,9 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-semibold text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-semibold text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
-              <Shield size={14} className="text-[#b2944a]" />
+              <Shield size={14} className="text-[#ef5f18]" />
               {item.name || 'Sin nombre'}
             </div>
           </td>
@@ -326,7 +326,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.user?.email || item.userId || '-'}
           </td>
           <td className="px-6 py-4">
@@ -357,14 +357,14 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
-              <CreditCard size={14} className="text-[#b2944a]" />
+              <CreditCard size={14} className="text-[#ef5f18]" />
               {item.name || '-'}
             </div>
           </td>
           <td className="px-6 py-4">
-            <span className="inline-flex items-center rounded border border-[#1b1d21]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
+            <span className="inline-flex items-center rounded border border-[#150f2b]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
               {item.code || '-'}
             </span>
           </td>
@@ -392,9 +392,9 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
-              <FileText size={14} className="text-[#b2944a]" />
+              <FileText size={14} className="text-[#ef5f18]" />
               {item.key || '-'}
             </div>
           </td>
@@ -422,14 +422,14 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#111018] dark:text-slate-100">
+          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
-              <GraduationCap size={14} className="text-[#b2944a]" />
+              <GraduationCap size={14} className="text-[#ef5f18]" />
               {item.name || '-'}
             </div>
           </td>
           <td className="px-6 py-4">
-            <span className="inline-flex items-center rounded border border-[#1b1d21]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
+            <span className="inline-flex items-center rounded border border-[#150f2b]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
               {item.shortName || '-'}
             </span>
           </td>
@@ -716,7 +716,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
             <span className="truncate">{ensureString(config.title)}</span>
           </div>
           <h1 className={`${PAGE_TITLE} flex items-center gap-2 capitalize`}>
-            <Icon className="text-[#b2944a]" />
+            <Icon className="text-[#ef5f18]" />
             {ensureString(config.title)}
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{ensureString(config.description)}</p>
@@ -808,14 +808,14 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
 
         {/* FILTROS AVANZADOS DE USUARIOS */}
         {entity === "users" && (
-          <div className="border-t border-[#1a2a46]/10 dark:border-white/10 pt-4 space-y-4">
+          <div className="border-t border-[#261a66]/10 dark:border-white/10 pt-4 space-y-4">
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className={`${LABEL_SM} font-semibold uppercase tracking-wider`}>
                   Tipo de usuario
                 </span>
                 {permitNames.length > 0 ? (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8e7538] dark:text-[#d8c084]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c24a10] dark:text-[#ffb594]">
                     {permitNames.length} seleccionado(s)
                   </span>
                 ) : null}
@@ -844,7 +844,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                           active
                             ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-[var(--brand-accent-contrast)]"
-                            : "border-[#1a2a46]/15 bg-transparent text-[#1a2a46]/70 hover:border-[var(--brand-primary)]/60 hover:text-[#1a2a46] dark:border-white/15 dark:text-slate-300 dark:hover:text-slate-100"
+                            : "border-[#261a66]/15 bg-transparent text-[#261a66]/70 hover:border-[var(--brand-primary)]/60 hover:text-[#261a66] dark:border-white/15 dark:text-slate-300 dark:hover:text-slate-100"
                         }`}
                       >
                         {active ? <Check size={12} /> : null}
@@ -1034,7 +1034,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
 
         {/* PAGINACIÓN */}
         {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[#1b1d21]/12 px-6 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <div className="flex items-center justify-between border-t border-[#150f2b]/12 px-6 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
             <span className="font-mono tabular-nums">
               Mostrando {data.length} de {total} registros
             </span>
@@ -1042,17 +1042,17 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
               <button
                 onClick={handlePrevPage}
                 disabled={page === 1}
-                className="p-1.5 rounded-lg border border-[#1a2a46]/15 text-[#1a2a46]/70 hover:bg-[#1a2a46]/[0.05] disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                className="p-1.5 rounded-lg border border-[#261a66]/15 text-[#261a66]/70 hover:bg-[#261a66]/[0.05] disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="font-mono tabular-nums text-xs font-medium text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-xs font-medium text-[#0f0a26] dark:text-slate-100">
                 Página {page} de {totalPages}
               </span>
               <button
                 onClick={handleNextPage}
                 disabled={page === totalPages}
-                className="p-1.5 rounded-lg border border-[#1a2a46]/15 text-[#1a2a46]/70 hover:bg-[#1a2a46]/[0.05] disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                className="p-1.5 rounded-lg border border-[#261a66]/15 text-[#261a66]/70 hover:bg-[#261a66]/[0.05] disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
               >
                 <ChevronRight size={16} />
               </button>

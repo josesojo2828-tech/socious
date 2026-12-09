@@ -610,7 +610,7 @@ export default function NewPurchasePage() {
           className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm ${GLASS}`}
         >
           <div className="min-w-0">
-            <p className="text-[#111018] dark:text-slate-100">
+            <p className="text-[#0f0a26] dark:text-slate-100">
               Borrador guardado el{" "}
               <span className="font-medium">
                 {new Date(pendingDraft.savedAt).toLocaleString("es-VE", {
@@ -642,8 +642,8 @@ export default function NewPurchasePage() {
         {/* ===== 1 · Proveedor (S14 #1: el flujo empieza acá) ===== */}
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2a46] text-[10px] font-bold text-[#f0ede4] align-middle dark:bg-[#b2944a] dark:text-[#111018]">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#261a66] text-[10px] font-bold text-[#e5e8ef] align-middle dark:bg-[#ef5f18] dark:text-[#0f0a26]">
                 1
               </span>
               Proveedor
@@ -683,7 +683,7 @@ export default function NewPurchasePage() {
                 void toggleOnlySupplierProducts(event.target.checked)
               }
             />
-            <span className="text-sm text-[#111018] dark:text-slate-100">
+            <span className="text-sm text-[#0f0a26] dark:text-slate-100">
               Solo productos de este proveedor
             </span>
           </label>
@@ -692,8 +692,8 @@ export default function NewPurchasePage() {
         {/* ===== 2 · Productos y líneas (S14 #3 + #4) ===== */}
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2a46] text-[10px] font-bold text-[#f0ede4] align-middle dark:bg-[#b2944a] dark:text-[#111018]">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#261a66] text-[10px] font-bold text-[#e5e8ef] align-middle dark:bg-[#ef5f18] dark:text-[#0f0a26]">
                 2
               </span>
               Productos
@@ -702,7 +702,7 @@ export default function NewPurchasePage() {
               <button
                 type="button"
                 onClick={() => openCreateProduct()}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Crear producto
               </button>
@@ -714,7 +714,7 @@ export default function NewPurchasePage() {
 
           {!form.supplierId ? (
             /* Sin proveedor el catálogo queda inerte a propósito (S14 #1). */
-            <div className="rounded-xl border border-dashed border-[#1a2a46]/20 dark:border-white/15 px-4 py-8 text-center">
+            <div className="rounded-xl border border-dashed border-[#261a66]/20 dark:border-white/15 px-4 py-8 text-center">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Elegí un proveedor para ver sus productos.
               </p>
@@ -748,10 +748,10 @@ export default function NewPurchasePage() {
                       <button
                         type="button"
                         onClick={() => addCatalogProduct(product)}
-                        className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#1a2a46]/10 dark:border-white/10 px-3 py-2.5 text-left hover:border-[#b2944a]/60 hover:bg-[#b2944a]/5 transition-colors"
+                        className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#261a66]/10 dark:border-white/10 px-3 py-2.5 text-left hover:border-[#ef5f18]/60 hover:bg-[#ef5f18]/5 transition-colors"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-[#111018] dark:text-slate-100">
+                          <span className="block truncate text-sm font-medium text-[#0f0a26] dark:text-slate-100">
                             {product.name}
                           </span>
                           <span className="block font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -765,7 +765,7 @@ export default function NewPurchasePage() {
                           <span className="font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
                             stock {Number(product.stock)}
                           </span>
-                          <Plus className="h-3.5 w-3.5 text-[#b2944a]" />
+                          <Plus className="h-3.5 w-3.5 text-[#ef5f18]" />
                         </span>
                       </button>
                     </li>
@@ -775,15 +775,15 @@ export default function NewPurchasePage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-3 border-t border-[#1a2a46]/10 dark:border-white/10 pt-3">
-            <h3 className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+          <div className="flex items-center justify-between gap-3 border-t border-[#261a66]/10 dark:border-white/10 pt-3">
+            <h3 className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
               Líneas de la factura
             </h3>
             {!hasFreeLine ? (
               <button
                 type="button"
                 onClick={addFreeLine}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Agregar artículo libre
               </button>
@@ -802,7 +802,7 @@ export default function NewPurchasePage() {
                   <label className={LABEL_SM}>
                     {isCatalogLine ? "Producto (del catálogo)" : "Artículo libre"}
                     {isCatalogLine ? (
-                      <span className="mt-1 block rounded-lg border border-[#1a2a46]/10 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 px-3 py-2 text-sm text-[#111018] dark:text-slate-100 truncate">
+                      <span className="mt-1 block rounded-lg border border-[#261a66]/10 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100 truncate">
                         {line.productName}
                       </span>
                     ) : (
@@ -860,7 +860,7 @@ export default function NewPurchasePage() {
                         items: c.items.filter((_, i) => i !== index),
                       }))
                     }
-                    className="rounded-lg border border-[#1a2a46]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 disabled:opacity-40"
+                    className="rounded-lg border border-[#261a66]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 disabled:opacity-40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -869,7 +869,7 @@ export default function NewPurchasePage() {
                   <button
                     type="button"
                     onClick={() => openCreateProduct(index)}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#b2944a] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#ef5f18] hover:underline"
                   >
                     <Plus className="h-3 w-3" /> Crear producto con estos datos
                     y enlazarlo
@@ -883,8 +883,8 @@ export default function NewPurchasePage() {
         {/* ===== 3 · Pago (S3): pagada / inicial / crédito con fecha ===== */}
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2a46] text-[10px] font-bold text-[#f0ede4] align-middle dark:bg-[#b2944a] dark:text-[#111018]">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#261a66] text-[10px] font-bold text-[#e5e8ef] align-middle dark:bg-[#ef5f18] dark:text-[#0f0a26]">
                 3
               </span>
               Pago
@@ -894,7 +894,7 @@ export default function NewPurchasePage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1 rounded-full p-1 bg-white/60 dark:bg-white/5 border border-[#1a2a46]/10 dark:border-white/10 w-fit">
+          <div className="flex flex-wrap gap-1 rounded-full p-1 bg-white/60 dark:bg-white/5 border border-[#261a66]/10 dark:border-white/10 w-fit">
             {PAYMENT_MODES.map((mode) => (
               <button
                 key={mode}
@@ -904,8 +904,8 @@ export default function NewPurchasePage() {
                 }
                 className={
                   form.paymentMode === mode
-                    ? "h-9 px-4 rounded-full bg-[#1a2a46] text-[#f0ede4] text-xs font-semibold tracking-wide transition-colors dark:bg-[#b2944a] dark:text-[#111018]"
-                    : "h-9 px-4 rounded-full text-xs font-medium text-[#1a2a46]/70 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
+                    ? "h-9 px-4 rounded-full bg-[#261a66] text-[#e5e8ef] text-xs font-semibold tracking-wide transition-colors dark:bg-[#ef5f18] dark:text-[#0f0a26]"
+                    : "h-9 px-4 rounded-full text-xs font-medium text-[#261a66]/70 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
                 }
               >
                 {PURCHASE_PAYMENT_MODE_LABELS[mode]}
@@ -987,8 +987,8 @@ export default function NewPurchasePage() {
         {/* ===== 4 · Fechas, notas y factura (S14 #5) ===== */}
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2a46] text-[10px] font-bold text-[#f0ede4] align-middle dark:bg-[#b2944a] dark:text-[#111018]">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#261a66] text-[10px] font-bold text-[#e5e8ef] align-middle dark:bg-[#ef5f18] dark:text-[#0f0a26]">
                 4
               </span>
               Fechas, notas y factura
@@ -1047,9 +1047,9 @@ export default function NewPurchasePage() {
                 )}
               </button>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1a2a46]/12 dark:border-white/12 bg-white/60 dark:bg-white/5 px-3 py-2">
-                <span className="inline-flex min-w-0 items-center gap-2 text-sm text-[#111018] dark:text-slate-100">
-                  <Paperclip className="h-4 w-4 shrink-0 text-[#b2944a]" />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#261a66]/12 dark:border-white/12 bg-white/60 dark:bg-white/5 px-3 py-2">
+                <span className="inline-flex min-w-0 items-center gap-2 text-sm text-[#0f0a26] dark:text-slate-100">
+                  <Paperclip className="h-4 w-4 shrink-0 text-[#ef5f18]" />
                   <span className="truncate">
                     {invoiceUploading
                       ? "Reemplazando…"
@@ -1061,7 +1061,7 @@ export default function NewPurchasePage() {
                     type="button"
                     onClick={() => invoiceInputRef.current?.click()}
                     disabled={invoiceUploading}
-                    className="text-[#b2944a] hover:underline disabled:opacity-50"
+                    className="text-[#ef5f18] hover:underline disabled:opacity-50"
                   >
                     Reemplazar
                   </button>
@@ -1089,8 +1089,8 @@ export default function NewPurchasePage() {
         {/* ===== 5 · Resumen detallado (S14 #6 + #7) ===== */}
         <section className={`rounded-2xl ${CARD} p-5 sm:p-6 space-y-3`}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#b2944a] text-[10px] font-bold text-[#111018] align-middle">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#ef5f18] text-[10px] font-bold text-[#0f0a26] align-middle">
                 5
               </span>
               Resumen
@@ -1105,7 +1105,7 @@ export default function NewPurchasePage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Artículos
               </span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {summary.articleCount} línea
                 {summary.articleCount === 1 ? "" : "s"}
               </span>
@@ -1114,7 +1114,7 @@ export default function NewPurchasePage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Unidades totales
               </span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {summary.units}
               </span>
             </div>
@@ -1122,19 +1122,19 @@ export default function NewPurchasePage() {
               <span className="text-slate-500 dark:text-slate-400">
                 Subtotal
               </span>
-              <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+              <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {money(summary.subtotalUSD)}
               </span>
             </div>
           </div>
 
           <div
-            className={`flex items-baseline justify-between gap-3 border-t border-[#1a2a46]/12 dark:border-white/12 pt-3`}
+            className={`flex items-baseline justify-between gap-3 border-t border-[#261a66]/12 dark:border-white/12 pt-3`}
           >
-            <span className="font-semibold text-[#111018] dark:text-slate-100">
+            <span className="font-semibold text-[#0f0a26] dark:text-slate-100">
               Total
             </span>
-            <span className="font-mono text-xl tabular-nums font-semibold text-[#111018] dark:text-slate-100">
+            <span className="font-mono text-xl tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
               {money(summary.totalUSD)}
             </span>
           </div>

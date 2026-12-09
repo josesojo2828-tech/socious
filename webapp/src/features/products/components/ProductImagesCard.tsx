@@ -120,7 +120,7 @@ export function ProductImagesCard({
   return (
     <section className={`rounded-2xl ${CARD}`}>
       <div className={CARD_HEADER}>
-        <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+        <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
           Imágenes
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -131,7 +131,7 @@ export function ProductImagesCard({
         {images.map((image) => (
           <div
             key={image.id}
-            className="relative aspect-square overflow-hidden rounded-xl border border-[#1b1d21]/12 bg-[#1a2a46]/5 dark:border-white/10 dark:bg-slate-800"
+            className="relative aspect-square overflow-hidden rounded-xl border border-[#150f2b]/12 bg-[#261a66]/5 dark:border-white/10 dark:bg-slate-800"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -157,7 +157,7 @@ export function ProductImagesCard({
         {Array.from({ length: emptySlots }, (_, slot) => (
           <label
             key={`slot-${slot}`}
-            className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#1a2a46]/25 text-[11px] text-slate-500 transition-colors hover:border-[#b2944a] hover:text-[#b2944a] dark:border-white/20 dark:text-slate-400"
+            className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#261a66]/25 text-[11px] text-slate-500 transition-colors hover:border-[#ef5f18] hover:text-[#ef5f18] dark:border-white/20 dark:text-slate-400"
           >
             <input
               type="file"

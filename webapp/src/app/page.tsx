@@ -214,14 +214,14 @@ export default function LandingPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#f0ede4]/40 dark:bg-[#0c101c] text-[#111018] dark:text-slate-100 font-sans selection:bg-[#1a2a46] selection:text-[#f0ede4]">
+    <div className="min-h-screen bg-[#e5e8ef]/40 dark:bg-[#0b0718] text-[#0f0a26] dark:text-slate-100 font-sans selection:bg-[#261a66] selection:text-[#e5e8ef]">
       {/* ===== Barra superior sutil (Ticker de Estado) ===== */}
-      <div className="border-b border-[#1a2a46]/10 dark:border-white/10 bg-[#f0ede4] dark:bg-[#111527] px-4 py-2 text-xs text-[#1a2a46]/80 dark:text-slate-300">
+      <div className="border-b border-[#261a66]/10 dark:border-white/10 bg-[#e5e8ef] dark:bg-[#120c24] px-4 py-2 text-xs text-[#261a66]/80 dark:text-slate-300">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
             </span>
             <span className="font-mono text-[11px] uppercase tracking-[0.16em]">
               SISTEMA OPERATIVO COMERCIAL
@@ -232,10 +232,10 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden md:inline font-mono text-[11px] text-[#1b1d21]/60 dark:text-slate-400 tnum">
+            <span className="hidden md:inline font-mono text-[11px] text-[#150f2b]/60 dark:text-slate-400 tnum">
               {nowFormatted}
             </span>
-            <span className="hidden md:inline font-mono text-[11px] text-[#b2944a] font-semibold">
+            <span className="hidden md:inline font-mono text-[11px] text-[#ef5f18] font-semibold">
               USD / Bs 42.50
             </span>
           </div>
@@ -243,7 +243,7 @@ export default function LandingPage() {
       </div>
 
       {/* ===== Header Principal (Maison Lévrier) ===== */}
-      <header className="sticky top-0 z-50 border-b border-[#1a2a46]/10 dark:border-white/10 bg-[#f0ede4]/90 dark:bg-[#111527]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#261a66]/10 dark:border-white/10 bg-[#e5e8ef]/90 dark:bg-[#120c24]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo de Marca */}
           <Link href="/" className="flex items-center gap-3 group">
@@ -256,27 +256,27 @@ export default function LandingPage() {
               priority
             />
             <div className="flex flex-col">
-              <span className="font-display text-2xl font-semibold tracking-tight text-[#111018] dark:text-slate-50 leading-none">
+              <span className="font-display text-2xl font-semibold tracking-tight text-[#0f0a26] dark:text-slate-50 leading-none">
                 Socius
               </span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#1a2a46]/70 dark:text-slate-400 mt-1">
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#261a66]/70 dark:text-slate-400 mt-1">
                 ERP · POS · KARDEX
               </span>
             </div>
           </Link>
 
           {/* Navegación Desktop */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#1a2a46]/75 dark:text-slate-300">
-            <a href="#capacidades" className="hover:text-[#111018] dark:hover:text-white transition-colors">
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#261a66]/75 dark:text-slate-300">
+            <a href="#capacidades" className="hover:text-[#0f0a26] dark:hover:text-white transition-colors">
               Módulos
             </a>
-            <a href="#demostracion" className="hover:text-[#111018] dark:hover:text-white transition-colors">
+            <a href="#demostracion" className="hover:text-[#0f0a26] dark:hover:text-white transition-colors">
               Vistas en Vivo
             </a>
-            <a href="#precios" className="hover:text-[#111018] dark:hover:text-white transition-colors">
+            <a href="#precios" className="hover:text-[#0f0a26] dark:hover:text-white transition-colors">
               Planes
             </a>
-            <a href="#faq" className="hover:text-[#111018] dark:hover:text-white transition-colors">
+            <a href="#faq" className="hover:text-[#0f0a26] dark:hover:text-white transition-colors">
               Preguntas
             </a>
           </nav>
@@ -303,10 +303,10 @@ export default function LandingPage() {
 
       <main>
         {/* ===== HERO SECTION ===== */}
-        <section className="relative pt-16 pb-14 lg:pt-20 lg:pb-20 border-b border-[#1b1d21]/10 dark:border-white/10">
+        <section className="relative pt-16 pb-14 lg:pt-20 lg:pb-20 border-b border-[#150f2b]/10 dark:border-white/10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             {/* Eyebrow con Brass Dot */}
-            <div className="inline-flex items-center justify-center text-[11px] font-mono uppercase tracking-[0.2em] text-[#1b1d21]/65 dark:text-slate-400 mb-4 bg-white/70 dark:bg-slate-900/70 border border-[#1b1d21]/10 dark:border-white/10 px-4 py-1.5 rounded-full shadow-2xs">
+            <div className="inline-flex items-center justify-center text-[11px] font-mono uppercase tracking-[0.2em] text-[#150f2b]/65 dark:text-slate-400 mb-4 bg-white/70 dark:bg-slate-900/70 border border-[#150f2b]/10 dark:border-white/10 px-4 py-1.5 rounded-full shadow-2xs">
               <span>Gestión de Inventario</span>
               <span className={BRASS_DOT} />
               <span>POS Multimoneda</span>
@@ -315,14 +315,14 @@ export default function LandingPage() {
             </div>
 
             {/* Título Display Fraunces */}
-            <h1 className="mx-auto max-w-4xl font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] text-[#111018] dark:text-slate-50">
+            <h1 className="mx-auto max-w-4xl font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] text-[#0f0a26] dark:text-slate-50">
               El control que tu negocio merece,{" "}
-              <span className="italic font-normal text-[#b2944a]">sin planillas sueltas.</span>
+              <span className="italic font-normal text-[#ef5f18]">sin planillas sueltas.</span>
             </h1>
 
             {/* Subtítulo */}
-            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-[#1b1d21]/70 dark:text-slate-300 leading-relaxed font-sans">
-              <strong className="font-semibold text-[#111018] dark:text-slate-100">Socius</strong> unifica
+            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-[#150f2b]/70 dark:text-slate-300 leading-relaxed font-sans">
+              <strong className="font-semibold text-[#0f0a26] dark:text-slate-100">Socius</strong> unifica
               Kardex con costo ponderado en tiempo real, cobros en USD, Bs y USDT, arqueo de caja por turnos
               y control multi-sucursal con el lenguaje visual sobrio y rápido que tu equipo necesita.
             </p>
@@ -345,22 +345,22 @@ export default function LandingPage() {
             </div>
 
             {/* Garantías sutiles */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-6 text-xs text-[#1b1d21]/60 dark:text-slate-400 font-mono">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-6 text-xs text-[#150f2b]/60 dark:text-slate-400 font-mono">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#b2944a]" /> Sin tarjeta de crédito
+                <CheckCircle2 className="h-4 w-4 text-[#ef5f18]" /> Sin tarjeta de crédito
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#b2944a]" /> Tasas de cambio en vivo
+                <CheckCircle2 className="h-4 w-4 text-[#ef5f18]" /> Tasas de cambio en vivo
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#b2944a]" /> Multi-sucursal lista
+                <CheckCircle2 className="h-4 w-4 text-[#ef5f18]" /> Multi-sucursal lista
               </span>
             </div>
           </div>
         </section>
 
         {/* ===== DEMOSTRACIÓN INTERACTIVA (VISTAS REALES DEL SISTEMA) ===== */}
-        <section id="demostracion" className="py-16 border-b border-[#1b1d21]/10 dark:border-white/10 bg-[#f7f5f0]/60 dark:bg-slate-950/40">
+        <section id="demostracion" className="py-16 border-b border-[#150f2b]/10 dark:border-white/10 bg-[#e5e8ef]/60 dark:bg-slate-950/40">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
@@ -369,7 +369,7 @@ export default function LandingPage() {
                   <span className={BRASS_DOT} />
                   <span>VISTAS DEL SOFTWARE</span>
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111018] dark:text-slate-50">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
                   Experimenta la interfaz de Socius
                 </h2>
               </div>
@@ -381,8 +381,8 @@ export default function LandingPage() {
                   onClick={() => setActiveTab("dashboard")}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     activeTab === "dashboard"
-                      ? "bg-[#1a2a46] text-[#f0ede4] shadow-xs"
-                      : "text-[#1a2a46]/70 dark:text-slate-300 hover:text-[#111018]"
+                      ? "bg-[#261a66] text-[#e5e8ef] shadow-xs"
+                      : "text-[#261a66]/70 dark:text-slate-300 hover:text-[#0f0a26]"
                   }`}
                 >
                   Dashboard Principal
@@ -392,8 +392,8 @@ export default function LandingPage() {
                   onClick={() => setActiveTab("pos")}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     activeTab === "pos"
-                      ? "bg-[#1a2a46] text-[#f0ede4] shadow-xs"
-                      : "text-[#1a2a46]/70 dark:text-slate-300 hover:text-[#111018]"
+                      ? "bg-[#261a66] text-[#e5e8ef] shadow-xs"
+                      : "text-[#261a66]/70 dark:text-slate-300 hover:text-[#0f0a26]"
                   }`}
                 >
                   Punto de Venta (POS)
@@ -403,8 +403,8 @@ export default function LandingPage() {
                   onClick={() => setActiveTab("productos")}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     activeTab === "productos"
-                      ? "bg-[#1a2a46] text-[#f0ede4] shadow-xs"
-                      : "text-[#1a2a46]/70 dark:text-slate-300 hover:text-[#111018]"
+                      ? "bg-[#261a66] text-[#e5e8ef] shadow-xs"
+                      : "text-[#261a66]/70 dark:text-slate-300 hover:text-[#0f0a26]"
                   }`}
                 >
                   Catálogo & Kardex
@@ -413,38 +413,38 @@ export default function LandingPage() {
             </div>
 
             {/* MARCO DE VENTANA MAISON */}
-            <div className={`rounded-2xl overflow-hidden ${CARD} p-0 shadow-xl border border-[#1b1d21]/15 dark:border-white/10`}>
+            <div className={`rounded-2xl overflow-hidden ${CARD} p-0 shadow-xl border border-[#150f2b]/15 dark:border-white/10`}>
               {/* Barra de cabecera de la ventana */}
-              <div className="bg-[#f0ede4] dark:bg-[#111527] px-5 py-3 border-b border-[#1b1d21]/12 dark:border-white/10 flex items-center justify-between">
+              <div className="bg-[#e5e8ef] dark:bg-[#120c24] px-5 py-3 border-b border-[#150f2b]/12 dark:border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="h-3 w-3 rounded-full bg-[#c63749]/70" />
-                  <span className="h-3 w-3 rounded-full bg-[#b2944a]/70" />
+                  <span className="h-3 w-3 rounded-full bg-[#ef5f18]/70" />
                   <span className="h-3 w-3 rounded-full bg-[#128454]/70" />
-                  <span className="ml-3 font-mono text-[11px] text-[#1b1d21]/60 dark:text-slate-400">
+                  <span className="ml-3 font-mono text-[11px] text-[#150f2b]/60 dark:text-slate-400">
                     localhost:8088/dashboard{activeTab === "dashboard" ? "" : `/${activeTab}`}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#1a2a46] dark:text-[#b2944a] font-semibold">
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#261a66] dark:text-[#ef5f18] font-semibold">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#128454]" />
                   <span>Conexión Segura · Sincronizada</span>
                 </div>
               </div>
 
               {/* CONTENIDO INTERNO SEGÚN TAB */}
-              <div className="p-6 sm:p-8 bg-[#f0ede4]/30 dark:bg-slate-900/40">
+              <div className="p-6 sm:p-8 bg-[#e5e8ef]/30 dark:bg-slate-900/40">
                 {/* 1. TAB DASHBOARD (Idéntico a /dashboard) */}
                 {activeTab === "dashboard" && (
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <h3 className="font-display text-3xl font-semibold text-[#111018] dark:text-slate-50">
+                        <h3 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
                           Dashboard
                         </h3>
-                        <p className="font-mono text-[11px] text-[#1b1d21]/65 dark:text-slate-400 mt-1">
+                        <p className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 mt-1">
                           DATOS EN VIVO · SOCIUS ERP
                         </p>
                       </div>
-                      <span className="font-mono text-[11px] text-[#1b1d21]/65 dark:text-slate-400 tnum">
+                      <span className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 tnum">
                         {nowFormatted}
                       </span>
                     </div>
@@ -452,60 +452,60 @@ export default function LandingPage() {
                     {/* Grilla de 4 KPIs Maison */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className={CARD + " p-5"}>
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                           Ventas hoy
                         </p>
                         <div className="mt-4 flex items-end justify-between gap-2">
-                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#1b1d21] dark:text-slate-50">
+                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
                             $2,450.00
                           </span>
                           <span className="font-mono text-[12px] tnum mb-1 flex items-center gap-0.5 text-[#128454]">
                             <ArrowUpRight className="h-3.5 w-3.5" /> +18.4%
                           </span>
                         </div>
-                        <p className="mt-2 text-xs text-[#1b1d21]/55 dark:text-slate-400">
+                        <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
                           24 ventas · vs ayer
                         </p>
                       </div>
 
                       <div className={CARD + " p-5"}>
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                           Dinero en la calle
                         </p>
                         <div className="mt-4 flex items-end justify-between gap-2">
-                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#1b1d21] dark:text-slate-50">
+                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
                             $4,810.50
                           </span>
                         </div>
-                        <p className="mt-2 text-xs text-[#1b1d21]/55 dark:text-slate-400">
+                        <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
                           Saldo total por cobrar
                         </p>
                       </div>
 
                       <div className={CARD + " p-5"}>
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                           Cuentas por cobrar
                         </p>
                         <div className="mt-4 flex items-end justify-between gap-2">
-                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#1b1d21] dark:text-slate-50">
+                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
                             8
                           </span>
                         </div>
-                        <p className="mt-2 text-xs text-[#1b1d21]/55 dark:text-slate-400">
+                        <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
                           Facturas abiertas
                         </p>
                       </div>
 
                       <div className={CARD + " p-5"}>
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#1b1d21]/65 dark:text-slate-400">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
                           Pedidos pendientes
                         </p>
                         <div className="mt-4 flex items-end justify-between gap-2">
-                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#1b1d21] dark:text-slate-50">
+                          <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
                             5
                           </span>
                         </div>
-                        <p className="mt-2 text-xs text-[#1b1d21]/55 dark:text-slate-400">
+                        <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
                           En la bandeja de preparación
                         </p>
                       </div>
@@ -514,10 +514,10 @@ export default function LandingPage() {
                     {/* Tabla de órdenes recientes estilo Maison */}
                     <div className={CARD}>
                       <div className={CARD_HEADER}>
-                        <h4 className="font-semibold text-[15px] tracking-tight text-[#1b1d21] dark:text-slate-100">
+                        <h4 className="font-semibold text-[15px] tracking-tight text-[#150f2b] dark:text-slate-100">
                           Últimos Pedidos Confirmados
                         </h4>
-                        <span className="font-mono text-[10px] text-[#1b1d21]/65 dark:text-slate-400 uppercase tracking-[0.14em]">
+                        <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400 uppercase tracking-[0.14em]">
                           EN TIEMPO REAL
                         </span>
                       </div>
@@ -531,9 +531,9 @@ export default function LandingPage() {
                               <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">TOTAL USD</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5 text-sm">
+                          <tbody className="divide-y divide-[#150f2b]/8 dark:divide-white/5 text-sm">
                             <tr className={TABLE_ROW}>
-                              <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1a2a46] dark:text-[#b2944a]">
+                              <td className="py-3 px-4 font-mono text-xs font-semibold text-[#261a66] dark:text-[#ef5f18]">
                                 #PED-0184
                               </td>
                               <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
@@ -549,7 +549,7 @@ export default function LandingPage() {
                               </td>
                             </tr>
                             <tr className={TABLE_ROW}>
-                              <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1a2a46] dark:text-[#b2944a]">
+                              <td className="py-3 px-4 font-mono text-xs font-semibold text-[#261a66] dark:text-[#ef5f18]">
                                 #PED-0183
                               </td>
                               <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
@@ -583,16 +583,16 @@ export default function LandingPage() {
                           <span className={BRASS_DOT} />
                           <span className="text-emerald-600 dark:text-emerald-400 font-semibold">TURNO ABIERTO</span>
                         </div>
-                        <h3 className="font-display text-3xl font-semibold text-[#111018] dark:text-slate-50">
+                        <h3 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
                           Punto de Venta
                         </h3>
                       </div>
                       <div className={`flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}>
                         <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
                         </span>
-                        <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+                        <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
                           10:45 AM
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
@@ -615,13 +615,13 @@ export default function LandingPage() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
-                          <div className={CARD + " p-3.5 hover:border-[#b2944a]/50 transition-colors cursor-pointer"}>
+                          <div className={CARD + " p-3.5 hover:border-[#ef5f18]/50 transition-colors cursor-pointer"}>
                             <span className="font-mono text-[10px] text-slate-400 uppercase">SKU: CF-ESP-01</span>
                             <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 mt-1">
                               Café Especial 1kg Grano
                             </p>
                             <div className="mt-3 flex items-center justify-between">
-                              <span className="font-mono font-bold text-sm text-[#1a2a46] dark:text-[#b2944a]">
+                              <span className="font-mono font-bold text-sm text-[#261a66] dark:text-[#ef5f18]">
                                 $12.00
                               </span>
                               <span className="rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-mono px-2 py-0.5">
@@ -630,13 +630,13 @@ export default function LandingPage() {
                             </div>
                           </div>
 
-                          <div className={CARD + " p-3.5 hover:border-[#b2944a]/50 transition-colors cursor-pointer"}>
+                          <div className={CARD + " p-3.5 hover:border-[#ef5f18]/50 transition-colors cursor-pointer"}>
                             <span className="font-mono text-[10px] text-slate-400 uppercase">SKU: OLV-500</span>
                             <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 mt-1">
                               Aceite Oliva Virgen 500ml
                             </p>
                             <div className="mt-3 flex items-center justify-between">
-                              <span className="font-mono font-bold text-sm text-[#1a2a46] dark:text-[#b2944a]">
+                              <span className="font-mono font-bold text-sm text-[#261a66] dark:text-[#ef5f18]">
                                 $11.00
                               </span>
                               <span className="rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-mono px-2 py-0.5">
@@ -650,7 +650,7 @@ export default function LandingPage() {
                       {/* Carrito de Cobro */}
                       <div className="lg:col-span-5">
                         <div className={`rounded-2xl p-5 ${GLASS}`}>
-                          <div className="flex items-center justify-between pb-3 border-b border-[#1b1d21]/10 dark:border-white/10">
+                          <div className="flex items-center justify-between pb-3 border-b border-[#150f2b]/10 dark:border-white/10">
                             <span className="font-mono text-xs uppercase tracking-wider font-semibold text-slate-700 dark:text-slate-300">
                               Ticket de Venta #00492
                             </span>
@@ -659,7 +659,7 @@ export default function LandingPage() {
                             </span>
                           </div>
 
-                          <div className="divide-y divide-[#1b1d21]/8 dark:divide-white/5 py-3 text-xs space-y-2">
+                          <div className="divide-y divide-[#150f2b]/8 dark:divide-white/5 py-3 text-xs space-y-2">
                             <div className="flex justify-between items-center pt-2">
                               <span>Café Especial 1kg (x3)</span>
                               <span className="font-mono font-semibold">$36.00</span>
@@ -670,12 +670,12 @@ export default function LandingPage() {
                             </div>
                           </div>
 
-                          <div className="mt-3 pt-3 border-t border-[#1b1d21]/10 dark:border-white/10">
+                          <div className="mt-3 pt-3 border-t border-[#150f2b]/10 dark:border-white/10">
                             <div className="flex justify-between items-baseline">
                               <span className="text-xs uppercase font-mono tracking-wider text-slate-500">
                                 Total USD:
                               </span>
-                              <span className="font-mono text-2xl font-bold text-[#111018] dark:text-slate-50 tnum">
+                              <span className="font-mono text-2xl font-bold text-[#0f0a26] dark:text-slate-50 tnum">
                                 $47.00
                               </span>
                             </div>
@@ -710,7 +710,7 @@ export default function LandingPage() {
                           <span className={BRASS_DOT} />
                           <span>CATÁLOGO & VARIANTES</span>
                         </div>
-                        <h3 className="font-display text-3xl font-semibold text-[#111018] dark:text-slate-50">
+                        <h3 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
                           Productos y Kardex
                         </h3>
                       </div>
@@ -721,10 +721,10 @@ export default function LandingPage() {
 
                     <div className={CARD}>
                       <div className={CARD_HEADER}>
-                        <h4 className="font-semibold text-[15px] tracking-tight text-[#1b1d21] dark:text-slate-100">
+                        <h4 className="font-semibold text-[15px] tracking-tight text-[#150f2b] dark:text-slate-100">
                           Catálogo General con Costo Promedio
                         </h4>
-                        <span className="font-mono text-[10px] text-[#1b1d21]/65 dark:text-slate-400 uppercase tracking-[0.14em]">
+                        <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400 uppercase tracking-[0.14em]">
                           TRAZABILIDAD TOTAL
                         </span>
                       </div>
@@ -739,7 +739,7 @@ export default function LandingPage() {
                               <th scope="col" className="py-2.5 px-4 font-mono font-medium text-right">STOCK</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#1b1d21]/8 dark:divide-white/5 text-sm">
+                          <tbody className="divide-y divide-[#150f2b]/8 dark:divide-white/5 text-sm">
                             <tr className={TABLE_ROW}>
                               <td className="py-3 px-4">
                                 <span className="font-semibold text-slate-900 dark:text-slate-100 block">
@@ -796,7 +796,7 @@ export default function LandingPage() {
         </section>
 
         {/* ===== CAPACIDADES DEL SISTEMA (GRID MAISON) ===== */}
-        <section id="capacidades" className="py-20 border-b border-[#1b1d21]/10 dark:border-white/10">
+        <section id="capacidades" className="py-20 border-b border-[#150f2b]/10 dark:border-white/10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
               <div className={EYEBROW + " justify-center"}>
@@ -804,10 +804,10 @@ export default function LandingPage() {
                 <span className={BRASS_DOT} />
                 <span>INTEGRACIÓN NATIVA</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#111018] dark:text-slate-50">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0f0a26] dark:text-slate-50">
                 Todo lo que tu comercio necesita para crecer
               </h2>
-              <p className="mt-4 text-base text-[#1b1d21]/70 dark:text-slate-300">
+              <p className="mt-4 text-base text-[#150f2b]/70 dark:text-slate-300">
                 Módulos diseñados bajo una misma filosofía: rapidez de carga, consistencia contable
                 y cero redundancia de datos.
               </p>
@@ -817,19 +817,19 @@ export default function LandingPage() {
               {CAPABILITIES.map((cap) => (
                 <div
                   key={cap.title}
-                  className={`${CARD} p-6 hover:border-[#b2944a]/40 transition-all flex flex-col justify-between`}
+                  className={`${CARD} p-6 hover:border-[#ef5f18]/40 transition-all flex flex-col justify-between`}
                 >
                   <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1a2a46] text-[#b2944a]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#261a66] text-[#ef5f18]">
                       <cap.icon className="h-5 w-5" />
                     </div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#b2944a] font-semibold mt-4 block">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#ef5f18] font-semibold mt-4 block">
                       {cap.section}
                     </span>
-                    <h3 className="font-display text-lg font-semibold text-[#111018] dark:text-slate-100 mt-1">
+                    <h3 className="font-display text-lg font-semibold text-[#0f0a26] dark:text-slate-100 mt-1">
                       {cap.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#1b1d21]/65 dark:text-slate-400 leading-relaxed font-sans">
+                    <p className="mt-2 text-sm text-[#150f2b]/65 dark:text-slate-400 leading-relaxed font-sans">
                       {cap.text}
                     </p>
                   </div>
@@ -840,7 +840,7 @@ export default function LandingPage() {
         </section>
 
         {/* ===== PLANES Y PRECIOS (MAISON PRICING) ===== */}
-        <section id="precios" className="py-20 border-b border-[#1b1d21]/10 dark:border-white/10 bg-[#f7f5f0]/40 dark:bg-slate-950/30">
+        <section id="precios" className="py-20 border-b border-[#150f2b]/10 dark:border-white/10 bg-[#e5e8ef]/40 dark:bg-slate-950/30">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto">
               <div className={EYEBROW + " justify-center"}>
@@ -848,10 +848,10 @@ export default function LandingPage() {
                 <span className={BRASS_DOT} />
                 <span>SIN CONTRATOS ATADOS</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#111018] dark:text-slate-50">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0f0a26] dark:text-slate-50">
                 Inversión simple para tu negocio
               </h2>
-              <p className="mt-3 text-sm text-[#1b1d21]/70 dark:text-slate-400">
+              <p className="mt-3 text-sm text-[#150f2b]/70 dark:text-slate-400">
                 Precios mensuales por suscripción. Puedes escalar sucursales o usuarios cuando lo necesites.
               </p>
             </div>
@@ -871,8 +871,8 @@ export default function LandingPage() {
                       key={plan.id}
                       className={`${CARD} p-7 flex flex-col justify-between relative transition-all ${
                         isFeatured
-                          ? "border-2 border-[#b2944a] shadow-lg dark:border-[#b2944a] scale-[1.02] z-10"
-                          : "border border-[#1b1d21]/12 dark:border-white/10"
+                          ? "border-2 border-[#ef5f18] shadow-lg dark:border-[#ef5f18] scale-[1.02] z-10"
+                          : "border border-[#150f2b]/12 dark:border-white/10"
                       }`}
                     >
                       {plan.badge && (
@@ -880,8 +880,8 @@ export default function LandingPage() {
                           <span
                             className={`rounded-full px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] ${
                               isFeatured
-                                ? "bg-[#b2944a] text-[#111018] shadow-xs"
-                                : "bg-[#1a2a46] text-[#f0ede4]"
+                                ? "bg-[#ef5f18] text-[#0f0a26] shadow-xs"
+                                : "bg-[#261a66] text-[#e5e8ef]"
                             }`}
                           >
                             {plan.badge}
@@ -890,40 +890,40 @@ export default function LandingPage() {
                       )}
 
                       <div>
-                        <h3 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-50 mt-1">
+                        <h3 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50 mt-1">
                           {plan.name}
                         </h3>
                         {plan.description && (
-                          <p className="mt-2 text-xs text-[#1b1d21]/60 dark:text-slate-400 leading-relaxed">
+                          <p className="mt-2 text-xs text-[#150f2b]/60 dark:text-slate-400 leading-relaxed">
                             {plan.description}
                           </p>
                         )}
 
                         <div className="mt-6 flex items-baseline gap-1">
-                          <span className="font-mono text-4xl font-semibold text-[#111018] dark:text-slate-50 tnum">
+                          <span className="font-mono text-4xl font-semibold text-[#0f0a26] dark:text-slate-50 tnum">
                             ${Number(plan.price).toFixed(2)}
                           </span>
                           <span className="font-mono text-xs text-slate-500">/mes</span>
                         </div>
 
                         {plan.content?.capacity && (
-                          <div className="mt-4 p-2.5 rounded-xl bg-[#f0ede4] dark:bg-slate-800/60 border border-[#1b1d21]/10 dark:border-white/5 font-mono text-[11px] text-[#1a2a46] dark:text-slate-300">
+                          <div className="mt-4 p-2.5 rounded-xl bg-[#e5e8ef] dark:bg-slate-800/60 border border-[#150f2b]/10 dark:border-white/5 font-mono text-[11px] text-[#261a66] dark:text-slate-300">
                             <strong>{plan.content.capacity.maxBranches}</strong> sucursal(es) ·{" "}
                             <strong>{plan.content.capacity.includedSeats}</strong> usuario(s)
                           </div>
                         )}
 
-                        <ul className="mt-6 space-y-2.5 text-xs text-[#1b1d21]/75 dark:text-slate-300 font-sans">
+                        <ul className="mt-6 space-y-2.5 text-xs text-[#150f2b]/75 dark:text-slate-300 font-sans">
                           {(plan.content?.features ?? []).map((feature) => (
                             <li key={feature} className="flex items-start gap-2.5">
-                              <ShieldCheck className="h-4 w-4 shrink-0 text-[#b2944a] mt-0.5" />
+                              <ShieldCheck className="h-4 w-4 shrink-0 text-[#ef5f18] mt-0.5" />
                               <span>{feature}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="mt-8 pt-4 border-t border-[#1b1d21]/10 dark:border-white/10">
+                      <div className="mt-8 pt-4 border-t border-[#150f2b]/10 dark:border-white/10">
                         <Link
                           href="/register"
                           className={`${isFeatured ? CTA_BRASS : CTA_NAVY} w-full py-3 text-xs sm:text-sm`}
@@ -940,7 +940,7 @@ export default function LandingPage() {
         </section>
 
         {/* ===== PREGUNTAS FRECUENTES (FAQ MAISON) ===== */}
-        <section id="faq" className="py-20 border-b border-[#1b1d21]/10 dark:border-white/10">
+        <section id="faq" className="py-20 border-b border-[#150f2b]/10 dark:border-white/10">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <div className="text-center">
               <div className={EYEBROW + " justify-center"}>
@@ -948,7 +948,7 @@ export default function LandingPage() {
                 <span className={BRASS_DOT} />
                 <span>PREGUNTAS FRECUENTES</span>
               </div>
-              <h2 className="font-display text-3xl font-semibold text-[#111018] dark:text-slate-50">
+              <h2 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
                 Todo lo que necesitas saber
               </h2>
             </div>
@@ -964,17 +964,17 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : index)}
-                      className="w-full flex items-center justify-between p-5 text-left text-sm font-semibold text-[#111018] dark:text-slate-100 hover:text-[#b2944a] transition-colors"
+                      className="w-full flex items-center justify-between p-5 text-left text-sm font-semibold text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
                     >
                       <span className="font-sans">{faq.q}</span>
                       <ChevronDown
                         className={`h-4 w-4 text-slate-400 transition-transform ${
-                          isOpen ? "rotate-180 text-[#b2944a]" : ""
+                          isOpen ? "rotate-180 text-[#ef5f18]" : ""
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 text-sm text-[#1b1d21]/70 dark:text-slate-300 leading-relaxed border-t border-[#1b1d21]/8 dark:border-white/5 pt-3">
+                      <div className="px-5 pb-5 text-sm text-[#150f2b]/70 dark:text-slate-300 leading-relaxed border-t border-[#150f2b]/8 dark:border-white/5 pt-3">
                         {faq.a}
                       </div>
                     )}
@@ -986,14 +986,14 @@ export default function LandingPage() {
         </section>
 
         {/* ===== BANNER FINAL DE CONVERSIÓN (NAVY + BRASS) ===== */}
-        <section className="bg-[#1a2a46] text-[#f0ede4] py-20 relative overflow-hidden">
+        <section className="bg-[#261a66] text-[#e5e8ef] py-20 relative overflow-hidden">
           <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#b2944a] mb-4">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#ef5f18] mb-4">
               <span>PRODUCCIÓN Y CONTROL</span>
-              <span className="inline-block w-[3px] h-[3px] rounded-full bg-[#b2944a]" />
+              <span className="inline-block w-[3px] h-[3px] rounded-full bg-[#ef5f18]" />
               <span>SOCIUS ERP</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#f0ede4]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#e5e8ef]">
               Comienza hoy a operar con Socius
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
@@ -1020,35 +1020,35 @@ export default function LandingPage() {
       </main>
 
       {/* ===== FOOTER MAISON ===== */}
-      <footer className="border-t border-[#1a2a46]/10 dark:border-white/10 bg-[#f0ede4] dark:bg-[#111527] py-10">
+      <footer className="border-t border-[#261a66]/10 dark:border-white/10 bg-[#e5e8ef] dark:bg-[#120c24] py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-[#1a2a46]/10 dark:border-white/10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-[#261a66]/10 dark:border-white/10">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1a2a46] text-[#b2944a]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#261a66] text-[#ef5f18]">
                 <Boxes className="h-4 w-4" />
               </div>
-              <span className="font-display text-lg font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+              <span className="font-display text-lg font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
                 Socius
               </span>
-              <span className="font-mono text-xs text-[#1a2a46]/60 dark:text-slate-400">
+              <span className="font-mono text-xs text-[#261a66]/60 dark:text-slate-400">
                 · Sistema Operativo Comercial
               </span>
             </div>
 
-            <nav className="flex flex-wrap items-center gap-6 text-xs sm:text-sm font-medium text-[#1a2a46]/70 dark:text-slate-400">
-              <a href="#capacidades" className="hover:text-[#111018] dark:hover:text-white">Módulos</a>
-              <a href="#demostracion" className="hover:text-[#111018] dark:hover:text-white">Vistas</a>
-              <a href="#precios" className="hover:text-[#111018] dark:hover:text-white">Planes</a>
-              <Link href="/terms" className="hover:text-[#111018] dark:hover:text-white">Términos</Link>
-              <Link href="/privacy" className="hover:text-[#111018] dark:hover:text-white">Privacidad</Link>
-              <Link href="/login" className="hover:text-[#111018] dark:hover:text-white font-semibold">Acceder</Link>
+            <nav className="flex flex-wrap items-center gap-6 text-xs sm:text-sm font-medium text-[#261a66]/70 dark:text-slate-400">
+              <a href="#capacidades" className="hover:text-[#0f0a26] dark:hover:text-white">Módulos</a>
+              <a href="#demostracion" className="hover:text-[#0f0a26] dark:hover:text-white">Vistas</a>
+              <a href="#precios" className="hover:text-[#0f0a26] dark:hover:text-white">Planes</a>
+              <Link href="/terms" className="hover:text-[#0f0a26] dark:hover:text-white">Términos</Link>
+              <Link href="/privacy" className="hover:text-[#0f0a26] dark:hover:text-white">Privacidad</Link>
+              <Link href="/login" className="hover:text-[#0f0a26] dark:hover:text-white font-semibold">Acceder</Link>
             </nav>
           </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#1a2a46]/60 dark:text-slate-400 font-mono">
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#261a66]/60 dark:text-slate-400 font-mono">
             <p>© {new Date().getFullYear()} Socius. Todos los derechos reservados.</p>
             <p className="flex items-center gap-2">
-              <Truck className="h-3.5 w-3.5 text-[#b2944a]" />
+              <Truck className="h-3.5 w-3.5 text-[#ef5f18]" />
               <span>Multi-sucursal, rutas de entrega y despachos por encomienda.</span>
             </p>
           </div>

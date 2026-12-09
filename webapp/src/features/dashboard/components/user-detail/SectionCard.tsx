@@ -62,7 +62,7 @@ export function Field({
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <div className="mt-1 font-medium text-[#111018] dark:text-slate-100">
+      <div className="mt-1 font-medium text-[#0f0a26] dark:text-slate-100">
         {children}
       </div>
     </div>

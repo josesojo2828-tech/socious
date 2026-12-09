@@ -259,7 +259,7 @@ export function TutorialFormModal({
             type="checkbox"
             checked={published}
             onChange={(event) => setPublished(event.target.checked)}
-            className="h-4 w-4 accent-[#b2944a]"
+            className="h-4 w-4 accent-[#ef5f18]"
           />
           Publicado
         </label>
@@ -268,7 +268,7 @@ export function TutorialFormModal({
             type="checkbox"
             checked={featured}
             onChange={(event) => setFeatured(event.target.checked)}
-            className="h-4 w-4 accent-[#b2944a]"
+            className="h-4 w-4 accent-[#ef5f18]"
           />
           Destacado
         </label>

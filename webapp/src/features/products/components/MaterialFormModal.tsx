@@ -163,7 +163,7 @@ export function MaterialFormModal({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Package className="h-4 w-4 text-[#b2944a]" />
+        <Package className="h-4 w-4 text-[#ef5f18]" />
         Cargar material
       </div>
 

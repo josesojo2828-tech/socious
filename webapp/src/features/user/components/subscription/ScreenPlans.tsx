@@ -9,8 +9,8 @@ import { useExchangeRate } from "@/shared/hooks/useExchangeRate";
 import { normalizePlanContent } from "@/shared/authz";
 import type { SubscriptionPlan } from "@/types/backend/schema.types";
 
-const DEFAULT_COLORS = { bg: "#ffffff", text: "#1e293b", accent: "#4338ca", badge: "#4338ca" };
-const FEATURED_DEFAULT = { bg: "#1e1b4b", text: "#ffffff", accent: "#4338ca", badge: "#4338ca" };
+const DEFAULT_COLORS = { bg: "#ffffff", text: "#1e293b", accent: "#33237f", badge: "#33237f" };
+const FEATURED_DEFAULT = { bg: "#1e1b4b", text: "#ffffff", accent: "#33237f", badge: "#33237f" };
 
 function formatPrice(price: number, currency: string, rate: number | null) {
     if (currency === 'VES' && rate) {

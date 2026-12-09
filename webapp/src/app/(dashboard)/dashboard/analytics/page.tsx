@@ -73,7 +73,7 @@ function KpiCard({
       <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <p className="mt-3 font-mono text-[32px] leading-none tabular-nums font-medium text-[#111018] dark:text-slate-50">
+      <p className="mt-3 font-mono text-[32px] leading-none tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
         {value}
       </p>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{sub}</p>
@@ -200,7 +200,7 @@ export default function AdminAnalyticsPage() {
                 <span className="text-sm text-slate-600 dark:text-slate-300">
                   BCV (Bs/USD)
                 </span>
-                <span className="font-mono text-xl tabular-nums font-medium text-[#111018] dark:text-slate-50">
+                <span className="font-mono text-xl tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
                   {rates.rateBcv.toLocaleString("es-VE", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -211,7 +211,7 @@ export default function AdminAnalyticsPage() {
                 <span className="text-sm text-slate-600 dark:text-slate-300">
                   USDT
                 </span>
-                <span className="font-mono text-xl tabular-nums font-medium text-[#111018] dark:text-slate-50">
+                <span className="font-mono text-xl tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
                   {rates.rateUsdt.toLocaleString("es-VE", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -228,13 +228,13 @@ export default function AdminAnalyticsPage() {
 
         <div className={`${CARD} overflow-hidden lg:col-span-2`}>
           <div className={CARD_HEADER}>
-            <h2 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
-              <UserPlus className="h-4 w-4 text-[#b2944a]" />
+            <h2 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <UserPlus className="h-4 w-4 text-[#ef5f18]" />
               Últimos registros
             </h2>
             <Link
               href="/dashboard/users"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
             >
               Ver todos <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
@@ -261,7 +261,7 @@ export default function AdminAnalyticsPage() {
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/users/${row.id}`}
-                        className="font-medium text-[#111018] dark:text-slate-100 hover:text-[#b2944a] transition-colors"
+                        className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
                       >
                         {row.name}
                       </Link>
@@ -292,7 +292,7 @@ export default function AdminAnalyticsPage() {
 
       <div className={`${CARD} overflow-hidden`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Suscripciones por plan
           </h2>
           <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-[0.14em]">
@@ -321,7 +321,7 @@ export default function AdminAnalyticsPage() {
             <tbody className="text-sm">
               {stats.plans.map((plan) => (
                 <tr key={plan.planId} className={TABLE_ROW}>
-                  <td className="px-5 py-3 font-medium text-[#111018] dark:text-slate-100">
+                  <td className="px-5 py-3 font-medium text-[#0f0a26] dark:text-slate-100">
                     {plan.name}
                   </td>
                   <td className="px-5 py-3 text-right font-mono tabular-nums">

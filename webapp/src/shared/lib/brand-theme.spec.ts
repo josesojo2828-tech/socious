@@ -18,7 +18,7 @@ describe("normalizeBrandHex", () => {
 
   it("keeps a #RRGGBB value and lowercases it", () => {
     expect(normalizeBrandHex("#0A0B0C")).toBe("#0a0b0c");
-    expect(normalizeBrandHex("  #1a2a46  ")).toBe("#1a2a46");
+    expect(normalizeBrandHex("  #261a66  ")).toBe("#261a66");
   });
 
   it("rejects anything that is not a hex color", () => {
@@ -46,11 +46,13 @@ describe("deriveDarkVariant", () => {
 
   it("keeps hue and saturation while lifting a saturated color", () => {
     expect(deriveDarkVariant("#ff0000")).toBe("#ff7373");
-    expect(deriveDarkVariant("#4f46e5")).toBe("#9e99f1");
+    // Arbitrary blue, deliberately NOT a brand token: this asserts the math,
+    // so a palette change must never rewrite the expectation.
+    expect(deriveDarkVariant("#3366cc")).toBe("#8fabe3");
   });
 
   it("keeps a dark navy legible on a dark surface", () => {
-    expect(deriveDarkVariant("#1a2a46")).toBe("#7292cb");
+    expect(deriveDarkVariant("#12193a")).toBe("#6b7dd1");
   });
 
   it("normalizes the input before deriving", () => {
@@ -64,25 +66,25 @@ describe("deriveDarkVariant", () => {
 
 describe("deriveReadableText", () => {
   it("uses the brand ink over light colors", () => {
-    expect(deriveReadableText("#ffffff")).toBe("#111018");
-    expect(deriveReadableText("#b2944a")).toBe("#111018");
+    expect(deriveReadableText("#ffffff")).toBe("#0f0a26");
+    expect(deriveReadableText("#ef5f18")).toBe("#0f0a26");
   });
 
   it("uses white over dark colors", () => {
     expect(deriveReadableText("#000000")).toBe("#ffffff");
-    expect(deriveReadableText("#1a2a46")).toBe("#ffffff");
+    expect(deriveReadableText("#261a66")).toBe("#ffffff");
   });
 
   it("falls back to the brand ink for invalid colors", () => {
-    expect(deriveReadableText("not-a-color")).toBe("#111018");
+    expect(deriveReadableText("not-a-color")).toBe("#0f0a26");
   });
 });
 
 describe("shiftLightness", () => {
   it("moves lightness by the delta on a known sample", () => {
-    // +0.08 over brass lightens it while keeping the hue.
-    expect(shiftLightness("#b2944a", 0.08)).toBe("#bfa566");
-    expect(shiftLightness("#b2944a", -0.1)).toBe("#8e763b");
+    // Arbitrary blue, not a brand token: asserts the math only.
+    expect(shiftLightness("#3366cc", 0.08)).toBe("#547ed4");
+    expect(shiftLightness("#3366cc", -0.1)).toBe("#2952a3");
   });
 
   it("preserves hue and saturation on a fully saturated color", () => {
@@ -130,15 +132,18 @@ describe("globals.css brand defaults", () => {
     return match ? match[1].toLowerCase() : null;
   };
 
+  // This block pins the shipped palette on purpose: it is the single place a
+  // palette change has to be acknowledged, so a silent drift in globals.css
+  // cannot reach production unnoticed.
   const expectedDefaults: Record<string, string> = {
-    "brand-primary": "#b2944a",
-    "brand-primary-hover": "#bf9f54",
-    "brand-primary-soft": "#8e7538",
-    "brand-primary-on-dark": "#d8bd77",
-    "brand-primary-contrast": "#111018",
-    "brand-accent": "#1a2a46",
-    "brand-accent-hover": "#243a5e",
-    "brand-accent-contrast": "#f0ede4",
+    "brand-primary": "#ef5f18",
+    "brand-primary-hover": "#ff7a3d",
+    "brand-primary-soft": "#c24a10",
+    "brand-primary-on-dark": "#ffb594",
+    "brand-primary-contrast": "#ffffff",
+    "brand-accent": "#261a66",
+    "brand-accent-hover": "#33237f",
+    "brand-accent-contrast": "#e5e8ef",
   };
 
   it.each(Object.entries(expectedDefaults))(

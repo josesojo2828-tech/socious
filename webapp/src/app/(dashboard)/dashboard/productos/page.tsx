@@ -271,7 +271,7 @@ export default function ProductsPage() {
       label: "En la página",
       value: summary.total,
       icon: Package,
-      tone: "text-[#111018] dark:text-slate-100",
+      tone: "text-[#0f0a26] dark:text-slate-100",
     },
     {
       label: "Activos en página",
@@ -286,7 +286,7 @@ export default function ProductsPage() {
       tone:
         summary.lowStock > 0
           ? "text-amber-600 dark:text-amber-400"
-          : "text-[#111018] dark:text-slate-100",
+          : "text-[#0f0a26] dark:text-slate-100",
     },
   ];
 
@@ -337,7 +337,7 @@ export default function ProductsPage() {
         {stats.map((stat) => (
           <div key={stat.label} className={`rounded-2xl p-4 ${GLASS}`}>
             <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              <stat.icon className="h-3.5 w-3.5 text-[#b2944a]" />
+              <stat.icon className="h-3.5 w-3.5 text-[#ef5f18]" />
               {stat.label}
             </p>
             <p
@@ -350,7 +350,7 @@ export default function ProductsPage() {
       </div>
 
       <div className={`flex flex-wrap items-center gap-3 rounded-2xl p-4 ${GLASS}`}>
-        <div className="flex items-center gap-2 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-2 py-1.5">
+        <div className="flex items-center gap-2 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-2 py-1.5">
           <Search className="h-4 w-4 text-slate-400" />
           <input
             type="search"
@@ -404,7 +404,7 @@ export default function ProductsPage() {
                     onClick={() => router.push(`/dashboard/productos/${product.id}`)}
                   >
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#111018] dark:text-slate-100">
+                      <p className="font-medium text-[#0f0a26] dark:text-slate-100">
                         {product.name}
                       </p>
                       <p className="text-xs text-slate-400">
@@ -418,7 +418,7 @@ export default function ProductsPage() {
                     <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {product.sku}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       ${Number(product.salePriceUSD).toFixed(2)}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">
@@ -426,7 +426,7 @@ export default function ProductsPage() {
                         className={
                           low
                             ? "inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400"
-                            : "text-[#111018] dark:text-slate-100"
+                            : "text-[#0f0a26] dark:text-slate-100"
                         }
                       >
                         {low ? <AlertTriangle className="h-3.5 w-3.5" /> : null}
@@ -446,7 +446,7 @@ export default function ProductsPage() {
                           onChange={(event) =>
                             void togglePublic(product, event.target.checked)
                           }
-                          className="h-4 w-4 cursor-pointer accent-[#b2944a]"
+                          className="h-4 w-4 cursor-pointer accent-[#ef5f18]"
                         />
                       </td>
                     ) : null}
@@ -460,7 +460,7 @@ export default function ProductsPage() {
                             adjustingId === product.id ? null : product.id,
                           );
                         }}
-                        className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-[#1a2a46]/[0.05] dark:hover:bg-white/5 transition-colors"
+                        className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-[#261a66]/[0.05] dark:hover:bg-white/5 transition-colors"
                       >
                         <SlidersHorizontal className="h-4 w-4" />
                       </button>
@@ -470,7 +470,7 @@ export default function ProductsPage() {
                     <tr>
                       <td
                         colSpan={catalogOnline ? 7 : 6}
-                        className="bg-[#1a2a46]/[0.03] px-4 py-3 dark:bg-white/5"
+                        className="bg-[#261a66]/[0.03] px-4 py-3 dark:bg-white/5"
                       >
                         <div className="flex flex-wrap items-end gap-3">
                           <label className={LABEL_SM}>

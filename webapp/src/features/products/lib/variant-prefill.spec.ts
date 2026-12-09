@@ -12,7 +12,7 @@ const source = (overrides: Partial<Product> = {}): Product =>
     sku: "ARROZ-1K",
     name: "Arroz 1kg",
     barcode: "4006381333931",
-    color: "#c87878",
+    color: "#d9544f",
     description: "Arroz premium",
     costPriceUSD: "1.00",
     salePriceUSD: "2.00",
@@ -51,7 +51,7 @@ describe("variantPrefillFromProduct (S7)", () => {
     expect(form.taxRate).toBe(16);
     expect(form.categoryId).toBe("c-1");
     expect(form.supplierId).toBe("s-1");
-    expect(form.color).toBe("#c87878");
+    expect(form.color).toBe("#d9544f");
   });
 
   it("starts with zero opening stock and never inherits store visibility", () => {

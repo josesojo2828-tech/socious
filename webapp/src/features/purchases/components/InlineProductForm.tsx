@@ -95,7 +95,7 @@ export function InlineProductForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Package className="h-4 w-4 text-[#b2944a]" />
+        <Package className="h-4 w-4 text-[#ef5f18]" />
         Nuevo producto{supplierId ? " · con proveedor de la factura" : ""}
       </div>
       {error ? (
@@ -148,14 +148,14 @@ export function InlineProductForm({
           type="button"
           onClick={closeModal}
           disabled={busy}
-          className="rounded-xl border border-[#1a2a46]/15 px-4 py-2 text-sm font-semibold text-[#1a2a46] hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-200 disabled:opacity-50"
+          className="rounded-xl border border-[#261a66]/15 px-4 py-2 text-sm font-semibold text-[#261a66] hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-200 disabled:opacity-50"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-[#b2944a] px-4 py-2 text-sm font-semibold text-[#111018] hover:bg-[#bf9f54] disabled:opacity-50"
+          className="rounded-xl bg-[#ef5f18] px-4 py-2 text-sm font-semibold text-[#0f0a26] hover:bg-[#ff7a3d] disabled:opacity-50"
         >
           {busy ? (
             <>

@@ -68,9 +68,9 @@ const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 const STATUS_TONE: Record<AppointmentStatus, string> = {
   SCHEDULED:
-    "border-[#1a2a46]/20 bg-[#1a2a46]/5 text-[#1a2a46] dark:border-white/15 dark:bg-white/5 dark:text-slate-300",
+    "border-[#261a66]/20 bg-[#261a66]/5 text-[#261a66] dark:border-white/15 dark:bg-white/5 dark:text-slate-300",
   CONFIRMED:
-    "border-[#b2944a]/40 bg-[#b2944a]/10 text-[#8e7538] dark:border-[#b2944a]/40 dark:text-[#d8bd77]",
+    "border-[#ef5f18]/40 bg-[#ef5f18]/10 text-[#c24a10] dark:border-[#ef5f18]/40 dark:text-[#d8bd77]",
   DONE: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   CANCELED: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
   NO_SHOW: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
@@ -326,16 +326,16 @@ export default function StudioAgendaPage() {
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-[#1a2a46]/15 p-0.5 dark:border-white/15">
+        <div className="inline-flex rounded-xl border border-[#261a66]/15 p-0.5 dark:border-white/15">
           {(Object.keys(VIEW_LABELS) as AgendaView[]).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => setView(option)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 ${
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 ${
                 view === option
-                  ? "bg-[#1a2a46] text-[#f0ede4] dark:bg-white/15 dark:text-slate-100"
-                  : "text-slate-600 hover:bg-[#1a2a46]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
+                  ? "bg-[#261a66] text-[#e5e8ef] dark:bg-white/15 dark:text-slate-100"
+                  : "text-slate-600 hover:bg-[#261a66]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
               }`}
             >
               {VIEW_LABELS[option]}
@@ -346,7 +346,7 @@ export default function StudioAgendaPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60`}
+            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60`}
             onClick={() => setDate((current) => shiftPeriod(current, view, -1))}
             aria-label="Anterior"
           >
@@ -354,14 +354,14 @@ export default function StudioAgendaPage() {
           </button>
           <button
             type="button"
-            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60`}
+            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60`}
             onClick={() => setDate(todayISO())}
           >
             Hoy
           </button>
           <button
             type="button"
-            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60`}
+            className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60`}
             onClick={() => setDate((current) => shiftPeriod(current, view, 1))}
             aria-label="Siguiente"
           >
@@ -385,7 +385,7 @@ export default function StudioAgendaPage() {
           {view === "month" ? (
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[17px] font-semibold tracking-tight capitalize text-[#111018] dark:text-slate-100">
+                <h2 className="text-[17px] font-semibold tracking-tight capitalize text-[#0f0a26] dark:text-slate-100">
                   {headerLabel}
                 </h2>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
@@ -415,13 +415,13 @@ export default function StudioAgendaPage() {
                         }}
                         className={`flex h-20 flex-col items-start gap-1 rounded-lg border p-1.5 text-left transition-colors ${
                           cell.inMonth
-                            ? "border-slate-200 hover:border-[#b2944a]/60 hover:bg-[#b2944a]/5 dark:border-slate-700"
+                            ? "border-slate-200 hover:border-[#ef5f18]/60 hover:bg-[#ef5f18]/5 dark:border-slate-700"
                             : "border-transparent text-slate-300 dark:text-slate-600"
-                        } ${isToday ? "ring-1 ring-[#b2944a]" : ""}`}
+                        } ${isToday ? "ring-1 ring-[#ef5f18]" : ""}`}
                       >
                         <span
                           className={`font-mono text-[11px] tabular-nums ${
-                            isToday ? "font-semibold text-[#8e7538]" : ""
+                            isToday ? "font-semibold text-[#c24a10]" : ""
                           }`}
                         >
                           {dayNumber(cell.dateISO)}
@@ -445,7 +445,7 @@ export default function StudioAgendaPage() {
           {view === "week" ? (
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[17px] font-semibold tracking-tight capitalize text-[#111018] dark:text-slate-100">
+                <h2 className="text-[17px] font-semibold tracking-tight capitalize text-[#0f0a26] dark:text-slate-100">
                   {headerLabel}
                 </h2>
               </div>
@@ -463,7 +463,7 @@ export default function StudioAgendaPage() {
                           setView("day");
                         }}
                         className={`mb-2 w-full rounded-md px-1 py-1 text-center ${
-                          dayISO === today ? "bg-[#b2944a]/10" : ""
+                          dayISO === today ? "bg-[#ef5f18]/10" : ""
                         }`}
                       >
                         <span className="block font-mono text-[10px] uppercase text-slate-400">
@@ -717,12 +717,12 @@ function DayBoard({
       {visible.map((station) => (
         <section key={station.id} className={CARD}>
           <div className={CARD_HEADER}>
-            <h2 className="text-[17px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="text-[17px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
               {station.name}
             </h2>
             <button
               type="button"
-              className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60`}
+              className={`${BTN_GHOST} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60`}
               onClick={() => onCreate(station.id, date)}
             >
               <Plus className="h-3.5 w-3.5" /> Agendar
@@ -754,7 +754,7 @@ function DayBoard({
       {unassigned.length > 0 ? (
         <section className={CARD}>
           <div className={CARD_HEADER}>
-            <h2 className="text-[17px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="text-[17px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
               Sin espacio asignado
             </h2>
           </div>
@@ -790,7 +790,7 @@ function AppointmentCard({
 
   return (
     <div
-      className={`${CARD} p-3 text-sm cursor-pointer transition-colors hover:bg-[#1a2a46]/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 focus-visible:ring-offset-1 dark:hover:bg-white/5 dark:focus-visible:ring-offset-slate-900`}
+      className={`${CARD} p-3 text-sm cursor-pointer transition-colors hover:bg-[#261a66]/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 focus-visible:ring-offset-1 dark:hover:bg-white/5 dark:focus-visible:ring-offset-slate-900`}
       onClick={onEdit}
       role="button"
       tabIndex={0}

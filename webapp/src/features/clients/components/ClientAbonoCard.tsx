@@ -301,8 +301,8 @@ export function ClientAbonoCard({
   return (
     <div className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
-        <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
-          <Banknote className="h-4 w-4 text-[#b2944a]" />
+        <h3 className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+          <Banknote className="h-4 w-4 text-[#ef5f18]" />
           {t("common.ux.receivables.title")}
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -324,12 +324,12 @@ export function ClientAbonoCard({
           />
         ) : (
           <>
-            <ul className="divide-y divide-[#1a2a46]/8 dark:divide-white/5">
+            <ul className="divide-y divide-[#261a66]/8 dark:divide-white/5">
               {openSales.map((sale) => (
                 <li key={sale.id} className="py-2 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+                      <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
                         {sale.saleNumber}
                       </p>
                       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -354,7 +354,7 @@ export function ClientAbonoCard({
                           setWaivingId(sale.id);
                           setWaiverConcept("");
                         }}
-                        className="shrink-0 text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
+                        className="shrink-0 text-xs font-semibold text-[#c24a10] hover:underline dark:text-[#ffb594]"
                       >
                         {t("common.ux.receivables.exonerate")}
                       </button>
@@ -398,7 +398,7 @@ export function ClientAbonoCard({
               ))}
             </ul>
 
-            <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3 space-y-3">
+            <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3 space-y-3">
               <div className="flex flex-wrap items-end gap-2">
                 <label className={`${LABEL_SM} font-medium`}>
                   {t("common.ux.receivables.amount")}
@@ -409,9 +409,9 @@ export function ClientAbonoCard({
                       value={amount}
                       onValueChange={setAmount}
                       placeholder="0.00"
-                      className="w-28 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-sm text-[#111018] dark:text-slate-100"
+                      className="w-28 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-sm text-[#0f0a26] dark:text-slate-100"
                     />
-                    <span className="inline-flex h-9 items-center rounded-xl border border-[#1b1d21]/12 px-3 text-xs font-semibold text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <span className="inline-flex h-9 items-center rounded-xl border border-[#150f2b]/12 px-3 text-xs font-semibold text-slate-500 dark:border-white/10 dark:text-slate-400">
                       {currency}
                     </span>
                   </div>
@@ -427,7 +427,7 @@ export function ClientAbonoCard({
                       const option = methods.find((item) => item.code === code);
                       if (option) setCurrency(option.currency);
                     }}
-                    className="mt-1 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100"
+                    className="mt-1 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
                   >
                     {methods.length === 0 ? (
                       <option value="">{t("common.status.loading")}</option>
@@ -447,7 +447,7 @@ export function ClientAbonoCard({
                     type="date"
                     value={payDate}
                     onChange={(event) => setPayDate(event.target.value)}
-                    className="mt-1 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100"
+                    className="mt-1 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
                   />
                 </label>
 

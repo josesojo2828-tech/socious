@@ -240,8 +240,8 @@ export default function SalesPage() {
             onClick={() => changeStatus(tab.value)}
             className={
               status === tab.value
-                ? "rounded-full bg-[#1a2a46] px-3.5 py-1.5 text-xs font-semibold text-[#f0ede4] transition-colors"
-                : "rounded-full border border-[#1a2a46]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                ? "rounded-full bg-[#261a66] px-3.5 py-1.5 text-xs font-semibold text-[#e5e8ef] transition-colors"
+                : "rounded-full border border-[#261a66]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
             }
           >
             {tab.label}
@@ -313,7 +313,7 @@ export default function SalesPage() {
         <div className={`rounded-2xl overflow-hidden ${CARD}`}>
           <div className={CARD_HEADER}>
             <div>
-              <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+              <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                 Devengo vs cobro
               </h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -328,7 +328,7 @@ export default function SalesPage() {
             <div className="grid sm:grid-cols-4 gap-4 mb-4">
               <div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Facturado</p>
-                <p className="text-lg font-semibold font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                <p className="text-lg font-semibold font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                   ${report.issued.totalUSD.toFixed(2)}
                 </p>
                 <p className="text-xs text-slate-400">{report.issued.count} venta(s)</p>
@@ -394,7 +394,7 @@ export default function SalesPage() {
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Ventas
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -418,16 +418,16 @@ export default function SalesPage() {
                 const paymentLabel = paymentStatusLabel(sale.paymentStatus);
                 return (
                   <tr key={sale.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {sale.saleNumber}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(sale.issueDate).toLocaleDateString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
                       {sale.client?.name ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       ${Number(sale.totalUSD).toFixed(2)}
                     </td>
                     <td className="px-4 py-2.5">
@@ -465,7 +465,7 @@ export default function SalesPage() {
                       <button
                         type="button"
                         onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
-                        className="rounded-lg border border-[#1a2a46]/15 px-2.5 py-1 text-xs font-medium text-[#1a2a46]/80 hover:bg-[#1a2a46]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        className="rounded-lg border border-[#261a66]/15 px-2.5 py-1 text-xs font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                       >
                         Ver
                       </button>
@@ -483,7 +483,7 @@ export default function SalesPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-[#1b1d21]/12 px-4 py-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div className="flex items-center justify-between border-t border-[#150f2b]/12 px-4 py-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
           <span className="font-mono tabular-nums">
             Página {page} de {totalPages}
           </span>
@@ -492,7 +492,7 @@ export default function SalesPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => changePage(page - 1)}
-              className="rounded-lg border border-[#1a2a46]/15 p-1.5 text-[#1a2a46]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -500,7 +500,7 @@ export default function SalesPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => changePage(page + 1)}
-              className="rounded-lg border border-[#1a2a46]/15 p-1.5 text-[#1a2a46]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

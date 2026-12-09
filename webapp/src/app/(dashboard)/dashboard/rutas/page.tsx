@@ -70,9 +70,9 @@ function SectionPanel({
     <section className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="shrink-0 text-[#b2944a]">{icon}</span>
+          <span className="shrink-0 text-[#ef5f18]">{icon}</span>
           <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -309,7 +309,7 @@ export default function RoutesPage() {
   if (!enabled) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
-        <Map className="h-8 w-8 text-[#b2944a]" />
+        <Map className="h-8 w-8 text-[#ef5f18]" />
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Las rutas de entrega están desactivadas en este negocio.
         </p>
@@ -420,15 +420,15 @@ export default function RoutesPage() {
                 onClick={() => void openDetail(route.id)}
                 className={`w-full rounded-xl border p-3 text-left transition-colors ${
                   selected?.id === route.id
-                    ? "border-[#b2944a] bg-[#b2944a]/10 dark:border-[#b2944a]/50 dark:bg-[#b2944a]/10"
-                    : "border-[#1a2a46]/12 bg-white hover:bg-[#1a2a46]/[0.03] dark:border-white/10 dark:bg-slate-900 dark:hover:bg-white/5"
+                    ? "border-[#ef5f18] bg-[#ef5f18]/10 dark:border-[#ef5f18]/50 dark:bg-[#ef5f18]/10"
+                    : "border-[#261a66]/12 bg-white hover:bg-[#261a66]/[0.03] dark:border-white/10 dark:bg-slate-900 dark:hover:bg-white/5"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-medium tabular-nums text-[#111018] dark:text-slate-100">
+                  <span className="font-mono text-sm font-medium tabular-nums text-[#0f0a26] dark:text-slate-100">
                     {route.routeNumber}
                   </span>
-                  <span className="rounded-full border border-[#1a2a46]/12 bg-white/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:border-white/10 dark:bg-slate-800 dark:text-slate-400">
+                  <span className="rounded-full border border-[#261a66]/12 bg-white/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:border-white/10 dark:bg-slate-800 dark:text-slate-400">
                     {ROUTE_STATUS_LABELS[route.status]}
                   </span>
                 </div>
@@ -464,9 +464,9 @@ export default function RoutesPage() {
           >
             {progress ? (
               <div className="mb-3 flex items-center gap-3">
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#1a2a46]/10 dark:bg-white/10">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#261a66]/10 dark:bg-white/10">
                   <div
-                    className="h-2 rounded-full bg-[#b2944a]"
+                    className="h-2 rounded-full bg-[#ef5f18]"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
@@ -489,7 +489,7 @@ export default function RoutesPage() {
                   className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-40 ${
                     status === "CANCELLED"
                       ? "border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-950/40"
-                      : "border-[#1a2a46]/15 text-[#1a2a46]/80 hover:bg-[#1a2a46]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                      : "border-[#261a66]/15 text-[#261a66]/80 hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                   }`}
                 >
                   {ROUTE_STATUS_LABELS[status]}
@@ -504,10 +504,10 @@ export default function RoutesPage() {
               {(selected.items ?? []).map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1a2a46]/[0.03] px-3 py-2 dark:bg-white/5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#261a66]/[0.03] px-3 py-2 dark:bg-white/5"
                 >
                   <div className="min-w-0">
-                    <p className="font-mono text-sm font-medium tabular-nums text-[#111018] dark:text-slate-100">
+                    <p className="font-mono text-sm font-medium tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {item.order.orderNumber} · {item.order.customerName}
                     </p>
                     <p className="truncate text-xs text-slate-500 dark:text-slate-400">
@@ -572,7 +572,7 @@ export default function RoutesPage() {
             </div>
 
             {editable ? (
-              <div className="mt-3 border-t border-[#1a2a46]/10 pt-3 dark:border-white/10">
+              <div className="mt-3 border-t border-[#261a66]/10 pt-3 dark:border-white/10">
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                   Agregar pedidos confirmados
                 </p>
@@ -598,7 +598,7 @@ export default function RoutesPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => assignOrder(order.id)}
-                          className="rounded-xl bg-[#1a2a46] px-2.5 py-1 text-xs font-semibold text-[#f0ede4] transition-colors hover:bg-[#243a5e] disabled:opacity-50"
+                          className="rounded-xl bg-[#261a66] px-2.5 py-1 text-xs font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f] disabled:opacity-50"
                         >
                           Agregar
                         </button>

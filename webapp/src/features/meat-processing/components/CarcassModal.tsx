@@ -141,7 +141,7 @@ export function CarcassModal({
             <div className="flex justify-end">
               <button
                 onClick={handleStartCreate}
-                className="flex items-center gap-2 px-3 py-1.5 bg-[#b2944a] hover:bg-[#9d803d] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 bg-[#ef5f18] hover:bg-[#b04510] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Nueva Pieza / Canal
               </button>
@@ -161,7 +161,7 @@ export function CarcassModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej. Cochino en canal, Cuarto trasero"
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#b2944a]"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#ef5f18]"
                     required
                   />
                 </div>
@@ -174,7 +174,7 @@ export function CarcassModal({
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="CANAL-01"
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#b2944a]"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-[#ef5f18]"
                   />
                 </div>
               </div>
@@ -201,7 +201,7 @@ export function CarcassModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-3 py-1.5 bg-[#b2944a] hover:bg-[#9d803d] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 bg-[#ef5f18] hover:bg-[#b04510] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {editingId ? "Actualizar" : "Guardar"}

@@ -71,7 +71,7 @@ const PAYMENT_TONE: Record<string, string> = {
 
 /** Cuerpo de INPUT para controles en línea (sin el ancho completo). */
 const INLINE_INPUT =
-  "rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#111018] dark:text-slate-100";
+  "rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
 
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
@@ -581,7 +581,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
         <InternalLink
           href="/dashboard/ventas"
           variant="hover"
-          className="text-sm text-slate-500 hover:text-[#111018] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
+          className="text-sm text-slate-500 hover:text-[#0f0a26] dark:hover:text-slate-100 inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={16} />
           Volver a ventas
@@ -595,7 +595,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
       <InternalLink
         href="/dashboard/ventas"
         variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
+        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0f0a26] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
       >
         <ArrowLeft size={16} />
         Volver a ventas
@@ -604,7 +604,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
           <div className="min-w-0">
-            <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {sale.saleNumber} · {new Date(sale.issueDate).toLocaleDateString("es-VE")}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -693,7 +693,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                 </SectionRow>
               );
             })}
-            <div className="border-t border-[#1b1d21]/12 pt-2 dark:border-white/10">
+            <div className="border-t border-[#150f2b]/12 pt-2 dark:border-white/10">
               <SectionRow
                 label="Total"
                 hint={[
@@ -715,8 +715,8 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           </div>
 
           {sale.casheaFinancedUSD != null ? (
-            <div className="mb-4 rounded-xl border border-[#b2944a]/40 bg-[#b2944a]/8 p-3">
-              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8e7538]">
+            <div className="mb-4 rounded-xl border border-[#ef5f18]/40 bg-[#ef5f18]/8 p-3">
+              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#c24a10]">
                 <CasheaLogo size="sm" />
                 Cashea · lo financia Cashea, no el cliente
               </p>
@@ -831,12 +831,12 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                 : "Venta saldada: no hay nada por abonar."}
             </p>
           ) : (
-          <div className="rounded-xl border border-[#1b1d21]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
+          <div className="rounded-xl border border-[#150f2b]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                 Abono
               </p>
-              <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+              <p className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                 Resta{" "}
                 <span className="font-mono tabular-nums">
                   ${remainingUSD.toFixed(2)}
@@ -871,7 +871,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                 placeholder="Monto"
                 className={`w-28 font-mono tabular-nums ${INLINE_INPUT}`}
               />
-              <span className="inline-flex h-9 items-center rounded-xl border border-[#1b1d21]/12 px-3 text-xs font-semibold text-slate-500 dark:border-white/10 dark:text-slate-400">
+              <span className="inline-flex h-9 items-center rounded-xl border border-[#150f2b]/12 px-3 text-xs font-semibold text-slate-500 dark:border-white/10 dark:text-slate-400">
                 {payCurrency}
               </span>
               <select
@@ -916,7 +916,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
               enero sigue siendo cobro de mayo.
             </p>
 
-            <div className="mt-2 border-t border-[#1b1d21]/12 pt-2 dark:border-white/10">
+            <div className="mt-2 border-t border-[#150f2b]/12 pt-2 dark:border-white/10">
               {waiveOpen ? (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
                   <input
@@ -953,7 +953,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                 <button
                   type="button"
                   onClick={() => setWaiveOpen(true)}
-                  className="text-xs font-semibold text-[#8e7538] hover:underline dark:text-[#d8c084]"
+                  className="text-xs font-semibold text-[#c24a10] hover:underline dark:text-[#ffb594]"
                 >
                   Exonerar saldo (${remainingUSD.toFixed(2)})
                 </button>
@@ -963,7 +963,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           )}
 
           {sale.status === "COMPLETED" ? (
-            <div className="mt-4 rounded-xl border border-[#1b1d21]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
+            <div className="mt-4 rounded-xl border border-[#150f2b]/12 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/40">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                   Agregar productos
@@ -1006,17 +1006,17 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                           key={product.id}
                           type="button"
                           onClick={() => addProduct(product)}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-[#1b1d21]/10 bg-white/60 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[#1a2a46]/[0.05] dark:border-white/10 dark:bg-slate-900/40 dark:hover:bg-white/5"
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#150f2b]/10 bg-white/60 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[#261a66]/[0.05] dark:border-white/10 dark:bg-slate-900/40 dark:hover:bg-white/5"
                         >
                           <span className="min-w-0">
-                            <span className="block truncate font-medium text-[#111018] dark:text-slate-100">
+                            <span className="block truncate font-medium text-[#0f0a26] dark:text-slate-100">
                               {product.name}
                             </span>
                             <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               {stockLabel}
                             </span>
                           </span>
-                          <span className="shrink-0 font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                          <span className="shrink-0 font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                             ${Number(product.salePriceUSD).toFixed(2)}
                           </span>
                         </button>
@@ -1031,9 +1031,9 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                   {addLines.map((line) => (
                     <div
                       key={line.productId}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#1b1d21]/10 bg-white/60 px-2.5 py-2 dark:border-white/10 dark:bg-slate-900/40"
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#150f2b]/10 bg-white/60 px-2.5 py-2 dark:border-white/10 dark:bg-slate-900/40"
                     >
-                      <span className="min-w-0 flex-1 truncate text-sm text-[#111018] dark:text-slate-100">
+                      <span className="min-w-0 flex-1 truncate text-sm text-[#0f0a26] dark:text-slate-100">
                         {line.productName}
                       </span>
                       <label className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1094,7 +1094,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                           className={`w-14 font-mono tabular-nums ${INLINE_INPUT}`}
                         />
                       </label>
-                      <span className="w-20 text-right font-mono text-xs font-medium tabular-nums text-[#111018] dark:text-slate-100">
+                      <span className="w-20 text-right font-mono text-xs font-medium tabular-nums text-[#0f0a26] dark:text-slate-100">
                         ${addItemLineTotal(line).toFixed(2)}
                       </span>
                       <button
@@ -1110,7 +1110,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span className="text-sm text-slate-600 dark:text-slate-300">
                       Subtotal a agregar:{" "}
-                      <span className="font-mono font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                      <span className="font-mono font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                         ${addLinesTotal.toFixed(2)}
                       </span>
                     </span>
@@ -1262,7 +1262,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           <div className={`w-full max-w-md rounded-2xl p-5 ${CARD}`}>
             <h2
               id="cancel-sale-title"
-              className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100"
+              className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100"
             >
               Anular {sale.saleNumber}
             </h2>

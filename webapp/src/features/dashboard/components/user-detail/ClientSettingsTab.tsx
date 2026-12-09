@@ -22,7 +22,7 @@ export function ClientSettingsTab({
 
   if (organizations.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#1a2a46]/12 p-6 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+      <div className="rounded-2xl border border-[#261a66]/12 p-6 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
         Este usuario no tiene una organización activa: no hay configuración que
         administrar.
       </div>
@@ -36,12 +36,12 @@ export function ClientSettingsTab({
     <div className="space-y-4">
       {organizations.length > 1 ? (
         <label className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          <Store className="h-4 w-4 text-[#b2944a]" />
+          <Store className="h-4 w-4 text-[#ef5f18]" />
           Configurando
           <select
             value={selected.id}
             onChange={(event) => setSelectedId(event.target.value)}
-            className="rounded-xl border border-[#1a2a46]/12 bg-white px-3 py-1.5 text-sm normal-case tracking-normal text-[#111018] focus:outline-none focus:ring-2 focus:ring-[#b2944a]/40 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
+            className="rounded-xl border border-[#261a66]/12 bg-white px-3 py-1.5 text-sm normal-case tracking-normal text-[#0f0a26] focus:outline-none focus:ring-2 focus:ring-[#ef5f18]/40 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
           >
             {organizations.map((org) => (
               <option key={org.id} value={org.id}>
@@ -52,7 +52,7 @@ export function ClientSettingsTab({
         </label>
       ) : (
         <p className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          <Store className="h-4 w-4 text-[#b2944a]" />
+          <Store className="h-4 w-4 text-[#ef5f18]" />
           Configurando {selected.name}
         </p>
       )}

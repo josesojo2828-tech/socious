@@ -25,7 +25,7 @@ import { SociusBulb } from "@/shared/components/atoms/SociusBulb";
 
 /** Auth field language — Maison navy border, brass focus (not Daisy indigo). */
 const AUTH_INPUT =
-  "w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/80 dark:bg-[#0c101c]/60 px-4 py-3.5 text-[#111018] dark:text-[#f0ede4] placeholder:text-[#1a2a46]/35 dark:placeholder:text-[#f0ede4]/30 focus:border-[#b2944a] focus:ring-4 focus:ring-[#b2944a]/15 outline-none transition-all font-medium disabled:opacity-50";
+  "w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/80 dark:bg-[#0b0718]/60 px-4 py-3.5 text-[#0f0a26] dark:text-[#e5e8ef] placeholder:text-[#261a66]/35 dark:placeholder:text-[#e5e8ef]/30 focus:border-[#ef5f18] focus:ring-4 focus:ring-[#ef5f18]/15 outline-none transition-all font-medium disabled:opacity-50";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -72,11 +72,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f0ede4]/50 dark:bg-[#0c101c] text-[#111018] dark:text-[#f0ede4] font-sans antialiased selection:bg-[#b2944a] selection:text-[#111018]">
+    <div className="min-h-screen flex flex-col bg-[#e5e8ef]/50 dark:bg-[#0b0718] text-[#0f0a26] dark:text-[#e5e8ef] font-sans antialiased selection:bg-[#ef5f18] selection:text-[#0f0a26]">
       {/* Main Content Area */}
       <div className="flex-1 flex w-full overflow-hidden">
         {/* Left Panel: Desktop Hero Branding */}
-        <section className="hidden lg:flex lg:w-[45%] xl:w-[42%] relative overflow-hidden border-r border-[#1a2a46]/10 dark:border-white/10">
+        <section className="hidden lg:flex lg:w-[45%] xl:w-[42%] relative overflow-hidden border-r border-[#261a66]/10 dark:border-white/10">
           <AuthHeroSlider />
         </section>
 
@@ -88,28 +88,28 @@ export default function LoginPage() {
               <Link href="/" className="inline-flex items-center gap-3 group mb-1">
                 <SociusBulb
                   size={52}
-                  className="text-[#1a2a46] dark:text-[#f0ede4] shrink-0 transition-transform group-hover:scale-105"
+                  className="text-[#261a66] dark:text-[#e5e8ef] shrink-0 transition-transform group-hover:scale-105"
                 />
                 <div className="flex flex-col text-left">
-                  <span className="font-display text-2xl font-bold tracking-tight text-[#111018] dark:text-[#f0ede4] leading-none">
+                  <span className="font-display text-2xl font-bold tracking-tight text-[#0f0a26] dark:text-[#e5e8ef] leading-none">
                     Socius
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#b2944a] font-semibold mt-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#ef5f18] font-semibold mt-1">
                     ERP
                   </span>
                 </div>
               </Link>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#b2944a]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ef5f18]">
                 {t("auth.welcome_back") || "Bienvenido de nuevo"}
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-[#111018] dark:text-[#f0ede4]">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-[#0f0a26] dark:text-[#e5e8ef]">
                 Entrá a tu negocio
               </h1>
-              <p className="text-sm text-[#1a2a46]/65 dark:text-[#f0ede4]/55 font-medium">
+              <p className="text-sm text-[#261a66]/65 dark:text-[#e5e8ef]/55 font-medium">
                 {t("common.auth.no_account") || "¿No tenés una cuenta?"}{" "}
                 <Link
                   href="/register"
-                  className="text-[#b2944a] font-bold hover:underline transition-all inline-flex items-center gap-1"
+                  className="text-[#ef5f18] font-bold hover:underline transition-all inline-flex items-center gap-1"
                 >
                   {t("auth.register_link") || "Registrate gratis"}
                   <ArrowRight size={14} />
@@ -140,11 +140,11 @@ export default function LoginPage() {
             <form className="space-y-5" onSubmit={handleSubmit}>
               {/* Email Field */}
               <div className="space-y-2">
-                <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50 ml-1">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
                   {t("form.labels.email") || "Correo electrónico"}
                 </label>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors">
                     <Mail size={18} />
                   </div>
                   <input
@@ -164,19 +164,19 @@ export default function LoginPage() {
               {/* Password Field */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center px-1">
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#1a2a46]/60 dark:text-[#f0ede4]/50">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50">
                     {t("form.labels.password") || "Contraseña"}
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-[11px] font-semibold text-[#b2944a] hover:underline transition-colors"
+                    className="text-[11px] font-semibold text-[#ef5f18] hover:underline transition-colors"
                   >
                     {t("common.auth.forgot_password") ||
                       "¿Olvidaste tu contraseña?"}
                   </Link>
                 </div>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 group-focus-within:text-[#b2944a] transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors">
                     <Lock size={18} />
                   </div>
                   <input
@@ -191,7 +191,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1a2a46]/40 hover:text-[#1a2a46] dark:text-[#f0ede4]/40 dark:hover:text-[#f0ede4] transition-colors p-1 rounded-lg"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 hover:text-[#261a66] dark:text-[#e5e8ef]/40 dark:hover:text-[#e5e8ef] transition-colors p-1 rounded-lg"
                     tabIndex={-1}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -204,7 +204,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full py-4 rounded-2xl bg-[#b2944a] hover:bg-[#bf9f54] active:scale-[0.99] text-[#111018] font-semibold text-base shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed group"
+                  className="w-full py-4 rounded-2xl bg-[#ef5f18] hover:bg-[#ff7a3d] active:scale-[0.99] text-[#0f0a26] font-semibold text-base shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed group"
                 >
                   {isPending ? (
                     <>
@@ -229,29 +229,29 @@ export default function LoginPage() {
               </div>
             </form>
 
-            <p className="text-center text-xs text-[#1a2a46]/55 dark:text-[#f0ede4]/45 font-medium">
+            <p className="text-center text-xs text-[#261a66]/55 dark:text-[#e5e8ef]/45 font-medium">
               ¿Primera vez?{" "}
               <Link
                 href="/tutoriales"
-                className="text-[#8e7538] dark:text-[#d8c084] underline hover:text-[#b2944a] font-semibold transition-colors"
+                className="text-[#c24a10] dark:text-[#ffb594] underline hover:text-[#ef5f18] font-semibold transition-colors"
               >
                 Mirá los tutoriales
               </Link>
             </p>
 
             {/* Legal Notice */}
-            <p className="text-center text-xs text-[#1a2a46]/45 dark:text-[#f0ede4]/40 leading-relaxed font-medium">
+            <p className="text-center text-xs text-[#261a66]/45 dark:text-[#e5e8ef]/40 leading-relaxed font-medium">
               Al iniciar sesión, aceptás nuestros{" "}
               <Link
                 href="/terms"
-                className="text-[#1a2a46]/70 dark:text-[#f0ede4]/60 underline hover:text-[#b2944a] font-semibold transition-colors"
+                className="text-[#261a66]/70 dark:text-[#e5e8ef]/60 underline hover:text-[#ef5f18] font-semibold transition-colors"
               >
                 Términos de Servicio
               </Link>{" "}
               y{" "}
               <Link
                 href="/privacy"
-                className="text-[#1a2a46]/70 dark:text-[#f0ede4]/60 underline hover:text-[#b2944a] font-semibold transition-colors"
+                className="text-[#261a66]/70 dark:text-[#e5e8ef]/60 underline hover:text-[#ef5f18] font-semibold transition-colors"
               >
                 Política de Privacidad
               </Link>

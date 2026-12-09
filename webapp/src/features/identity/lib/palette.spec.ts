@@ -9,8 +9,8 @@ import {
 describe("identity palette helpers", () => {
   describe("normalizeHex", () => {
     it("accepts #RRGGBB in any case and normalizes it to lowercase", () => {
-      expect(normalizeHex("#B2944A")).toBe("#b2944a");
-      expect(normalizeHex("#1A2A46")).toBe("#1a2a46");
+      expect(normalizeHex("#ef5f18")).toBe("#ef5f18");
+      expect(normalizeHex("#261a66")).toBe("#261a66");
     });
 
     it("accepts a bare hex value and trims surrounding whitespace", () => {
@@ -29,18 +29,18 @@ describe("identity palette helpers", () => {
 
   describe("contrastText", () => {
     it("uses the brand ink over light swatches", () => {
-      expect(contrastText("#ffffff")).toBe("#111018");
-      expect(contrastText("#f0ede4")).toBe("#111018");
-      expect(contrastText("#b2944a")).toBe("#111018");
+      expect(contrastText("#ffffff")).toBe("#0f0a26");
+      expect(contrastText("#e5e8ef")).toBe("#0f0a26");
+      expect(contrastText("#ef5f18")).toBe("#0f0a26");
     });
 
     it("uses white over dark swatches", () => {
-      expect(contrastText("#111018")).toBe("#ffffff");
-      expect(contrastText("#1a2a46")).toBe("#ffffff");
+      expect(contrastText("#0f0a26")).toBe("#ffffff");
+      expect(contrastText("#261a66")).toBe("#ffffff");
     });
 
     it("falls back to the brand ink when the value is not a valid hex color", () => {
-      expect(contrastText("no-es-un-color")).toBe("#111018");
+      expect(contrastText("no-es-un-color")).toBe("#0f0a26");
     });
   });
 
@@ -50,30 +50,30 @@ describe("identity palette helpers", () => {
     });
 
     it("uses the most frequent color as primary and a distinct one as accent", () => {
-      expect(pickBrandPair(["#B2944A", "#1A2A46"])).toEqual({
-        primary: "#b2944a",
-        accent: "#1a2a46",
+      expect(pickBrandPair(["#ef5f18", "#261a66"])).toEqual({
+        primary: "#ef5f18",
+        accent: "#261a66",
       });
     });
 
     it("skips a near-duplicate in favor of a visually distinct color", () => {
-      expect(pickBrandPair(["#1a2a46", "#1a2a47", "#b2944a"])).toEqual({
-        primary: "#1a2a46",
-        accent: "#b2944a",
+      expect(pickBrandPair(["#261a66", "#1a2a47", "#ef5f18"])).toEqual({
+        primary: "#261a66",
+        accent: "#ef5f18",
       });
     });
 
     it("deduplicates case variants before choosing the pair", () => {
-      expect(pickBrandPair(["#B2944A", "#b2944a", "#1A2A46"])).toEqual({
-        primary: "#b2944a",
-        accent: "#1a2a46",
+      expect(pickBrandPair(["#ef5f18", "#ef5f18", "#261a66"])).toEqual({
+        primary: "#ef5f18",
+        accent: "#261a66",
       });
     });
 
     it("still returns a different accent for a single-color palette", () => {
-      const pair = pickBrandPair(["#b2944a"]);
+      const pair = pickBrandPair(["#ef5f18"]);
 
-      expect(pair.primary).toBe("#b2944a");
+      expect(pair.primary).toBe("#ef5f18");
       expect(pair.accent).not.toBe(pair.primary);
     });
 

@@ -149,7 +149,7 @@ export default function DashboardLayout({
         // error instance, and rethrows so root app/error.tsx still renders
         // the fallback and remains the single reporting path.
         <ComponentStackBoundary>
-            <TenantTheme primary={activeWorkspace.brandPrimary} accent={activeWorkspace.brandAccent}>
+            <TenantTheme accent={activeWorkspace.brandAccent}>
             <FeedbackDrawer>
                 <div className="flex min-h-screen md:h-screen bg-base-200 text-base-content font-sans">
                     {/* 1. Sidebar (Componente autónomo) */}
@@ -159,7 +159,10 @@ export default function DashboardLayout({
                     <div className="flex flex-col flex-1 min-w-0 md:overflow-hidden">
 
                         {/* A. Header Fijo Superior */}
-                        <header className="h-16 border-b border-[#1a2a46]/10 bg-[#f0ede4] z-30 sticky top-0 flex-shrink-0 print:hidden dark:bg-[#111527] dark:border-white/10">
+                        {/* A. Header fijo: deliberadamente callado. Sin borde ni
+                            superficie propia — se funde con el lienzo para que
+                            el rail indigo sea el que domina. */}
+                        <header className="h-16 bg-base-200 z-30 sticky top-0 flex-shrink-0 print:hidden">
                             <PrivateHeader />
                         </header>
 

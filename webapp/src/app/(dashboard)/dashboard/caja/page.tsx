@@ -46,7 +46,7 @@ const VERDICT_LABEL = {
 const DOT = (
   <span
     aria-hidden
-    className="inline-block w-[3px] h-[3px] rounded-full bg-[#b2944a] mx-2.5 align-middle"
+    className="inline-block w-[3px] h-[3px] rounded-full bg-[#ef5f18] mx-2.5 align-middle"
   />
 );
 
@@ -240,7 +240,7 @@ export default function CashPage() {
   const registersCard = (
     <div className={`rounded-3xl p-6 ${GLASS}`}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+        <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
           Cajas
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -257,7 +257,7 @@ export default function CashPage() {
               className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-white/60 dark:hover:bg-white/5 transition-colors"
             >
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#111018] dark:text-slate-100 truncate">
+                <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100 truncate">
                   {register.name}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -283,19 +283,19 @@ export default function CashPage() {
         ) : null}
       </div>
 
-      <div className="mt-4 flex items-center gap-2 border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
+      <div className="mt-4 flex items-center gap-2 border-t border-[#261a66]/10 dark:border-white/10 pt-4">
         <input
           type="text"
           value={registerName}
           onChange={(event) => setRegisterName(event.target.value)}
           placeholder="Nombre de la nueva caja"
-          className="flex-1 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+          className="flex-1 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
         />
         <button
           type="button"
           disabled={busy || !registerName.trim()}
           onClick={() => void handleCreateRegister()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1a2a46] px-4 py-2 text-sm font-semibold text-[#f0ede4] hover:bg-[#243a5e] disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#261a66] px-4 py-2 text-sm font-semibold text-[#e5e8ef] hover:bg-[#33237f] disabled:opacity-50 transition-colors"
         >
           <Plus className="h-4 w-4" /> Crear
         </button>
@@ -307,7 +307,7 @@ export default function CashPage() {
   const movementsCard = (
     <div className={`rounded-3xl p-6 ${GLASS}`}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+        <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
           Movimientos
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -323,7 +323,7 @@ export default function CashPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#1a2a46]/10 dark:border-white/10">
+              <tr className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#261a66]/10 dark:border-white/10">
                 <th scope="col" className="py-2 font-medium pr-3">Hora</th>
                 <th scope="col" className="py-2 font-medium pr-3">Motivo</th>
                 <th scope="col" className="py-2 font-medium pr-3">Método</th>
@@ -334,7 +334,7 @@ export default function CashPage() {
               {movements.map((movement) => (
                 <tr
                   key={movement.id}
-                  className="border-b border-[#1a2a46]/8 dark:border-white/5 last:border-0"
+                  className="border-b border-[#261a66]/8 dark:border-white/5 last:border-0"
                 >
                   <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                     {new Date(movement.createdAt).toLocaleTimeString("es-VE", {
@@ -342,7 +342,7 @@ export default function CashPage() {
                       minute: "2-digit",
                     })}
                   </td>
-                  <td className="py-2.5 pr-3 text-[#111018] dark:text-slate-100">
+                  <td className="py-2.5 pr-3 text-[#0f0a26] dark:text-slate-100">
                     {movement.reason}
                   </td>
                   <td className="py-2.5 pr-3 font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -405,10 +405,10 @@ export default function CashPage() {
             title="Hora local"
           >
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#b2944a] opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#b2944a]" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
             </span>
-            <span className="font-mono text-sm tabular-nums text-[#111018] dark:text-slate-100">
+            <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
               {clockTime}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -423,16 +423,16 @@ export default function CashPage() {
           <>
             {/* ===== Turno abierto: héroe navy + arqueo ===== */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-[#1a2a46] p-6 sm:p-7 text-[#f0ede4]">
+              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-[#261a66] p-6 sm:p-7 text-[#e5e8ef]">
                 <div
                   aria-hidden
-                  className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#b2944a]/20 blur-3xl"
+                  className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#ef5f18]/20 blur-3xl"
                 />
                 <div className="flex items-center justify-between mb-6 relative">
-                  <span className="text-[10px] uppercase tracking-[0.24em] text-[#f0ede4]/60">
+                  <span className="text-[10px] uppercase tracking-[0.24em] text-[#e5e8ef]/60">
                     Esperado por sistema
                   </span>
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#b2944a]/25 text-[#d8c084]">
+                  <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#ef5f18]/25 text-[#ffb594]">
                     {shift.cashRegister?.name ?? "Turno"}
                   </span>
                 </div>
@@ -456,17 +456,17 @@ export default function CashPage() {
                             title={`${movement.reason}: ${formatAmount(Number(movement.amount))}`}
                             className={`w-2.5 rounded-sm ${
                               isLast
-                                ? "bg-[#b2944a]"
+                                ? "bg-[#ef5f18]"
                                 : movement.type === "EXPENSE"
-                                  ? "bg-[#c87878]/80"
-                                  : "bg-[#f0ede4]/40"
+                                  ? "bg-[#d9544f]/80"
+                                  : "bg-[#e5e8ef]/40"
                             }`}
                             style={{ height: `${height}%` }}
                           />
                         );
                       })
                     ) : (
-                      <span className="text-xs text-[#f0ede4]/50 self-end">
+                      <span className="text-xs text-[#e5e8ef]/50 self-end">
                         Sin movimientos aún
                       </span>
                     )}
@@ -476,7 +476,7 @@ export default function CashPage() {
                       {movements.length} movimiento
                       {movements.length === 1 ? "" : "s"}
                     </div>
-                    <div className="text-[10px] uppercase tracking-[0.2em] text-[#f0ede4]/50 mt-1">
+                    <div className="text-[10px] uppercase tracking-[0.2em] text-[#e5e8ef]/50 mt-1">
                       Fondo {formatAmount(Number(shift.initialAmountUSD))}
                     </div>
                   </div>
@@ -485,10 +485,10 @@ export default function CashPage() {
 
               <div className={`lg:col-span-5 rounded-3xl p-6 ${GLASS}`}>
                 <div className="flex items-center justify-between mb-5">
-                  <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+                  <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                     Arqueo y cierre
                   </h3>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#b2944a] font-semibold">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#ef5f18] font-semibold">
                     Paso final
                   </span>
                 </div>
@@ -502,7 +502,7 @@ export default function CashPage() {
                   value={countedAmount}
                   onValueChange={setCountedAmount}
                   placeholder="0.00"
-                  className="w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 font-mono text-lg tabular-nums"
+                  className="w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 font-mono text-lg tabular-nums"
                 />
 
                 <label className="block text-xs text-slate-500 dark:text-slate-400 mt-3 mb-1">
@@ -513,15 +513,15 @@ export default function CashPage() {
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
                   placeholder="Opcional"
-                  className="w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
                 />
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#1a2a46]/10 dark:border-white/10 pt-4">
+                <div className="mt-4 flex items-center justify-between border-t border-[#261a66]/10 dark:border-white/10 pt-4">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                       Diferencia
                     </p>
-                    <p className="font-mono text-xl tabular-nums text-[#111018] dark:text-slate-100">
+                    <p className="font-mono text-xl tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {preview.differenceUSD >= 0 ? "+" : ""}
                       {formatAmount(preview.differenceUSD)}
                     </p>
@@ -566,18 +566,18 @@ export default function CashPage() {
                     <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400 mb-1">
                       Sin turno abierto
                     </p>
-                    <h3 className="text-2xl font-semibold tracking-tight text-[#111018] dark:text-slate-50">
+                    <h3 className="text-2xl font-semibold tracking-tight text-[#0f0a26] dark:text-slate-50">
                       Abrir turno
                     </h3>
                   </div>
-                  <Wallet className="h-6 w-6 text-[#b2944a]" />
+                  <Wallet className="h-6 w-6 text-[#ef5f18]" />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 mb-5">
                   <label className="block text-xs text-slate-500 dark:text-slate-400">
                     Caja
                     <select
-                      className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 text-sm text-[#111018] dark:text-slate-100"
+                      className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 text-sm text-[#0f0a26] dark:text-slate-100"
                       defaultValue=""
                       id="open-register"
                     >
@@ -598,7 +598,7 @@ export default function CashPage() {
                       allowEmpty
                       value={floatAmount}
                       onValueChange={setFloatAmount}
-                      className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 font-mono tabular-nums text-[#111018] dark:text-slate-100"
+                      className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2.5 font-mono tabular-nums text-[#0f0a26] dark:text-slate-100"
                     />
                   </label>
                 </div>
@@ -610,7 +610,7 @@ export default function CashPage() {
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
                     placeholder="Opcional"
-                    className="mt-1 w-full rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
                   />
                 </label>
 
@@ -643,16 +643,16 @@ export default function CashPage() {
         <>
           {/* ===== Siempre activa: cuadre del día ===== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 relative overflow-hidden rounded-3xl bg-[#1a2a46] p-6 sm:p-7 text-[#f0ede4]">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-3xl bg-[#261a66] p-6 sm:p-7 text-[#e5e8ef]">
               <div
                 aria-hidden
-                className="absolute -right-16 -bottom-20 w-64 h-64 rounded-full bg-[#c87878]/20 blur-3xl"
+                className="absolute -right-16 -bottom-20 w-64 h-64 rounded-full bg-[#d9544f]/20 blur-3xl"
               />
               <div className="flex items-center justify-between mb-6 relative">
-                <span className="text-[10px] uppercase tracking-[0.24em] text-[#f0ede4]/60">
+                <span className="text-[10px] uppercase tracking-[0.24em] text-[#e5e8ef]/60">
                   Neto del día
                 </span>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#b2944a]/25 text-[#d8c084]">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#ef5f18]/25 text-[#ffb594]">
                   {day}
                 </span>
               </div>
@@ -661,12 +661,12 @@ export default function CashPage() {
               </div>
               <div className="flex items-end justify-between mt-6 relative gap-4">
                 <div className="space-y-1 text-sm">
-                  <p className="flex items-center gap-2 text-[#f0ede4]/80">
-                    <TrendingUp className="h-4 w-4 text-[#d8c084]" />
+                  <p className="flex items-center gap-2 text-[#e5e8ef]/80">
+                    <TrendingUp className="h-4 w-4 text-[#ffb594]" />
                     Entradas {daily ? formatAmount(daily.movementsIncomeUSD) : "—"}
                   </p>
-                  <p className="flex items-center gap-2 text-[#f0ede4]/80">
-                    <TrendingDown className="h-4 w-4 text-[#c87878]" />
+                  <p className="flex items-center gap-2 text-[#e5e8ef]/80">
+                    <TrendingDown className="h-4 w-4 text-[#d9544f]" />
                     Salidas{" "}
                     {daily ? formatAmount(daily.movementsExpenseUSD) : "—"}
                   </p>
@@ -680,7 +680,7 @@ export default function CashPage() {
                         )} cobros`
                       : "—"}
                   </div>
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#f0ede4]/50 mt-1">
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#e5e8ef]/50 mt-1">
                     Por medio de cobro
                   </div>
                 </div>
@@ -689,7 +689,7 @@ export default function CashPage() {
 
             <div className={`lg:col-span-7 rounded-3xl p-6 ${GLASS}`}>
               <div className="flex items-center justify-between mb-5">
-                <h3 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+                <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Cuadre del día
                 </h3>
                 <label className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -698,7 +698,7 @@ export default function CashPage() {
                     type="date"
                     value={day}
                     onChange={(event) => setDay(event.target.value)}
-                    className="bg-transparent border border-[#1a2a46]/15 dark:border-white/15 rounded-lg px-2 py-1 text-xs"
+                    className="bg-transparent border border-[#261a66]/15 dark:border-white/15 rounded-lg px-2 py-1 text-xs"
                   />
                 </label>
               </div>
@@ -734,7 +734,7 @@ export default function CashPage() {
                     ].map((stat) => (
                       <div
                         key={stat.label}
-                        className="rounded-2xl bg-white/60 dark:bg-slate-950/30 border border-[#1a2a46]/8 dark:border-white/10 p-4"
+                        className="rounded-2xl bg-white/60 dark:bg-slate-950/30 border border-[#261a66]/8 dark:border-white/10 p-4"
                       >
                         <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                           {stat.label}
@@ -748,7 +748,7 @@ export default function CashPage() {
                     ))}
                   </div>
 
-                  <div className="border-t border-[#1a2a46]/10 dark:border-white/10 pt-4 space-y-1">
+                  <div className="border-t border-[#261a66]/10 dark:border-white/10 pt-4 space-y-1">
                     <SectionRow
                       label="Neto del día"
                       hint={
@@ -757,7 +757,7 @@ export default function CashPage() {
                           : "Sin cobros registrados"
                       }
                     >
-                      <span className="font-mono text-base font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                      <span className="font-mono text-base font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                         {formatAmount(daily.netUSD)}
                       </span>
                     </SectionRow>
@@ -788,7 +788,7 @@ export default function CashPage() {
       )}
 
       {/* ===== Pie de estado ===== */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[#1a2a46]/10 dark:border-white/10 text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+      <footer className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[#261a66]/10 dark:border-white/10 text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-3">
           <Banknote className="h-3.5 w-3.5" />
           <span>Socius · Caja</span>

@@ -91,13 +91,13 @@ export const ProfileSidebar: FC<{ section: SECTION_TYPE; set: (type: SECTION_TYP
             {/* Tarjeta de Resumen e Información de Sesión del Usuario */}
             <div className={`rounded-2xl p-6 flex flex-col items-center text-center relative overflow-hidden ${GLASS}`}>
                 {/* Fondo decorativo superior */}
-                <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-[#1a2a46]/25 via-[#1a2a46]/15 to-[#b2944a]/25 rounded-t-xl z-0" />
+                <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-[#261a66]/25 via-[#261a66]/15 to-[#ef5f18]/25 rounded-t-xl z-0" />
 
                 <div className="relative z-10 mt-8 w-full flex flex-col items-center">
                     <div className="relative inline-block group">
                         <label
                             htmlFor="avatar-upload"
-                            className="relative cursor-pointer group rounded-full block focus-within:ring-2 focus-within:ring-[#b2944a] focus-within:ring-offset-2"
+                            className="relative cursor-pointer group rounded-full block focus-within:ring-2 focus-within:ring-[#ef5f18] focus-within:ring-offset-2"
                         >
                             <input
                                 type="file"
@@ -125,14 +125,14 @@ export const ProfileSidebar: FC<{ section: SECTION_TYPE; set: (type: SECTION_TYP
                     </div>
 
                     <div className="flex items-center justify-center gap-1.5 mt-4">
-                        <h2 className="font-display text-xl font-semibold text-[#111018] dark:text-slate-50">
+                        <h2 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50">
                             {user?.firstName} {user?.lastName}
                         </h2>
                     </div>
 
                     {/* Datos de Sesión */}
                     <div className="mt-2 space-y-1 text-sm opacity-80 w-full">
-                        <p className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#b2944a]">
+                        <p className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#ef5f18]">
                             <AtSign className="w-3.5 h-3.5" />
                             {user?.username || "sin-usuario"}
                         </p>

@@ -23,7 +23,7 @@ export function DeconstructionDetailModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="p-2 bg-[#b2944a]/10 text-[#b2944a] rounded-xl">
+            <span className="p-2 bg-[#ef5f18]/10 text-[#ef5f18] rounded-xl">
               <Scale className="w-5 h-5" />
             </span>
             <div>
@@ -180,7 +180,7 @@ export function DeconstructionDetailModal({
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#b2944a] hover:bg-[#9d803d] text-white text-xs font-semibold rounded-lg cursor-pointer"
+            className="px-4 py-1.5 bg-[#ef5f18] hover:bg-[#b04510] text-white text-xs font-semibold rounded-lg cursor-pointer"
           >
             Cerrar
           </button>

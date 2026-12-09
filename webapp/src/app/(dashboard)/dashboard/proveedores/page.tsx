@@ -138,7 +138,7 @@ export default function SuppliersPage() {
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             En la página
           </p>
-          <p className="mt-2 font-mono text-2xl tabular-nums text-[#111018] dark:text-slate-100">
+          <p className="mt-2 font-mono text-2xl tabular-nums text-[#0f0a26] dark:text-slate-100">
             {rows.length}
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function SuppliersPage() {
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             Activos en página
           </p>
-          <p className="mt-2 font-mono text-2xl tabular-nums text-[#111018] dark:text-slate-100">
+          <p className="mt-2 font-mono text-2xl tabular-nums text-[#0f0a26] dark:text-slate-100">
             {activeCount}
           </p>
         </div>
@@ -168,14 +168,14 @@ export default function SuppliersPage() {
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
           placeholder="Buscar por nombre, contacto o documento"
-          className="w-full bg-transparent text-sm outline-none text-[#111018] dark:text-slate-100 placeholder:text-slate-400"
+          className="w-full bg-transparent text-sm outline-none text-[#0f0a26] dark:text-slate-100 placeholder:text-slate-400"
         />
       </div>
 
       {/* ===== Tabla Maison ===== */}
       <div className={`rounded-xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h3 className="font-semibold text-[15px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h3 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Directorio
           </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -209,7 +209,7 @@ export default function SuppliersPage() {
                     tabIndex={0}
                   >
                     <td className="px-5 py-3">
-                      <p className="font-medium text-[#111018] dark:text-slate-100">
+                      <p className="font-medium text-[#0f0a26] dark:text-slate-100">
                         {supplier.name}
                       </p>
                       {!supplier.isActive ? (

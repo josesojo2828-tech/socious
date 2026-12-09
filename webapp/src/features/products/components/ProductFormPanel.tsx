@@ -147,7 +147,7 @@ export function ProductFormPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Package className="h-4 w-4 text-[#b2944a]" />
+        <Package className="h-4 w-4 text-[#ef5f18]" />
         {editing ? "Editar producto" : "Nuevo producto"}
       </div>
       <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -185,7 +185,7 @@ export function ProductFormPanel({
               type="button"
               title="Generar un EAN-13 válido"
               onClick={() => patchForm({ barcode: generateEan13() })}
-              className="shrink-0 rounded-xl border border-[#1a2a46]/15 dark:border-white/15 px-3 py-2 text-sm font-semibold text-[#b2944a] hover:bg-[#b2944a]/10 transition-colors"
+              className="shrink-0 rounded-xl border border-[#261a66]/15 dark:border-white/15 px-3 py-2 text-sm font-semibold text-[#ef5f18] hover:bg-[#ef5f18]/10 transition-colors"
             >
               Generar
             </button>
@@ -199,14 +199,14 @@ export function ProductFormPanel({
               type="color"
               aria-label="Selector de color"
               value={
-                HEX_COLOR.test(form.color ?? "") ? (form.color as string) : "#1a2a46"
+                HEX_COLOR.test(form.color ?? "") ? (form.color as string) : "#261a66"
               }
               onChange={(event) => patchForm({ color: event.target.value })}
-              className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-[#1a2a46]/15 dark:border-white/15 bg-white/70 p-1.5"
+              className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 p-1.5"
             />
             <input
               maxLength={32}
-              placeholder="#1a2a46 o Azul"
+              placeholder="#261a66 o Azul"
               value={form.color ?? ""}
               onChange={(event) => patchForm({ color: event.target.value })}
               className={`font-mono text-xs ${INPUT}`}
@@ -486,10 +486,10 @@ export function ProductFormPanel({
       </div>
 
       {showComponents ? (
-        <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-4 space-y-3">
+        <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                 Componentes
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -501,14 +501,14 @@ export function ProductFormPanel({
               <button
                 type="button"
                 onClick={addComponent}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Agregar
               </button>
             ) : (
               <Link
                 href="/dashboard/materiales"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b2944a] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#ef5f18] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Cargar material
               </Link>
@@ -520,7 +520,7 @@ export function ProductFormPanel({
               No hay materiales cargados.{" "}
               <Link
                 href="/dashboard/materiales"
-                className="text-[#b2944a] font-semibold hover:underline"
+                className="text-[#ef5f18] font-semibold hover:underline"
               >
                 Cargá el material
               </Link>{" "}
@@ -587,7 +587,7 @@ export function ProductFormPanel({
                     type="button"
                     aria-label="Quitar componente"
                     onClick={() => removeComponent(index)}
-                    className="rounded-lg border border-[#1a2a46]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 transition-colors"
+                    className="rounded-lg border border-[#261a66]/15 dark:border-white/15 p-2 text-slate-400 hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

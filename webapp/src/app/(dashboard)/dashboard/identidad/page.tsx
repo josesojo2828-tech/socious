@@ -63,13 +63,13 @@ const NutriMapPicker = dynamic(
 /** Roles the backend accepts for `PATCH /api/organizations/identity`. */
 const EDITABLE_ROLES = ["OWNER", "ADMIN", "CLINIC_ADMIN"] as const;
 
-const FIELD = `${INPUT} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900`;
+const FIELD = `${INPUT} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900`;
 
 const READONLY_FIELD =
-  "w-full rounded-xl border border-[#1a2a46]/10 bg-slate-100/80 px-3 py-2 text-sm text-slate-500 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-400";
+  "w-full rounded-xl border border-[#261a66]/10 bg-slate-100/80 px-3 py-2 text-sm text-slate-500 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-400";
 
 const DROPZONE =
-  "group relative flex aspect-square w-32 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#1a2a46]/25 bg-white/60 transition-colors hover:border-[#b2944a]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/20 dark:bg-slate-950/40 dark:focus-visible:ring-offset-slate-900 sm:w-36";
+  "group relative flex aspect-square w-32 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#261a66]/25 bg-white/60 transition-colors hover:border-[#ef5f18]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/20 dark:bg-slate-950/40 dark:focus-visible:ring-offset-slate-900 sm:w-36";
 
 interface IdentityForm {
   name: string;
@@ -128,9 +128,9 @@ function SectionPanel({
     <section className={`overflow-hidden rounded-2xl ${CARD}`}>
       <div className={CARD_HEADER}>
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="shrink-0 text-[#b2944a]">{icon}</span>
+          <span className="shrink-0 text-[#ef5f18]">{icon}</span>
           <div className="min-w-0">
-            <h2 className="truncate text-[17px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+            <h2 className="truncate text-[17px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -176,7 +176,7 @@ function ColorField({
           value={normalized ?? fallback}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-12 cursor-pointer rounded-lg border border-[#1a2a46]/15 bg-transparent p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15"
+          className="h-9 w-12 cursor-pointer rounded-lg border border-[#261a66]/15 bg-transparent p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15"
         />
         <input
           id={`${id}-hex`}
@@ -184,7 +184,7 @@ function ColorField({
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="#b2944a"
+          placeholder="#ef5f18"
           spellCheck={false}
           maxLength={7}
           aria-invalid={hasError}
@@ -501,7 +501,7 @@ export default function IdentityPage() {
           <SectionPanel
             icon={<ImagePlus className="h-5 w-5" />}
             title="Marca"
-            description="El logo y los dos colores que representan al negocio."
+            description="El logo y el color de acento que representan al negocio."
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <div className="flex flex-col items-start gap-2">
@@ -539,7 +539,7 @@ export default function IdentityPage() {
                         alt=""
                         className="h-full w-full object-contain p-2"
                       />
-                      <span className="absolute inset-x-0 bottom-0 bg-[#111018]/70 py-1 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <span className="absolute inset-x-0 bottom-0 bg-[#0f0a26]/70 py-1 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                         Cambiar
                       </span>
                     </>
@@ -572,7 +572,7 @@ export default function IdentityPage() {
 
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-medium text-[#111018] dark:text-slate-100">
+                    <p className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
                       Paleta del logo
                     </p>
                     {extracting ? (
@@ -586,7 +586,7 @@ export default function IdentityPage() {
                   {palette.length > 0 ? (
                     <>
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        Toca un color para usarlo como principal.
+                        Toca un color para usarlo como acento.
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         {palette.map((color) => (
@@ -594,13 +594,13 @@ export default function IdentityPage() {
                             key={color}
                             type="button"
                             disabled={inputsDisabled}
-                            onClick={() => setPrimaryHex(color)}
-                            aria-label={`Usar ${color} como color principal`}
-                            aria-pressed={previewPrimary === color}
-                            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b2944a]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/20 dark:focus-visible:ring-offset-slate-900"
+                            onClick={() => setAccentHex(color)}
+                            aria-label={`Usar ${color} como color de acento`}
+                            aria-pressed={previewAccent === color}
+                            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5f18]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/20 dark:focus-visible:ring-offset-slate-900"
                             style={{ backgroundColor: color }}
                           >
-                            {previewPrimary === color ? (
+                            {previewAccent === color ? (
                               <Check
                                 className="h-4 w-4"
                                 style={{ color: contrastText(color) }}
@@ -615,7 +615,6 @@ export default function IdentityPage() {
                         disabled={inputsDisabled}
                         onClick={() => {
                           const pair = pickBrandPair(palette);
-                          setPrimaryHex(pair.primary);
                           setAccentHex(pair.accent);
                         }}
                         className={`${BTN_GHOST} mt-3`}
@@ -634,14 +633,6 @@ export default function IdentityPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <ColorField
-                    id="identity-primary"
-                    label="Color principal"
-                    value={primaryHex}
-                    fallback={DEFAULT_BRAND_PAIR.primary}
-                    disabled={inputsDisabled}
-                    onChange={setPrimaryHex}
-                  />
-                  <ColorField
                     id="identity-accent"
                     label="Color de acento"
                     value={accentHex}
@@ -649,6 +640,15 @@ export default function IdentityPage() {
                     disabled={inputsDisabled}
                     onChange={setAccentHex}
                   />
+                  <div className="flex flex-col justify-end gap-1">
+                    <span className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
+                      Resto del tema
+                    </span>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      El indigo estructural y los fondos son fijos: así el
+                      sistema se ve igual en todas las cuentas.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -827,7 +827,7 @@ export default function IdentityPage() {
             )}
           </SectionPanel>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#1b1d21]/12 pt-4 dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#150f2b]/12 pt-4 dark:border-white/10">
             <button
               type="button"
               disabled={saving}
@@ -854,7 +854,7 @@ export default function IdentityPage() {
 
         <aside className={`${GLASS} overflow-hidden rounded-2xl lg:sticky lg:top-6`}>
           <div className={CARD_HEADER}>
-            <h2 className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+            <h2 className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
               Vista previa
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -885,7 +885,7 @@ export default function IdentityPage() {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#111018] dark:text-slate-100">
+                <p className="truncate text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                   {form.name.trim() || "Nombre del negocio"}
                 </p>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">

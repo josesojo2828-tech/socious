@@ -433,14 +433,14 @@ export function SettingsSurface({
         title="Configuración del negocio"
         description="Los cambios se guardan solos a medida que los marcas."
         actions={
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#1a2a46]/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#261a66]/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
             {saving ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Guardando…
               </>
             ) : (
               <>
-                <Save className="h-3.5 w-3.5 text-[#b2944a]" /> Guardado
+                <Save className="h-3.5 w-3.5 text-[#ef5f18]" /> Guardado
               </>
             )}
           </span>
@@ -450,14 +450,14 @@ export function SettingsSurface({
       {embedded ? null : (
       <Link
         href="/dashboard/configuracion/init"
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 transition-colors hover:border-[#b2944a]/40 ${CARD}`}
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 transition-colors hover:border-[#ef5f18]/40 ${CARD}`}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#b2944a]/15 text-[#b2944a]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ef5f18]/15 text-[#ef5f18]">
             <Upload className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="font-semibold text-[#111018] dark:text-slate-100">
+            <p className="font-semibold text-[#0f0a26] dark:text-slate-100">
               Carga inicial
             </p>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -465,13 +465,13 @@ export function SettingsSurface({
             </p>
           </div>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8e7538] dark:text-[#d8c084]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#c24a10] dark:text-[#ffb594]">
           Abrir
         </span>
       </Link>
       )}
 
-      <nav className="flex flex-wrap gap-1 border-b border-[#1a2a46]/12 dark:border-white/10">
+      <nav className="flex flex-wrap gap-1 border-b border-[#261a66]/12 dark:border-white/10">
         {(
           [
             ["general", "General"],
@@ -498,7 +498,7 @@ export function SettingsSurface({
             onClick={() => setTab(key)}
             className={
               tab === key
-                ? "border-b-2 border-[#b2944a] px-4 py-2 text-sm font-semibold text-[#111018] dark:text-slate-50"
+                ? "border-b-2 border-[#ef5f18] px-4 py-2 text-sm font-semibold text-[#0f0a26] dark:text-slate-50"
                 : "border-b-2 border-transparent px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
             }
           >
@@ -621,7 +621,7 @@ export function SettingsSurface({
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
           Sin ningún tipo marcado, todos los pedidos se coordinan con el dueño.
         </p>
-        <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#1a2a46]/10 pt-3 dark:border-white/10">
+        <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#261a66]/10 pt-3 dark:border-white/10">
           <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
             Coordinación por defecto
           </p>          <select
@@ -751,7 +751,7 @@ export function SettingsSurface({
           </p>
         )}
 
-        <div className="flex flex-wrap items-end gap-3 border-t border-[#1a2a46]/10 pt-3 dark:border-white/10">
+        <div className="flex flex-wrap items-end gap-3 border-t border-[#261a66]/10 pt-3 dark:border-white/10">
           <label className={LABEL_SM}>
             Nueva sucursal
             <input
@@ -798,7 +798,7 @@ export function SettingsSurface({
             <>
               <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
                 Suscripción actual:{" "}
-                <span className="font-semibold text-[#111018] dark:text-slate-100">
+                <span className="font-semibold text-[#0f0a26] dark:text-slate-100">
                   {currentPlan?.name ?? "Sin plan activo"}
                 </span>
               </p>
@@ -826,12 +826,12 @@ export function SettingsSurface({
                           aria-current={isCurrent ? "true" : undefined}
                           className={`rounded-xl border p-3 transition-colors ${
                             isCurrent
-                              ? "border-[#b2944a] bg-[#b2944a]/5 ring-2 ring-[#b2944a]/25 dark:border-[#d8c084]"
-                              : "border-[#1a2a46]/12 dark:border-white/10"
+                              ? "border-[#ef5f18] bg-[#ef5f18]/5 ring-2 ring-[#ef5f18]/25 dark:border-[#ffb594]"
+                              : "border-[#261a66]/12 dark:border-white/10"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-[#111018] dark:text-slate-100">
+                            <p className="text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                               {plan.name}
                             </p>
                             {isCurrent ? (
@@ -839,12 +839,12 @@ export function SettingsSurface({
                                 Plan actual
                               </span>
                             ) : plan.badge ? (
-                              <span className="rounded-full border border-[#b2944a]/40 bg-[#b2944a]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8e7538] dark:text-[#d8c084]">
+                              <span className="rounded-full border border-[#ef5f18]/40 bg-[#ef5f18]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#c24a10] dark:text-[#ffb594]">
                                 {plan.badge}
                               </span>
                             ) : null}
                           </div>
-                          <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+                          <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                             ${Number(plan.price).toFixed(2)}
                             <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                               {" "}
@@ -906,7 +906,7 @@ export function SettingsSurface({
               onClick={() =>
                 void save(() => patchStorefrontWhatsapp(whatsappInput))
               }
-              className="inline-flex items-center justify-center rounded-xl bg-[#1a2a46] px-3 py-2 text-sm font-semibold text-[#f0ede4] transition-colors hover:bg-[#243a5e] disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-xl bg-[#261a66] px-3 py-2 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f] disabled:opacity-50"
             >
               Guardar
             </button>
@@ -974,7 +974,7 @@ export function SettingsSurface({
           {settings ? (
             <section className={`rounded-2xl p-5 space-y-3 ${CARD}`}>
               <div>
-                <h2 className="text-base font-semibold text-[#111018] dark:text-slate-100">
+                <h2 className="text-base font-semibold text-[#0f0a26] dark:text-slate-100">
                   Datos del pago
                 </h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -997,7 +997,7 @@ export function SettingsSurface({
                 rows={5}
                 maxLength={2000}
                 placeholder="Pago Móvil 0414-1234567 · CI 12345678 · cuenta USD banco 0102..."
-                className="w-full rounded-xl border border-[#1a2a46]/12 bg-white px-3 py-2 text-sm text-[#111018] focus:outline-none focus:ring-2 focus:ring-[#b2944a]/40 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
+                className="w-full rounded-xl border border-[#261a66]/12 bg-white px-3 py-2 text-sm text-[#0f0a26] focus:outline-none focus:ring-2 focus:ring-[#ef5f18]/40 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
               />
               <p className="text-right font-mono text-[10px] text-slate-400">
                 {paymentsInstructions.length}/2000

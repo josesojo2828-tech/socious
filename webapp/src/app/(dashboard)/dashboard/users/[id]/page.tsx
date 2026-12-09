@@ -183,13 +183,13 @@ export default function UserDetailPage() {
     return (
       <div className="min-h-[60vh] w-full flex flex-col items-center justify-center bg-transparent">
         <User className="h-16 w-16 text-slate-300 dark:text-slate-600 mb-4" />
-        <h3 className="text-lg font-bold text-[#111018] dark:text-slate-100">Usuario no encontrado</h3>
+        <h3 className="text-lg font-bold text-[#0f0a26] dark:text-slate-100">Usuario no encontrado</h3>
         <p className="text-slate-500 dark:text-slate-400 mt-1">
           El usuario solicitado no existe o ha sido eliminado.
         </p>
         <InternalLink
           href="/dashboard/users"
-          className="mt-4 inline-flex items-center gap-1 text-sm text-[#1a2a46]/80 hover:underline dark:text-slate-300"
+          className="mt-4 inline-flex items-center gap-1 text-sm text-[#261a66]/80 hover:underline dark:text-slate-300"
         >
           <ArrowLeft size={16} />
           Volver a usuarios
@@ -207,7 +207,7 @@ export default function UserDetailPage() {
       <InternalLink
         href="/dashboard/users"
         variant="hover"
-        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#111018] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
+        className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0f0a26] dark:hover:text-slate-100 flex items-center gap-1.5 no-underline hover:underline w-fit"
       >
         <ArrowLeft size={16} />
         Volver a usuarios
@@ -215,7 +215,7 @@ export default function UserDetailPage() {
 
       {/* Header Section */}
       <div className={`rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 ${GLASS}`}>
-        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#1a2a46] to-[#2f4a78] flex items-center justify-center text-white text-2xl font-bold shadow-md shrink-0">
+        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#261a66] to-[#2f4a78] flex items-center justify-center text-white text-2xl font-bold shadow-md shrink-0">
           {getInitials(user.firstName, user.lastName, user.email)}
         </div>
         <div className="flex-1 min-w-0">

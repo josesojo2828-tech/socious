@@ -135,7 +135,7 @@ export function StorefrontMetricsPage() {
             href={`/${slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#1a2a46] px-4 py-2.5 text-sm font-semibold text-[#f0ede4] transition-colors hover:bg-[#243a5e]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#261a66] px-4 py-2.5 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f]"
           >
             <Store className="h-4 w-4" /> Ver tienda
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -152,8 +152,8 @@ export function StorefrontMetricsPage() {
             aria-pressed={preset === days}
             className={
               preset === days
-                ? "rounded-full bg-[#1a2a46] px-3.5 py-1.5 text-xs font-semibold text-[#f0ede4]"
-                : "rounded-full border border-[#1a2a46]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                ? "rounded-full bg-[#261a66] px-3.5 py-1.5 text-xs font-semibold text-[#e5e8ef]"
+                : "rounded-full border border-[#261a66]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
             }
           >
             {days} días
@@ -205,8 +205,8 @@ export function StorefrontMetricsPage() {
 
           {metrics.totals.orders === 0 ? (
             <div className={`p-8 text-center ${CARD}`}>
-              <Store className="mx-auto h-7 w-7 text-[#b2944a]" />
-              <p className="mt-3 text-sm font-semibold text-[#111018] dark:text-slate-100">
+              <Store className="mx-auto h-7 w-7 text-[#ef5f18]" />
+              <p className="mt-3 text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
                 Todavía no hay pedidos de la tienda en este período.
               </p>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -216,7 +216,7 @@ export function StorefrontMetricsPage() {
                     href={`/${slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-[#b2944a] hover:underline"
+                    className="font-semibold text-[#ef5f18] hover:underline"
                   >
                     /{slug}
                   </Link>
@@ -231,7 +231,7 @@ export function StorefrontMetricsPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Pedidos por día
                 </h2>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -252,7 +252,7 @@ export function StorefrontMetricsPage() {
                         title={`${row.date}: ${row.orders} pedido(s) · ${usd(row.revenueUSD)}`}
                       >
                         <div
-                          className="w-full rounded-t bg-[#b2944a]/70"
+                          className="w-full rounded-t bg-[#ef5f18]/70"
                           style={{
                             height: `${Math.max(4, (row.orders / maxDailyOrders) * 104)}px`,
                           }}
@@ -266,14 +266,14 @@ export function StorefrontMetricsPage() {
 
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Estado de los pedidos
                 </h2>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                   total
                 </span>
               </div>
-              <ul className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+              <ul className="divide-y divide-[#150f2b]/8 dark:divide-white/5">
                 {statuses.map((status) => (
                   <li
                     key={status}
@@ -282,7 +282,7 @@ export function StorefrontMetricsPage() {
                     <span className="text-slate-600 dark:text-slate-300">
                       {STOREFRONT_STATUS_LABELS[status]}
                     </span>
-                    <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {metrics.byStatus[status].orders}
                     </span>
                   </li>
@@ -292,7 +292,7 @@ export function StorefrontMetricsPage() {
 
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Productos más pedidos
                 </h2>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -304,7 +304,7 @@ export function StorefrontMetricsPage() {
                   Sin productos pedidos todavía.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+                <ul className="divide-y divide-[#150f2b]/8 dark:divide-white/5">
                   {metrics.topProducts.map((row) => (
                     <li
                       key={row.productName}
@@ -324,14 +324,14 @@ export function StorefrontMetricsPage() {
 
             <section className={CARD}>
               <div className={CARD_HEADER}>
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
                   Cómo reciben el pedido
                 </h2>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                   entrega
                 </span>
               </div>
-              <ul className="divide-y divide-[#1b1d21]/8 dark:divide-white/5">
+              <ul className="divide-y divide-[#150f2b]/8 dark:divide-white/5">
                 {fulfillments.map((type) => (
                   <li
                     key={type}
@@ -340,7 +340,7 @@ export function StorefrontMetricsPage() {
                     <span className="text-slate-600 dark:text-slate-300">
                       {STOREFRONT_FULFILLMENT_LABELS[type]}
                     </span>
-                    <span className="font-mono tabular-nums text-[#111018] dark:text-slate-100">
+                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {metrics.byFulfillment[type]}
                     </span>
                   </li>

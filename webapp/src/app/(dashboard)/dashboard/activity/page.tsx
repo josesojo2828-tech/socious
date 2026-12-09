@@ -37,7 +37,7 @@ import {
 
 /** Tonos de las categorías del mapper, en el lenguaje pastel/brasa de las listas. */
 const BADGE_TONE: Record<string, string> = {
-  "badge-primary": "border-[#1a2a46]/25 bg-[#1a2a46]/10 text-[#1a2a46] dark:border-white/15 dark:text-slate-200",
+  "badge-primary": "border-[#261a66]/25 bg-[#261a66]/10 text-[#261a66] dark:border-white/15 dark:text-slate-200",
   "badge-success": "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   "badge-warning": "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
   "badge-error": "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400",
@@ -61,7 +61,7 @@ function ActivityItem({ log }: { log: IActivityLog }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 mb-1">
-            <span className="font-semibold text-[#111018] dark:text-slate-100 text-sm truncate">
+            <span className="font-semibold text-[#0f0a26] dark:text-slate-100 text-sm truncate">
               {log.user?.fullName || log.user?.email || "Usuario desconocido"}
             </span>
             {log.user?.email && log.user?.fullName && (
@@ -207,7 +207,7 @@ export default function ActivityPage() {
             <span>Auditoría del sistema</span>
           </div>
           <h1 className={`${PAGE_TITLE} flex items-center gap-2`}>
-            <Activity className="text-[#b2944a]" size={28} />
+            <Activity className="text-[#ef5f18]" size={28} />
             Feed de Actividad
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -232,7 +232,7 @@ export default function ActivityPage() {
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Total Acciones</p>
-              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {stats!.totalActions.toLocaleString("es-ES")}
               </h3>
             </div>
@@ -243,7 +243,7 @@ export default function ActivityPage() {
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Acciones Hoy</p>
-              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {stats!.dailyTrend?.length > 0
                   ? stats!.dailyTrend[stats!.dailyTrend.length - 1].count.toLocaleString("es-ES")
                   : 0}
@@ -256,7 +256,7 @@ export default function ActivityPage() {
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Usuarios Activos</p>
-              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#111018] dark:text-slate-100">
+              <h3 className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
                 {stats!.topUsers?.length || 0}
               </h3>
             </div>
@@ -397,7 +397,7 @@ export default function ActivityPage() {
                 <button
                   onClick={loadMore}
                   disabled={loadingMore}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#1a2a46]/15 px-8 py-2 text-sm font-medium text-[#1a2a46]/80 hover:bg-[#1a2a46]/[0.05] transition-colors disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#261a66]/15 px-8 py-2 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                 >
                   {loadingMore ? (
                     <>

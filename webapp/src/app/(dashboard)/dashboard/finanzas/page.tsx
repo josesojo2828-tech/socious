@@ -97,8 +97,8 @@ function KpiCard({
 }) {
   const toneClass =
     tone === "accent"
-      ? "text-[#b2944a] dark:text-[#d8c084]"
-      : "text-[#111018] dark:text-slate-50";
+      ? "text-[#ef5f18] dark:text-[#ffb594]"
+      : "text-[#0f0a26] dark:text-slate-50";
   return (
     <div className={`rounded-xl p-5 ${GLASS}`}>
       <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
@@ -130,16 +130,16 @@ function OpenItemRow({
 }) {
   return (
     <tr className={TABLE_ROW}>
-      <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-[#111018] dark:text-slate-100">
+      <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-[#0f0a26] dark:text-slate-100">
         {number}
       </td>
-      <td className="px-4 py-2.5 text-[#111018] dark:text-slate-100 truncate max-w-[160px]">
+      <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100 truncate max-w-[160px]">
         {party}
       </td>
       <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
         {formatDay(issueDate)}
       </td>
-      <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#111018] dark:text-slate-100">
+      <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
         {money(amount)}
       </td>
       <td
@@ -171,7 +171,7 @@ function OpenItemsPanel({
   return (
     <section className={`rounded-2xl overflow-hidden ${CARD}`}>
       <div className={CARD_HEADER}>
-        <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+        <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
           {title}
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -211,7 +211,7 @@ function OpenItemsPanel({
           </table>
         </div>
       )}
-      <p className="px-4 py-2.5 border-t border-[#1b1d21]/12 dark:border-white/10 text-[11px] text-slate-400">
+      <p className="px-4 py-2.5 border-t border-[#150f2b]/12 dark:border-white/10 text-[11px] text-slate-400">
         {note}
       </p>
     </section>
@@ -369,12 +369,12 @@ export default function FinanzasPage() {
       {
         label: "BCV",
         data: sorted.map((row) => Number(row.rateBcv) || 0),
-        color: "#1a2a46",
+        color: "#261a66",
       },
       {
         label: "USDT",
         data: sorted.map((row) => Number(row.rateUsdt) || 0),
-        color: "#b2944a",
+        color: "#ef5f18",
       },
       ...(hasParallel
         ? [
@@ -418,7 +418,7 @@ export default function FinanzasPage() {
         <button
           type="button"
           onClick={() => void load()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#1a2a46]/15 px-4 py-2 text-sm font-semibold text-[#1a2a46] hover:bg-[#1a2a46]/5 dark:border-white/15 dark:text-slate-200"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#261a66]/15 px-4 py-2 text-sm font-semibold text-[#261a66] hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-200"
         >
           <RefreshCw className="h-4 w-4" /> Actualizar
         </button>
@@ -434,8 +434,8 @@ export default function FinanzasPage() {
               onClick={() => setPreset(key)}
               className={
                 preset === key
-                  ? "h-9 px-4 rounded-full bg-[#1a2a46] text-[#f0ede4] text-xs font-semibold tracking-wide dark:bg-[#b2944a] dark:text-[#111018]"
-                  : "h-9 px-4 rounded-full text-xs font-medium text-[#1a2a46]/70 border border-[#1a2a46]/10 hover:bg-white/70 dark:text-slate-300 dark:border-white/10 dark:hover:bg-white/10"
+                  ? "h-9 px-4 rounded-full bg-[#261a66] text-[#e5e8ef] text-xs font-semibold tracking-wide dark:bg-[#ef5f18] dark:text-[#0f0a26]"
+                  : "h-9 px-4 rounded-full text-xs font-medium text-[#261a66]/70 border border-[#261a66]/10 hover:bg-white/70 dark:text-slate-300 dark:border-white/10 dark:hover:bg-white/10"
               }
             >
               {PERIOD_PRESET_LABELS[key]}
@@ -525,7 +525,7 @@ export default function FinanzasPage() {
       {/* ===== Tasas del rango: apertura y cierre ===== */}
       <section className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#111018] dark:text-slate-100">
+          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Tasas del período
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -540,44 +540,44 @@ export default function FinanzasPage() {
         ) : openClose ? (
           <div className="p-5 space-y-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3">
+              <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                   Apertura BCV
                 </p>
-                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                   {formatBs(Number(openClose.open.rateBcv))}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   {formatDay(openClose.open.date)}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3">
+              <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                   Cierre BCV
                 </p>
-                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                   {formatBs(Number(openClose.close.rateBcv))}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   {formatDay(openClose.close.date)}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#b2944a]/30 bg-[#b2944a]/5 p-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8e7538] dark:text-[#d8c084]">
+              <div className="rounded-xl border border-[#ef5f18]/30 bg-[#ef5f18]/5 p-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c24a10] dark:text-[#ffb594]">
                   Apertura USDT
                 </p>
-                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                   {formatBs(Number(openClose.open.rateUsdt))}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   {formatDay(openClose.open.date)}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#b2944a]/30 bg-[#b2944a]/5 p-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8e7538] dark:text-[#d8c084]">
+              <div className="rounded-xl border border-[#ef5f18]/30 bg-[#ef5f18]/5 p-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c24a10] dark:text-[#ffb594]">
                   Cierre USDT
                 </p>
-                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                   {formatBs(Number(openClose.close.rateUsdt))}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
@@ -588,26 +588,26 @@ export default function FinanzasPage() {
 
             {snapshot ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl border border-[#b2944a]/30 bg-[#b2944a]/5 p-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8e7538] dark:text-[#d8c084]">
+                <div className="rounded-xl border border-[#ef5f18]/30 bg-[#ef5f18]/5 p-3">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c24a10] dark:text-[#ffb594]">
                     Dif. USDT − BCV (cierre)
                   </p>
-                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                     {snapshot.usdtBcvAbs != null
                       ? `${snapshot.usdtBcvAbs > 0 ? "+" : ""}${snapshot.usdtBcvAbs.toLocaleString("es-VE", { maximumFractionDigits: 2 })} Bs`
                       : "—"}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs text-[#8e7538] dark:text-[#d8c084]">
+                  <p className="mt-0.5 font-mono text-xs text-[#c24a10] dark:text-[#ffb594]">
                     {snapshot.usdtBcvPct != null
                       ? `${snapshot.usdtBcvPct > 0 ? "+" : ""}${snapshot.usdtBcvPct.toFixed(2)} %`
                       : "sin tasa base"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3">
+                <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     Dif. Paralelo − BCV
                   </p>
-                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                     {snapshot.parallelBcvAbs != null
                       ? `${snapshot.parallelBcvAbs > 0 ? "+" : ""}${snapshot.parallelBcvAbs.toLocaleString("es-VE", { maximumFractionDigits: 2 })} Bs`
                       : "—"}
@@ -618,21 +618,21 @@ export default function FinanzasPage() {
                       : "sin tasa paralela"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3">
+                <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     Paralelo (cierre)
                   </p>
-                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                     {snapshot.rateParallel != null
                       ? formatBs(snapshot.rateParallel)
                       : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#1a2a46]/10 dark:border-white/10 p-3">
+                <div className="rounded-xl border border-[#261a66]/10 dark:border-white/10 p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     Puntos en el rango
                   </p>
-                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#111018] dark:text-slate-50">
+                  <p className="mt-1.5 font-mono text-lg tabular-nums font-semibold text-[#0f0a26] dark:text-slate-50">
                     {inRangeRates.length}
                   </p>
                 </div>

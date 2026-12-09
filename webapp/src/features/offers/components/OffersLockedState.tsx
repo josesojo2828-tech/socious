@@ -9,10 +9,10 @@ import { GLASS } from "@/shared/lib/maison-style";
 export function OffersLockedState() {
   return (
     <div className={`rounded-2xl px-6 py-12 text-center ${GLASS}`}>
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#1a2a46]/10 dark:bg-white/10">
-        <Lock className="h-5 w-5 text-[#1a2a46]/70 dark:text-slate-300" />
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#261a66]/10 dark:bg-white/10">
+        <Lock className="h-5 w-5 text-[#261a66]/70 dark:text-slate-300" />
       </div>
-      <h2 className="mt-4 text-lg font-semibold tracking-tight text-[#111018] dark:text-slate-100">
+      <h2 className="mt-4 text-lg font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100">
         Requiere el plan Avanzado o superior
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">

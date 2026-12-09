@@ -36,7 +36,7 @@ export default function ProductImportPage() {
 
       <Link
         href="/dashboard/productos"
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-[#111018] dark:text-slate-300 dark:hover:text-slate-100"
+        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-[#0f0a26] dark:text-slate-300 dark:hover:text-slate-100"
       >
         <ArrowLeft className="h-4 w-4" /> Volver al catálogo
       </Link>

@@ -132,12 +132,12 @@ function RowNotes({ row }: { row: InitialLoadPreviewRow }) {
       {createsBadge ? (
         <div className="flex flex-wrap gap-1">
           {row.willCreateClient ? (
-            <span className="inline-flex items-center rounded-full border border-[#b2944a]/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a7339] dark:text-[#d4b877]">
+            <span className="inline-flex items-center rounded-full border border-[#ef5f18]/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b04510] dark:text-[#ff9d6e]">
               Cliente nuevo
             </span>
           ) : null}
           {row.willCreateProduct ? (
-            <span className="inline-flex items-center rounded-full border border-[#b2944a]/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a7339] dark:text-[#d4b877]">
+            <span className="inline-flex items-center rounded-full border border-[#ef5f18]/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b04510] dark:text-[#ff9d6e]">
               Producto nuevo
             </span>
           ) : null}
@@ -236,16 +236,16 @@ function ProductPicker({
       ) : null}
 
       {results.length > 0 ? (
-        <ul className="max-h-56 divide-y divide-[#1a2a46]/8 overflow-auto rounded-xl border border-[#1a2a46]/12 dark:divide-white/5 dark:border-white/10">
+        <ul className="max-h-56 divide-y divide-[#261a66]/8 overflow-auto rounded-xl border border-[#261a66]/12 dark:divide-white/5 dark:border-white/10">
           {results.map((product) => (
             <li key={product.id}>
               <button
                 type="button"
                 onClick={() => onSelect(product)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-[#1a2a46]/[0.04] dark:hover:bg-white/5"
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-[#261a66]/[0.04] dark:hover:bg-white/5"
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-medium text-[#111018] dark:text-slate-100">
+                  <span className="block truncate font-medium text-[#0f0a26] dark:text-slate-100">
                     {product.name}
                   </span>
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -267,7 +267,7 @@ function ProductPicker({
       <button
         type="button"
         onClick={onCancel}
-        className="text-xs font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+        className="text-xs font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
       >
         Cancelar
       </button>
@@ -517,7 +517,7 @@ export function ReceivableImportPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <FileSpreadsheet className="h-4 w-4 text-[#b2944a]" />
+        <FileSpreadsheet className="h-4 w-4 text-[#ef5f18]" />
         Importar cuentas por cobrar
       </div>
 
@@ -528,7 +528,7 @@ export function ReceivableImportPanel() {
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <section className="rounded-xl border border-[#1a2a46]/12 p-4 dark:border-white/10">
+        <section className="rounded-xl border border-[#261a66]/12 p-4 dark:border-white/10">
           <p className={LABEL_SM}>1. Plantilla</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Descarga el CSV y completa una fila por documento. También puede
@@ -555,11 +555,11 @@ export function ReceivableImportPanel() {
               {COLUMNS.map((entry) => (
                 <li
                   key={entry.column}
-                  className="rounded-md border border-[#1a2a46]/10 px-1.5 py-0.5 dark:border-white/10"
+                  className="rounded-md border border-[#261a66]/10 px-1.5 py-0.5 dark:border-white/10"
                 >
                   {humanColumn(entry.column)}
                   {entry.required ? (
-                    <span className="ml-1 text-[#b2944a]">obligatoria</span>
+                    <span className="ml-1 text-[#ef5f18]">obligatoria</span>
                   ) : null}
                 </li>
               ))}
@@ -573,8 +573,8 @@ export function ReceivableImportPanel() {
           onDrop={onDrop}
           className={`rounded-xl border border-dashed p-4 transition-colors ${
             dragActive
-              ? "border-[#b2944a] bg-[#b2944a]/10"
-              : "border-[#1a2a46]/20 dark:border-white/15"
+              ? "border-[#ef5f18] bg-[#ef5f18]/10"
+              : "border-[#261a66]/20 dark:border-white/15"
           }`}
         >
           <p className={LABEL_SM}>2. Archivo</p>
@@ -616,7 +616,7 @@ export function ReceivableImportPanel() {
             <p className="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">
               {fileName}
               {fileFormat ? (
-                <span className="ml-1.5 rounded border border-[#1a2a46]/15 px-1 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] dark:border-white/15">
+                <span className="ml-1.5 rounded border border-[#261a66]/15 px-1 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] dark:border-white/15">
                   {fileFormat}
                 </span>
               ) : null}
@@ -627,13 +627,13 @@ export function ReceivableImportPanel() {
       </div>
 
       {validating ? (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#1a2a46]/12 py-8 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-[#261a66]/12 py-8 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
           <Loader2 className="h-5 w-5 animate-spin" /> Validando archivo…
         </div>
       ) : null}
 
       {!validating && !result && !error ? (
-        <p className="rounded-xl border border-dashed border-[#1a2a46]/15 px-3 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <p className="rounded-xl border border-dashed border-[#261a66]/15 px-3 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
           Descarga la plantilla o arrastra un CSV o XLSX para ver la vista
           previa.
         </p>
@@ -649,8 +649,8 @@ export function ReceivableImportPanel() {
           ) : null}
 
           {counts ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-[#1a2a46]/12 px-3 py-2 text-xs dark:border-white/10">
-              <span className="font-medium text-[#111018] dark:text-slate-100">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-[#261a66]/12 px-3 py-2 text-xs dark:border-white/10">
+              <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                 Filas: {result.totalRows}
               </span>
               <span className={statusTone("ok")}>Listas: {counts.ok}</span>
@@ -666,7 +666,7 @@ export function ReceivableImportPanel() {
               <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-slate-600 dark:text-slate-300">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 cursor-pointer accent-[#b2944a]"
+                  className="h-4 w-4 cursor-pointer accent-[#ef5f18]"
                   checked={onlyErrors}
                   onChange={(event) => setOnlyErrors(event.target.checked)}
                 />
@@ -676,14 +676,14 @@ export function ReceivableImportPanel() {
           ) : null}
 
           {visibleRows.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#1a2a46]/15 px-3 py-6 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+            <p className="rounded-xl border border-dashed border-[#261a66]/15 px-3 py-6 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
               No hay filas para mostrar.
             </p>
           ) : (
-            <div className="max-h-[45vh] overflow-auto rounded-xl border border-[#1a2a46]/12 dark:border-white/10">
+            <div className="max-h-[45vh] overflow-auto rounded-xl border border-[#261a66]/12 dark:border-white/10">
               <table className="w-full border-collapse text-sm">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="border-b border-[#1b1d21]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                  <tr className="border-b border-[#150f2b]/12 text-left text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:text-slate-400">
                     <th scope="col" className="px-2 py-2">Línea</th>
                     <th scope="col" className="px-2 py-2">Documento</th>
                     <th scope="col" className="px-2 py-2">Cliente</th>
@@ -700,7 +700,7 @@ export function ReceivableImportPanel() {
                   {visibleRows.map((row) => (
                     <tr
                       key={row.line}
-                      className="border-b border-[#1b1d21]/8 align-top last:border-0 dark:border-white/5"
+                      className="border-b border-[#150f2b]/8 align-top last:border-0 dark:border-white/5"
                     >
                       <td className="px-2 py-2 font-mono text-xs text-slate-500 dark:text-slate-400">
                         {row.line}
@@ -740,12 +740,12 @@ export function ReceivableImportPanel() {
           )}
 
           {trackedProducts.length > 0 || clientsToCreate.length > 0 ? (
-            <section className="rounded-xl border border-[#1a2a46]/12 bg-[#f7f5f0]/60 p-3 text-sm dark:border-white/10 dark:bg-slate-950/30">
+            <section className="rounded-xl border border-[#261a66]/12 bg-[#e5e8ef]/60 p-3 text-sm dark:border-white/10 dark:bg-slate-950/30">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                <AlertTriangle className="h-4 w-4 text-[#b2944a]" /> Registros
+                <AlertTriangle className="h-4 w-4 text-[#ef5f18]" /> Registros
                 nuevos
               </p>
-              <p className="mt-2 text-[#111018] dark:text-slate-100">
+              <p className="mt-2 text-[#0f0a26] dark:text-slate-100">
                 Se crearán {createCount} productos sin stock.
                 {reusedCount > 0
                   ? ` Se reutilizarán ${reusedCount} productos existentes.`
@@ -765,14 +765,14 @@ export function ReceivableImportPanel() {
                     return (
                       <li
                         key={name}
-                        className="rounded-lg border border-[#1a2a46]/12 px-2.5 py-2 dark:border-white/10"
+                        className="rounded-lg border border-[#261a66]/12 px-2.5 py-2 dark:border-white/10"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="min-w-0 truncate text-sm text-[#111018] dark:text-slate-100">
+                          <span className="min-w-0 truncate text-sm text-[#0f0a26] dark:text-slate-100">
                             {name}
                           </span>
                           {decision ? (
-                            <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#b2944a]/50 px-3 py-1 text-xs text-[#111018] dark:text-slate-100">
+                            <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#ef5f18]/50 px-3 py-1 text-xs text-[#0f0a26] dark:text-slate-100">
                               <span className="font-medium">
                                 {decision.productName}
                               </span>
@@ -782,27 +782,27 @@ export function ReceivableImportPanel() {
                               <button
                                 type="button"
                                 onClick={() => setOpeningFor(name)}
-                                className="font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+                                className="font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
                               >
                                 Cambiar
                               </button>
                               <button
                                 type="button"
                                 onClick={() => revertToCreate(name)}
-                                className="font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+                                className="font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
                               >
                                 Volver a crear
                               </button>
                             </span>
                           ) : opening ? null : (
                             <span className="inline-flex items-center gap-2 text-xs">
-                              <span className="font-semibold text-[#8a7339] dark:text-[#d4b877]">
+                              <span className="font-semibold text-[#b04510] dark:text-[#ff9d6e]">
                                 Crear nuevo
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setOpeningFor(name)}
-                                className="font-semibold text-[#8a7339] underline-offset-2 hover:underline dark:text-[#d4b877]"
+                                className="font-semibold text-[#b04510] underline-offset-2 hover:underline dark:text-[#ff9d6e]"
                               >
                                 Usar existente
                               </button>
@@ -821,7 +821,7 @@ export function ReceivableImportPanel() {
                 </ul>
               ) : null}
 
-              <p className="mt-3 text-[#111018] dark:text-slate-100">
+              <p className="mt-3 text-[#0f0a26] dark:text-slate-100">
                 Se crearán {clientsToCreate.length} clientes.
               </p>
               {clientsToCreate.length > 0 ? (

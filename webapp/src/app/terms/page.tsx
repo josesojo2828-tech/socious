@@ -43,7 +43,7 @@ export default function TermsPage() {
           <div className="w-[600px] h-[600px] rounded-full bg-[#0f172a]/10 blur-[150px]" />
         </div>
         <div className="absolute bottom-0 left-0 -z-10 opacity-35 -translate-x-1/3 pointer-events-none">
-          <div className="w-[500px] h-[500px] rounded-full bg-[#4f46e5]/10 blur-[130px]" />
+          <div className="w-[500px] h-[500px] rounded-full bg-[#261a66]/10 blur-[130px]" />
         </div>
 
         {/* Header */}
