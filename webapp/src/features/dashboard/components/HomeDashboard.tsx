@@ -22,6 +22,7 @@ import { getTenantSettings } from "@/features/settings/services/settings.service
 import type { TenantSettings } from "@/features/settings/types/tenant-settings.type";
 import { StudioEndpoints } from "@/features/studio/services/studio.endpoints";
 import { buildDailyRateLines, type DailyRateSnapshot } from "../lib/daily-rates";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   buildStudioHeat,
   buildWeekHeat,
@@ -370,25 +371,43 @@ export default function HomeDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Título sobre el fondo de la página */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold text-[#0f0a26] dark:text-slate-50">
-            Dashboard
-          </h1>
-          <p className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 mt-1">
-            DATOS EN VIVO · SOCIUS ERP
-          </p>
-        </div>
-        <span className="font-mono text-[11px] text-[#150f2b]/65 dark:text-slate-400 tnum">
-          {new Date().toLocaleDateString("es-VE", {
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })}
-        </span>
-      </div>
+      <PageHeader
+        eyebrow="DATOS EN VIVO · SOCIUS ERP"
+        title="Dashboard"
+        actions={
+          <span className="font-mono text-[11px] text-base-content/60 tnum">
+            {new Date().toLocaleDateString("es-VE", {
+              weekday: "long",
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+        }
+      />
+
+      {/* Accesos directos: enlaces, no botones. Arriba de todo. */}
+      <nav
+        aria-label="Accesos directos"
+        className="flex flex-wrap items-center gap-2"
+      >
+        {SHORTCUTS.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group inline-flex items-center gap-2 rounded-md border border-base-300 bg-base-100 px-3 py-2 text-sm font-medium text-base-content transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+          >
+            <Icon className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.9} />
+            <span className="underline-offset-4 group-hover:underline">
+              {label}
+            </span>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-100"
+              aria-hidden
+            />
+          </Link>
+        ))}
+      </nav>
 
       {/* KPIs: cada stat en su propia card */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -432,58 +451,30 @@ export default function HomeDashboard() {
         })}
       </div>
 
-      {/* Tasa del día (monedas visibles) + accesos directos */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <section className="xl:col-span-5">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
-            <CardHeader title="Tasa del día" note="en bolívares" />
-            {rateLines.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
-                No hay monedas habilitadas en Configuración.
-              </p>
-            ) : (
-              <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
-                {rateLines.map((line) => (
-                  <li
-                    key={line.key}
-                    className="px-5 py-3 flex items-center justify-between gap-3"
-                  >
-                    <span className="text-[13px] text-[#150f2b] dark:text-slate-100">
-                      {line.label}
-                    </span>
-                    <span className="font-mono text-[13px] tnum font-medium text-[#150f2b] dark:text-slate-100">
-                      {line.value}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
-        <section className="xl:col-span-7">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden h-full">
-            <CardHeader title="Accesos directos" note="atajos" />
-            <div className="p-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {SHORTCUTS.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#150f2b]/12 dark:border-white/10 bg-[#150f2b]/[0.03] dark:bg-white/5 px-3 py-5 text-center transition-colors hover:bg-[#ef5f18]/10 hover:border-[#ef5f18]/40 dark:hover:bg-[#ef5f18]/15 focus-visible:outline-2 focus-visible:outline-[#ef5f18] focus-visible:-outline-offset-2"
-                >
-                  <Icon
-                    className="h-5 w-5 text-[#ef5f18] dark:text-[#ffb594]"
-                    strokeWidth={1.8}
-                  />
-                  <span className="text-[13px] font-medium text-[#150f2b] dark:text-slate-100 leading-tight">
-                    {label}
+      {/* Tasa del día (monedas visibles) — ancho completo, en tiras */}
+      <section>
+        <div className="rounded-md bg-base-100 border border-base-300 overflow-hidden">
+          <CardHeader title="Tasa del día" note="en bolívares" />
+          {rateLines.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-base-content/55 text-center">
+              No hay monedas habilitadas en Configuración.
+            </p>
+          ) : (
+            <ul className="flex flex-wrap divide-x divide-base-300">
+              {rateLines.map((line) => (
+                <li key={line.key} className="flex-1 min-w-[9rem] px-5 py-3">
+                  <span className="block text-[11px] uppercase tracking-wider text-base-content/50">
+                    {line.label}
                   </span>
-                </Link>
+                  <span className="mt-1 block font-mono text-[15px] font-semibold tnum text-base-content">
+                    {line.value}
+                  </span>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-      </div>
+            </ul>
+          )}
+        </div>
+      </section>
 
       {/* Cuerpo: heat + tablas, cada uno en su card */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">

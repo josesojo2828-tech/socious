@@ -26,8 +26,11 @@ export interface PageHeaderProps {
 
 /**
  * Single page header for the dashboard: eyebrow, title, description, optional
- * back link and right-aligned actions. Every dashboard screen should use it so
- * the top of the page is predictable.
+ * back link and right-aligned actions.
+ *
+ * It carries its own surface — a hairline card on `base-100` — so the header
+ * reads as a distinct band from the content below instead of floating text.
+ * Every dashboard screen should use it so the top of the page is predictable.
  */
 export function PageHeader({
   eyebrow,
@@ -38,7 +41,7 @@ export function PageHeader({
   back,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-4 rounded-md border border-base-300 bg-base-100 px-5 py-4">
       <div className="min-w-0">
         {eyebrow ? <div className={EYEBROW}>{eyebrow}</div> : null}
         <div className="flex min-w-0 items-center gap-2.5">
