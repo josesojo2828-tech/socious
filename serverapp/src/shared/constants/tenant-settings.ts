@@ -152,7 +152,11 @@ export type TenantSettingsPatch = {
 };
 
 export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
-  cash: { shiftControl: true },
+  // Caja opt-in: a new account starts WITHOUT the cash-register machinery.
+  // With `shiftControl` off the sidebar hides Caja, a sale never attaches to a
+  // shift and POS does not demand an open turn. A merchant who wants turnos
+  // turns it on in Configuración.
+  cash: { shiftControl: false },
   currencies: {
     showUSD: true,
     showVES: true,

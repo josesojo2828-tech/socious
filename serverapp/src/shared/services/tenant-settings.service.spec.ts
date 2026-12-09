@@ -53,6 +53,17 @@ describe("TenantSettingsService", () => {
       expect(await service.get(ORG)).toEqual(DEFAULT_TENANT_SETTINGS);
     });
 
+    it("ships a new account with the cash register disabled", async () => {
+      const { service } = makeService(null);
+
+      // Product decision, pinned here on purpose: the cash-register machinery
+      // is opt-in. `shiftControl` off hides Caja from the sidebar and keeps a
+      // sale from being attached to a shift. Comparing against
+      // DEFAULT_TENANT_SETTINGS would pass whatever the constant says, so the
+      // literal is the point of this test.
+      expect((await service.get(ORG)).cash.shiftControl).toBe(false);
+    });
+
     it("survives corrupt JSON instead of throwing", async () => {
       const { service } = makeService(42);
 
