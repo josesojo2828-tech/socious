@@ -42,24 +42,27 @@ export const PAGE_TITLE =
 export const BRASS_DOT =
   "inline-block w-[3px] h-[3px] rounded-full bg-[var(--brand-primary)] mx-2.5 align-middle";
 
-/** Card blanca estándar (misma sombra que el resto del sistema). */
-export const CARD =
-  "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)]";
+/** Card estándar: superficie blanca con hairline, sin sombra. */
+export const CARD = "rounded-md bg-base-100 border border-base-300";
 
 /** Cabecera de card con título + nota mono a la derecha. */
 export const CARD_HEADER =
-  "px-5 py-3.5 border-b border-[#150f2b]/12 dark:border-white/10 flex items-baseline justify-between gap-3";
+  "px-5 py-3.5 border-b border-base-300 flex items-baseline justify-between gap-3";
 
 /** Píldora de estado (forma + tipografía; cada estado aporta su color). */
 export const BADGE =
   "inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]";
 
-/** Tabla Maison. */
+/**
+ * Cabecera de tabla, tomada del diseño `Productos — tabla de trabajo`:
+ * 36px de alto, mono 12px en versalitas y tinta al 55%. Se aplica al `<tr>`,
+ * así tipografía y borde los heredan todas las celdas.
+ */
 export const TABLE_HEAD =
-  "text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#150f2b]/12 dark:border-white/10";
+  "h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] text-base-content/55 border-b border-base-300";
 
 export const TABLE_ROW =
-  "border-b border-[#150f2b]/8 dark:border-white/5 last:border-0 hover:bg-[#261a66]/[0.03] dark:hover:bg-white/5 transition-colors";
+  "border-b border-base-300/70 last:border-0 hover:bg-secondary/[0.02] transition-colors";
 
 /** Inputs (select/input) en lenguaje navy. */
 export const INPUT =
