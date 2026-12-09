@@ -373,7 +373,7 @@ export default function CashPage() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       {/* ===== Encabezado estilo mockup: eyebrow + título + reloj ===== */}
       <PageHeader
         eyebrow={

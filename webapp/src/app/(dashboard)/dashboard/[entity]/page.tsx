@@ -133,12 +133,12 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.firstName || item.lastName ? `${item.firstName ?? ''} ${item.lastName ?? ''}` : 'Sin nombre'}
           </td>
-          <td className="px-6 py-4 font-mono text-slate-500 dark:text-slate-400">@{item.username || 'n/a'}</td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">{item.email}</td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5 font-mono text-slate-500 dark:text-slate-400">@{item.username || 'n/a'}</td>
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{item.email}</td>
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' :
                 item.status === 'SUSPENDED' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400' :
                   'bg-slate-500/10 text-slate-500 border-slate-500/20 dark:text-slate-400'
@@ -146,7 +146,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
               {item.status || 'UNKNOWN'}
             </span>
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -166,16 +166,16 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.plan?.name || 'Plan básico'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.startDate ? new Date(item.startDate).toLocaleDateString() : '-'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.endDate ? new Date(item.endDate).toLocaleDateString() : '-'}
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' :
                 item.status === 'CANCELED' ? 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400' :
                   'bg-slate-500/10 text-slate-500 border-slate-500/20 dark:text-slate-400'
@@ -183,8 +183,8 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
               {item.status || 'UNKNOWN'}
             </span>
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">{item.user?.email || '-'}</td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{item.user?.email || '-'}</td>
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -205,13 +205,13 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
             {item.referenceCode || 'n/a'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
             ${Number(item.amount || 0).toFixed(2)}
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.status === 'SUCCESS' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' :
                 item.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400' :
                   item.status === 'FAILED' ? 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400' :
@@ -220,14 +220,14 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
               {item.status || 'UNKNOWN'}
             </span>
           </td>
-          <td className="px-6 py-4 text-slate-500 capitalize text-xs dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 capitalize text-xs dark:text-slate-400">
             {item.type || '-'}
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
             {item.paymentMethod?.paymentMethod?.name || 'Manual'}
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">{item.user?.email || '-'}</td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">{item.user?.email || '-'}</td>
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -244,13 +244,13 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] max-w-md truncate dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] max-w-md truncate dark:text-slate-100">
             {item.message}
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
             {item.user?.email || 'Anónimo'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -267,13 +267,13 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.user?.email || '-'}
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
             {item.paymentMethod?.name || 'Tarjeta/Otro'}
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.active ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400'
               }`}>
               {item.active ? 'Activo' : 'Inactivo'}
@@ -294,21 +294,21 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-semibold text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-semibold text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
               <Shield size={14} className="text-[#ef5f18]" />
               {item.name || 'Sin nombre'}
             </div>
           </td>
-          <td className="px-6 py-4 text-slate-500 max-w-xs truncate dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 max-w-xs truncate dark:text-slate-400">
             {item.description || '-'}
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className="inline-flex items-center rounded-full border border-violet-500/20 bg-violet-500/10 px-2.5 py-1 text-xs font-bold text-violet-600 dark:text-violet-400">
               {item.list?.length || 0} permisos
             </span>
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -326,20 +326,20 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             {item.user?.email || item.userId || '-'}
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`font-mono tabular-nums font-bold ${
               Number(item.balance) > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
             }`}>
               ${Number(item.balance || 0).toFixed(2)}
             </span>
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
             {item.currency || 'USD'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -357,24 +357,24 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
               <CreditCard size={14} className="text-[#ef5f18]" />
               {item.name || '-'}
             </div>
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className="inline-flex items-center rounded border border-[#150f2b]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
               {item.code || '-'}
             </span>
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.active ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400'
               }`}>
               {item.active ? 'Activo' : 'Inactivo'}
             </span>
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -392,19 +392,19 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
               <FileText size={14} className="text-[#ef5f18]" />
               {item.key || '-'}
             </div>
           </td>
-          <td className="px-6 py-4 font-medium text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-medium text-slate-500 dark:text-slate-400">
             {item.title || '-'}
           </td>
-          <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
             {item.description || '-'}
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -422,23 +422,23 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
       ],
       renderRow: (item) => (
         <>
-          <td className="px-6 py-4 font-medium text-[#0f0a26] dark:text-slate-100">
+          <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
             <div className="flex items-center gap-2">
               <GraduationCap size={14} className="text-[#ef5f18]" />
               {item.name || '-'}
             </div>
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className="inline-flex items-center rounded border border-[#150f2b]/10 bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
               {item.shortName || '-'}
             </span>
           </td>
-          <td className="px-6 py-4">
+          <td className="px-3.5 py-2.5">
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.isActive ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400'}`}>
               {item.isActive ? 'Activa' : 'Inactiva'}
             </span>
           </td>
-          <td className="px-6 py-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '-'}
           </td>
         </>
@@ -912,9 +912,9 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
             <thead>
               <tr className={TABLE_HEAD}>
                 {config.columns.map((col, idx) => (
-                  <th scope="col" key={idx} className="px-6 py-3 text-[10px] font-medium">{ensureString(col)}</th>
+                  <th scope="col" key={idx} className="px-3.5 py-2.5 text-[10px] font-medium">{ensureString(col)}</th>
                 ))}
-                <th scope="col" className="px-6 py-3 text-right text-[10px] font-medium">{t('dashboard.entities.common.actions')}</th>
+                <th scope="col" className="px-3.5 py-2.5 text-right text-[10px] font-medium">{t('dashboard.entities.common.actions')}</th>
               </tr>
             </thead>
             <tbody className="text-sm">
@@ -923,7 +923,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
                 Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
                     {Array.from({ length: config.columns.length + 1 }).map((_, cIdx) => (
-                      <td key={cIdx} className="px-6 py-4">
+                      <td key={cIdx} className="px-3.5 py-2.5">
                         <div className="h-4 bg-slate-100 rounded w-2/3 dark:bg-slate-800"></div>
                       </td>
                     ))}
@@ -939,7 +939,7 @@ export default function GenericCrudPage({ entity: overrideEntity }: GenericCrudP
                 (data as CrudItem[]).map((item) => (
                   <tr key={item.id} className={TABLE_ROW}>
                     {config.renderRow(item)}
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                         {entity === 'transactions' && item.status === 'PENDING' && user?.permits?.list?.includes('TRANSACTION_UPDATE') && (
                           <>

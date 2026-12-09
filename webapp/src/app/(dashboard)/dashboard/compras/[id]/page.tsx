@@ -548,14 +548,14 @@ export default function PurchaseDetailPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Producto</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Producto</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Cantidad
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Costo USD
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Total USD
                 </th>
               </tr>
@@ -563,16 +563,16 @@ export default function PurchaseDetailPage() {
             <tbody>
               {purchase.items.map((item) => (
                 <tr key={item.id} className={TABLE_ROW}>
-                  <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100">
                     {item.productName}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {Number(item.quantity)}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {formatMoneyUSD(item.unitCostUSD)}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                     {formatMoneyUSD(item.totalUSD)}
                   </td>
                 </tr>

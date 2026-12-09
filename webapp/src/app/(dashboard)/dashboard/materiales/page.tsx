@@ -201,10 +201,10 @@ export default function MaterialesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Material</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">SKU</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">Stock</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Material</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">SKU</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Stock</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">
                     Usado en
                   </th>
                 </tr>
@@ -212,7 +212,7 @@ export default function MaterialesPage() {
               <tbody>
                 {pageRows.map((row) => (
                   <tr key={row.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <Link
                         href={`/dashboard/productos/${row.id}`}
                         className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
@@ -220,10 +220,10 @@ export default function MaterialesPage() {
                         {row.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {row.sku}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {Number(row.stock).toLocaleString("es-VE", {
                         maximumFractionDigits: 2,
                       })}{" "}
@@ -231,7 +231,7 @@ export default function MaterialesPage() {
                         {row.unit}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-[#150f2b]/70 dark:text-slate-300 max-w-[280px] truncate">
+                    <td className="px-3.5 py-2.5.5 text-[#150f2b]/70 dark:text-slate-300 max-w-[280px] truncate">
                       {row.usedIn > 0
                         ? `${row.usedIn} · ${row.usedInNames.join(", ")}`
                         : "Sin usar aún"}

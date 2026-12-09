@@ -101,7 +101,7 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       {/* Encabezado Maison: eyebrow + título + CTA */}
       <PageHeader
         eyebrow={
@@ -154,10 +154,10 @@ export default function ClientsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-5 py-2.5 font-medium">Cliente</th>
-                <th scope="col" className="px-5 py-2.5 font-medium">Correo</th>
-                <th scope="col" className="px-5 py-2.5 font-medium">Teléfono</th>
-                <th scope="col" className="px-5 py-2.5 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Cliente</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Correo</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Teléfono</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">Saldo</th>
               </tr>
             </thead>
             <tbody className="text-sm">
@@ -168,7 +168,7 @@ export default function ClientsPage() {
                 );
                 return (
                   <tr key={client.id} className={`${TABLE_ROW} cursor-pointer`}>
-                    <td className="px-5 py-3">
+                    <td className="px-3.5 py-2.5">
                       <Link
                         href={`/dashboard/clientes/${client.id}`}
                         className="block min-w-0"
@@ -182,10 +182,10 @@ export default function ClientsPage() {
                         </p>
                       </Link>
                     </td>
-                    <td className="px-5 py-3 text-slate-600 dark:text-slate-300 truncate max-w-[220px]">
+                    <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 truncate max-w-[220px]">
                       {client.email ?? "—"}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {client.phone ?? "—"}
                     </td>
                     <td

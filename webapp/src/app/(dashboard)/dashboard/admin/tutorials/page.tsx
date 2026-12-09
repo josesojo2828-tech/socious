@@ -158,12 +158,12 @@ export default function AdminTutorialsPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Código</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Título</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Serie</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Duración</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Estado</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Código</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Título</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Serie</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Duración</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Estado</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Acciones
                   </th>
                 </tr>
@@ -171,10 +171,10 @@ export default function AdminTutorialsPage() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5 font-mono text-xs">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs">
                       {row.code ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <span className="block font-medium text-[#0f0a26] dark:text-slate-100">
                         {row.title}
                       </span>
@@ -184,13 +184,13 @@ export default function AdminTutorialsPage() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-3.5 py-2.5.5 text-slate-600 dark:text-slate-300">
                       {SERIES_LABEL.get(row.series) ?? row.series}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-3.5 py-2.5.5 text-slate-600 dark:text-slate-300">
                       {row.duration ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <button
                         type="button"
                         disabled={busyId === row.id}
@@ -204,7 +204,7 @@ export default function AdminTutorialsPage() {
                         {row.published ? "Publicado" : "Borrador"}
                       </button>
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"

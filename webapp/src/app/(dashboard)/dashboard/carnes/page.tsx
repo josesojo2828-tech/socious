@@ -359,7 +359,7 @@ function CarnesContent() {
   }, [orders, historyQuery]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
@@ -632,11 +632,11 @@ function CarnesContent() {
                           );
                           return (
                             <tr key={line.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                              <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">
+                              <td className="px-3.5 py-2.5 font-medium text-slate-800 dark:text-slate-200">
                                 <div>{line.productName}</div>
                                 {line.sku && <div className="text-[10px] text-slate-400 font-mono">SKU: {line.sku}</div>}
                               </td>
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-3.5 py-2.5 text-center">
                                 <input
                                   type="checkbox"
                                   checked={line.isByProduct}
@@ -645,7 +645,7 @@ function CarnesContent() {
                                   title="Marcar si es subproducto (grasa, hueso comercial, cuero)"
                                 />
                               </td>
-                              <td className="px-3 py-2 text-right">
+                              <td className="px-3.5 py-2.5 text-right">
                                 <DecimalInput
                                   value={line.quantityKg}
                                   onValueChange={(text) => handleUpdateLine(line.id, "quantityKg", text)}
@@ -654,7 +654,7 @@ function CarnesContent() {
                                   className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-right font-semibold"
                                 />
                               </td>
-                              <td className="px-3 py-2 text-right">
+                              <td className="px-3.5 py-2.5 text-right">
                                 <DecimalInput
                                   value={line.unitCostUSD}
                                   onValueChange={(text) => handleUpdateLine(line.id, "unitCostUSD", text)}
@@ -663,7 +663,7 @@ function CarnesContent() {
                                   className="w-full text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-right"
                                 />
                               </td>
-                              <td className="px-3 py-2 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+                              <td className="px-3.5 py-2.5 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                                 ${lineTotal.toFixed(2)}
                               </td>
                               <td className="px-2 py-2 text-center">
@@ -771,14 +771,14 @@ function CarnesContent() {
             <table className="w-full text-left text-xs">
               <thead className="text-base-content/55">
                 <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] border-b border-base-300">
-                  <th scope="col" className="px-4 py-2.5">Nro. Orden</th>
-                  <th scope="col" className="px-4 py-2.5">Fecha</th>
-                  <th scope="col" className="px-4 py-2.5">Pieza / Canal</th>
-                  <th scope="col" className="px-4 py-2.5 text-right">Peso Canal</th>
-                  <th scope="col" className="px-4 py-2.5 text-right">Costo Total</th>
-                  <th scope="col" className="px-4 py-2.5 text-right">Rendimiento</th>
-                  <th scope="col" className="px-4 py-2.5 text-right">Merma (%)</th>
-                  <th scope="col" className="px-4 py-2.5 text-center">Acta</th>
+                  <th scope="col" className="px-3.5 py-2.5.5">Nro. Orden</th>
+                  <th scope="col" className="px-3.5 py-2.5.5">Fecha</th>
+                  <th scope="col" className="px-3.5 py-2.5.5">Pieza / Canal</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right">Peso Canal</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right">Costo Total</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right">Rendimiento</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right">Merma (%)</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-center">Acta</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -793,13 +793,13 @@ function CarnesContent() {
                     const pct = Number(ord.wastePercentage || 0);
                     return (
                       <tr key={ord.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                        <td className="px-4 py-2.5 font-mono font-semibold text-slate-900 dark:text-slate-100">
+                        <td className="px-3.5 py-2.5.5 font-mono font-semibold text-slate-900 dark:text-slate-100">
                           {ord.orderNumber}
                         </td>
-                        <td className="px-4 py-2.5 text-slate-500">
+                        <td className="px-3.5 py-2.5.5 text-slate-500">
                           {new Date(ord.processedAt).toLocaleDateString()}
                         </td>
-                        <td className="px-4 py-2.5 font-medium text-slate-800 dark:text-slate-200">
+                        <td className="px-3.5 py-2.5.5 font-medium text-slate-800 dark:text-slate-200">
                           {ord.carcass?.name || "Pieza matriz"}
                           {ord.supplier && (
                             <span className="block text-[10px] text-slate-400">
@@ -807,16 +807,16 @@ function CarnesContent() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-slate-800 dark:text-slate-200">
+                        <td className="px-3.5 py-2.5.5 text-right tabular-nums text-slate-800 dark:text-slate-200">
                           {Number(ord.incomingWeightKg).toFixed(2)} kg
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                        <td className="px-3.5 py-2.5.5 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                           ${Number(ord.totalCostUSD).toFixed(2)}
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-slate-800 dark:text-slate-200">
+                        <td className="px-3.5 py-2.5.5 text-right tabular-nums text-slate-800 dark:text-slate-200">
                           {Number(ord.yieldWeightKg).toFixed(2)} kg
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">
+                        <td className="px-3.5 py-2.5.5 text-right tabular-nums">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               pct <= 6
@@ -827,7 +827,7 @@ function CarnesContent() {
                             {pct.toFixed(1)}% ({Number(ord.wasteWeightKg).toFixed(2)} kg)
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-center">
+                        <td className="px-3.5 py-2.5.5 text-center">
                           <button
                             onClick={async () => {
                               try {

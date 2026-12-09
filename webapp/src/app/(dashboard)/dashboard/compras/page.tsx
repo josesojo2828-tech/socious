@@ -264,16 +264,16 @@ export default function PurchasesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Compra</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Compra</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">
                     Proveedor
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Total USD
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Estado</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Pago</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Estado</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Pago</th>
                 </tr>
               </thead>
               <tbody>
@@ -285,26 +285,26 @@ export default function PurchasesPage() {
                     }
                     className={`cursor-pointer ${TABLE_ROW}`}
                   >
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {purchase.purchaseNumber}
                     </td>
-                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100">
                       {purchase.supplier?.name ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(purchase.issueDate).toLocaleDateString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {formatMoneyUSD(purchase.totalUSD)}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <span
                         className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_TONE[purchase.status]}`}
                       >
                         {PURCHASE_STATUS_LABELS[purchase.status]}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <span
                         className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${PAYMENT_TONE[purchase.paymentStatus]}`}
                       >

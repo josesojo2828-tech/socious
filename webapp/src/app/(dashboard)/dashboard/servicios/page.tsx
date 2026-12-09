@@ -202,12 +202,12 @@ export default function ServiciosPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Servicio</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">SKU</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Servicio</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">SKU</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Precio de venta
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Costo
                   </th>
                 </tr>
@@ -215,7 +215,7 @@ export default function ServiciosPage() {
               <tbody>
                 {pageRows.map((row) => (
                   <tr key={row.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <Link
                         href={`/dashboard/productos/${row.id}`}
                         className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
@@ -223,16 +223,16 @@ export default function ServiciosPage() {
                         {row.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {row.sku}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       ${Number(row.salePriceUSD || 0).toFixed(2)}{" "}
                       <span className="text-xs font-normal text-slate-400">
                         USD
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       ${Number(row.costPriceUSD || 0).toFixed(2)}
                     </td>
                   </tr>

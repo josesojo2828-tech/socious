@@ -343,15 +343,15 @@ export default function ProductsPage() {
           <table className="w-full text-sm">
           <thead>
             <tr className={`${TABLE_HEAD} text-left`}>
-              <th scope="col" className="px-4 py-3 font-medium">Producto</th>
-              <th scope="col" className="px-4 py-3 font-medium">SKU</th>
-              <th scope="col" className="px-4 py-3 font-medium text-right">Precio</th>
-              <th scope="col" className="px-4 py-3 font-medium text-right">Stock</th>
-              <th scope="col" className="px-4 py-3 font-medium">Estado</th>
+              <th scope="col" className="px-3.5 py-2.5 font-medium">Producto</th>
+              <th scope="col" className="px-3.5 py-2.5 font-medium">SKU</th>
+              <th scope="col" className="px-3.5 py-2.5 font-medium text-right">Precio</th>
+              <th scope="col" className="px-3.5 py-2.5 font-medium text-right">Stock</th>
+              <th scope="col" className="px-3.5 py-2.5 font-medium">Estado</th>
               {catalogOnline ? (
-                <th scope="col" className="px-4 py-3 font-medium">Tienda</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium">Tienda</th>
               ) : null}
-              <th scope="col" className="px-4 py-3" />
+              <th scope="col" className="px-3.5 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -364,7 +364,7 @@ export default function ProductsPage() {
                     className={`${TABLE_ROW} cursor-pointer align-middle`}
                     onClick={() => router.push(`/dashboard/productos/${product.id}`)}
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-3.5 py-2.5">
                       <p className="font-medium text-[#0f0a26] dark:text-slate-100">
                         {product.name}
                       </p>
@@ -376,13 +376,13 @@ export default function ProductsPage() {
                             : "solo mostrador"}
                       </p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {product.sku}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       ${Number(product.salePriceUSD).toFixed(2)}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">
+                    <td className="px-3.5 py-2.5 text-right font-mono tabular-nums">
                       <span
                         className={
                           low
@@ -394,11 +394,11 @@ export default function ProductsPage() {
                         {Number(product.stock)}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3.5 py-2.5">
                       <span className={badge.className}>{badge.label}</span>
                     </td>
                     {catalogOnline ? (
-                      <td className="px-4 py-3">
+                      <td className="px-3.5 py-2.5">
                         <input
                           type="checkbox"
                           aria-label={`Visible en la tienda: ${product.name}`}
@@ -411,7 +411,7 @@ export default function ProductsPage() {
                         />
                       </td>
                     ) : null}
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       <button
                         type="button"
                         aria-label="Ajustar stock"

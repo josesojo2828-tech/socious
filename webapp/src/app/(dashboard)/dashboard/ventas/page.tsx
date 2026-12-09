@@ -413,12 +413,12 @@ export default function SalesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Venta</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cliente</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Total USD</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cobro</th>
-                <th scope="col" className="px-4 py-2.5" />
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Venta</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cliente</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Total USD</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cobro</th>
+                <th scope="col" className="px-3.5 py-2.5.5" />
               </tr>
             </thead>
             <tbody>
@@ -426,19 +426,19 @@ export default function SalesPage() {
                 const paymentLabel = paymentStatusLabel(sale.paymentStatus);
                 return (
                   <tr key={sale.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {sale.saleNumber}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(sale.issueDate).toLocaleDateString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100">
                       {sale.client?.name ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       ${Number(sale.totalUSD).toFixed(2)}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5.5">
                       <span className="inline-flex items-center gap-1.5">
                         {sale.status === "CANCELLED" ? (
                           <span className="inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
@@ -469,7 +469,7 @@ export default function SalesPage() {
                         ) : null}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-3.5 py-2.5.5 text-right">
                       <button
                         type="button"
                         onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}

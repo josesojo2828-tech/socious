@@ -187,11 +187,11 @@ export default function SuppliersPage() {
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-5 py-3 font-medium">Proveedor</th>
-                <th scope="col" className="px-5 py-3 font-medium">Contacto</th>
-                <th scope="col" className="px-5 py-3 font-medium">Correo</th>
-                <th scope="col" className="px-5 py-3 font-medium">Teléfono</th>
-                <th scope="col" className="px-5 py-3 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium">Proveedor</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium">Contacto</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium">Correo</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium">Teléfono</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium text-right">Saldo</th>
               </tr>
             </thead>
             <tbody className="text-sm">
@@ -209,7 +209,7 @@ export default function SuppliersPage() {
                     }}
                     tabIndex={0}
                   >
-                    <td className="px-5 py-3">
+                    <td className="px-3.5 py-2.5">
                       <p className="font-medium text-[#0f0a26] dark:text-slate-100">
                         {supplier.name}
                       </p>
@@ -219,13 +219,13 @@ export default function SuppliersPage() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                       {supplier.contactName ?? "—"}
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                       {supplier.email ?? "—"}
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                       {supplier.phone ?? "—"}
                     </td>
                     <td

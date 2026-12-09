@@ -216,14 +216,14 @@ export default function AdminOrganizationsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Nombre</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Slug</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Plan</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Estado</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Nombre</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Slug</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Plan</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Estado</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">
                     Otros módulos
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Sucursales
                   </th>
                 </tr>
@@ -235,19 +235,19 @@ export default function AdminOrganizationsPage() {
                   const busy = togglingId === org.id;
                   return (
                     <tr key={org.id} className={TABLE_ROW}>
-                      <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
+                      <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
                         <span className="inline-flex items-center gap-2">
                           <Building2 className="h-4 w-4 text-slate-400" aria-hidden />
                           {org.name}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                      <td className="px-3.5 py-2.5.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                         {org.slug ?? "—"}
                       </td>
-                      <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                      <td className="px-3.5 py-2.5.5 text-slate-600 dark:text-slate-300">
                         {org.plan?.name ?? "—"}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-3.5 py-2.5.5">
                         <span
                           className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${
                             STATUS_TONE[org.status] ??
@@ -257,7 +257,7 @@ export default function AdminOrganizationsPage() {
                           {org.status}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-3.5 py-2.5.5">
                         {chips.length === 0 ? (
                           <span className="text-xs text-slate-400">—</span>
                         ) : (
@@ -274,7 +274,7 @@ export default function AdminOrganizationsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-3.5 py-2.5.5">
                         <span className="flex items-center justify-end">
                           <button
                             type="button"

@@ -231,15 +231,15 @@ export default function InventoryPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Tipo</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Tipo</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Cantidad
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Antes → Después
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">
                     Referencia
                   </th>
                 </tr>
@@ -247,20 +247,20 @@ export default function InventoryPage() {
               <tbody>
                 {movements.map((movement) => (
                   <tr key={movement.id} className={TABLE_ROW}>
-                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(movement.createdAt).toLocaleString("es-VE")}
                     </td>
-                    <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100">
                       {TYPE_LABEL[movement.type] ?? movement.type}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                       {Number(movement.quantity)}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {Number(movement.previousStock)} →{" "}
                       {Number(movement.newStock)}
                     </td>
-                    <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5.5 text-xs text-slate-500 dark:text-slate-400">
                       {movement.reference ?? "—"}
                     </td>
                   </tr>

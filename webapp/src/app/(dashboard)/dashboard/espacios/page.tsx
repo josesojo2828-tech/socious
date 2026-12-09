@@ -165,7 +165,7 @@ export default function StudioSpacesPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className={EYEBROW}>Studio</div>

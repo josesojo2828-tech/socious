@@ -130,16 +130,16 @@ function OpenItemRow({
 }) {
   return (
     <tr className={TABLE_ROW}>
-      <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-[#0f0a26] dark:text-slate-100">
+      <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-[#0f0a26] dark:text-slate-100">
         {number}
       </td>
-      <td className="px-4 py-2.5 text-[#0f0a26] dark:text-slate-100 truncate max-w-[160px]">
+      <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100 truncate max-w-[160px]">
         {party}
       </td>
-      <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+      <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
         {formatDay(issueDate)}
       </td>
-      <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+      <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
         {money(amount)}
       </td>
       <td
@@ -187,13 +187,13 @@ function OpenItemsPanel({
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Doc.</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Doc.</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">
                   {partyHeader}
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Emitido</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Saldo</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Atraso</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Emitido</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Saldo</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Atraso</th>
               </tr>
             </thead>
             <tbody>

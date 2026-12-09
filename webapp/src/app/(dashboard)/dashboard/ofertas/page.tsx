@@ -275,13 +275,13 @@ export default function OffersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Nombre</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Slogan</th>
-                  <th scope="col" className="px-4 py-2.5 text-left font-medium">Vence</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Nombre</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Slogan</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Vence</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Productos
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Acciones
                   </th>
                 </tr>
@@ -291,7 +291,7 @@ export default function OffersPage() {
                   const status = offerStatus(offer, now);
                   return (
                     <tr key={offer.id} className={TABLE_ROW}>
-                      <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
+                      <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
                         <span className="inline-flex items-center gap-2">
                           {offer.name}
                           {(offer.discountPercent ?? 0) > 0 ? (
@@ -301,10 +301,10 @@ export default function OffersPage() {
                           ) : null}
                         </span>
                       </td>
-                      <td className="max-w-[220px] truncate px-4 py-2.5 text-slate-500 dark:text-slate-400">
+                      <td className="max-w-[220px] truncate px-3.5 py-2.5.5 text-slate-500 dark:text-slate-400">
                         {offer.slogan || "—"}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-3.5 py-2.5.5">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                             {formatOfferDate(offer.expiresAt)}
@@ -316,10 +316,10 @@ export default function OffersPage() {
                           </span>
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                      <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                         {offer.items.length}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-3.5 py-2.5.5">
                         <span className="flex items-center justify-end gap-2">
                           <button
                             type="button"

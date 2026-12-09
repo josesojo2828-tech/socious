@@ -160,13 +160,13 @@ export default function PayablesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Compra</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Proveedor</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Fecha</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Compra</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Proveedor</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Saldo USD
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Días vencidos
                 </th>
               </tr>
@@ -174,16 +174,16 @@ export default function PayablesPage() {
             <tbody>
               {report.openItems.map((item) => (
                 <tr key={item.id} className={TABLE_ROW}>
-                  <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
                     {item.purchaseNumber}
                   </td>
-                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">
+                  <td className="px-3.5 py-2.5.5 text-slate-500 dark:text-slate-400">
                     {item.supplier?.name ?? "—"}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                  <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                     {new Date(item.issueDate).toLocaleDateString("es-VE")}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                     ${(item.balanceUSD ?? item.totalUSD).toFixed(2)}
                   </td>
                   <td

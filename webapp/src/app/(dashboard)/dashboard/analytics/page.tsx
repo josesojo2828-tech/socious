@@ -248,9 +248,9 @@ export default function AdminAnalyticsPage() {
             <table className="w-full text-left">
               <thead>
                 <tr className={TABLE_HEAD}>
-                  <th scope="col" className="px-5 py-2.5 font-medium">Usuario</th>
-                  <th scope="col" className="px-5 py-2.5 font-medium">Rol</th>
-                  <th scope="col" className="px-5 py-2.5 font-medium text-right">
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Usuario</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium">Rol</th>
+                  <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
                     Registrado
                   </th>
                 </tr>
@@ -258,7 +258,7 @@ export default function AdminAnalyticsPage() {
               <tbody className="text-sm">
                 {stats.recentUsers.map((row) => (
                   <tr key={row.id} className={TABLE_ROW}>
-                    <td className="px-5 py-3">
+                    <td className="px-3.5 py-2.5">
                       <Link
                         href={`/dashboard/users/${row.id}`}
                         className="font-medium text-[#0f0a26] dark:text-slate-100 hover:text-[#ef5f18] transition-colors"
@@ -269,12 +269,12 @@ export default function AdminAnalyticsPage() {
                         {row.email}
                       </p>
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-3.5 py-2.5">
                       <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {row.permitName ?? "—"}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(row.createdAt).toLocaleDateString("es-VE", {
                         day: "2-digit",
                         month: "short",
@@ -308,12 +308,12 @@ export default function AdminAnalyticsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-5 py-2.5 font-medium">Plan</th>
-                <th scope="col" className="px-5 py-2.5 font-medium text-right">Precio</th>
-                <th scope="col" className="px-5 py-2.5 font-medium text-right">
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Plan</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">Precio</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
                   Suscripciones
                 </th>
-                <th scope="col" className="px-5 py-2.5 font-medium text-right">
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
                   Contribución
                 </th>
               </tr>
@@ -321,16 +321,16 @@ export default function AdminAnalyticsPage() {
             <tbody className="text-sm">
               {stats.plans.map((plan) => (
                 <tr key={plan.planId} className={TABLE_ROW}>
-                  <td className="px-5 py-3 font-medium text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                     {plan.name}
                   </td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums">
+                  <td className="px-3.5 py-2.5 text-right font-mono tabular-nums">
                     ${plan.priceUSD.toFixed(2)}
                   </td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums">
+                  <td className="px-3.5 py-2.5 text-right font-mono tabular-nums">
                     {plan.count}
                   </td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums font-medium">
+                  <td className="px-3.5 py-2.5 text-right font-mono tabular-nums font-medium">
                     ${(plan.priceUSD * plan.count).toFixed(2)}
                   </td>
                 </tr>

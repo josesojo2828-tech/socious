@@ -390,12 +390,12 @@ export default function OrdersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Pedido</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Cliente</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Entrega</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Total USD</th>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Estado</th>
-                <th scope="col" className="px-4 py-2.5" />
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Pedido</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cliente</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Entrega</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Total USD</th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Estado</th>
+                <th scope="col" className="px-3.5 py-2.5.5" />
               </tr>
             </thead>
             <tbody>
@@ -408,7 +408,7 @@ export default function OrdersPage() {
                       : ""
                   }`}
                 >
-                  <td className="px-4 py-2.5">
+                  <td className="px-3.5 py-2.5.5">
                     <p className="font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       {order.orderNumber}
                     </p>
@@ -416,25 +416,25 @@ export default function OrdersPage() {
                       {new Date(order.createdAt).toLocaleDateString("es-VE")}
                     </p>
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 text-xs text-[#0f0a26] dark:text-slate-100">
                     {order.customerName}
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                  <td className="px-3.5 py-2.5.5 text-xs text-slate-500 dark:text-slate-400">
                     {FULFILLMENT_LABELS[order.fulfillmentType]}
                     {order.agency ? ` · ${order.agency.name}` : ""}
                     {order.shippedAt ? " · enviado" : ""}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                     ${Number(order.totalUSD).toFixed(2)}
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td className="px-3.5 py-2.5.5">
                     <span
                       className={`inline-flex rounded-full border border-transparent px-2 py-0.5 text-[11px] font-semibold ${STATUS_BADGE[order.status]}`}
                     >
                       {ORDER_STATUS_LABELS[order.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-3.5 py-2.5.5 text-right">
                     <button
                       type="button"
                       onClick={() => void openDetail(order.id)}
