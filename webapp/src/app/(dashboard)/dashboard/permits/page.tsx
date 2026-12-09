@@ -171,25 +171,25 @@ export default function PermitsPage() {
         </div>
       )}
 
-      <div className="bg-base-100 border border-base-300 rounded-xl shadow-sm overflow-hidden">
+      <div className="rounded-md bg-base-100 border border-base-300 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-base-200 border-b border-base-300 text-xs font-bold text-base-content/70 uppercase tracking-wider">
-                <th scope="col" className="px-6 py-4">Nombre del Rol</th>
-                <th scope="col" className="px-6 py-4">Descripción</th>
-                <th scope="col" className="px-6 py-4">Permisos</th>
-                <th scope="col" className="px-6 py-4">Usuarios</th>
-                <th scope="col" className="px-6 py-4">Fecha de Creación</th>
-                <th scope="col" className="px-6 py-4 text-right">Acciones</th>
+              <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] text-base-content/55 border-b border-base-300">
+                <th scope="col" className="px-3.5 py-2.5">Nombre del Rol</th>
+                <th scope="col" className="px-3.5 py-2.5">Descripción</th>
+                <th scope="col" className="px-3.5 py-2.5">Permisos</th>
+                <th scope="col" className="px-3.5 py-2.5">Usuarios</th>
+                <th scope="col" className="px-3.5 py-2.5">Fecha de Creación</th>
+                <th scope="col" className="px-3.5 py-2.5 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-base-300 text-sm">
+            <tbody className="text-[13px]">
               {loading ? (
                 Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
                     {Array.from({ length: 6 }).map((_, cIdx) => (
-                      <td key={cIdx} className="px-6 py-4">
+                      <td key={cIdx} className="px-3.5 py-2.5">
                         <div className="h-4 bg-base-300 rounded w-2/3"></div>
                       </td>
                     ))}
@@ -213,7 +213,7 @@ export default function PermitsPage() {
                     className="hover:bg-base-200/50 transition-colors cursor-pointer"
                     onClick={() => handleDetail(item)}
                   >
-                    <td className="px-6 py-4 font-semibold text-base-content">
+                    <td className="px-3.5 py-2.5 font-semibold text-base-content">
                       <div className="flex items-center gap-2">
                         <Shield
                           size={14}
@@ -231,23 +231,23 @@ export default function PermitsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-base-content/70 max-w-xs truncate">
+                    <td className="px-3.5 py-2.5 text-base-content/70 max-w-xs truncate">
                       {item.description || "-"}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-2.5">
                       <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300">
                         {item.list?.length || 0} permisos
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-base-content/50">
+                    <td className="px-3.5 py-2.5 text-base-content/50">
                       {item._count?.users ?? "-"}
                     </td>
-                    <td className="px-6 py-4 text-base-content/50">
+                    <td className="px-3.5 py-2.5 text-base-content/50">
                       {item.createdAt
                         ? new Date(item.createdAt).toLocaleDateString()
                         : "-"}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       <div
                         className="flex items-center justify-end gap-1.5"
                         onClick={(e) => e.stopPropagation()}
@@ -284,7 +284,7 @@ export default function PermitsPage() {
         </div>
 
         {!loading && totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-base-300 flex items-center justify-between">
+          <div className="px-3.5 py-2.5 border-t border-base-300 flex items-center justify-between">
             <span className="text-xs text-base-content/70">
               Mostrando {data.length} de {total} registros
             </span>

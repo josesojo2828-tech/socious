@@ -323,7 +323,7 @@ export default function CashPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 border-b border-[#261a66]/10 dark:border-white/10">
+              <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] text-base-content/55 border-b border-base-300">
                 <th scope="col" className="py-2 font-medium pr-3">Hora</th>
                 <th scope="col" className="py-2 font-medium pr-3">Motivo</th>
                 <th scope="col" className="py-2 font-medium pr-3">Método</th>
@@ -334,7 +334,7 @@ export default function CashPage() {
               {movements.map((movement) => (
                 <tr
                   key={movement.id}
-                  className="border-b border-[#261a66]/8 dark:border-white/5 last:border-0"
+                  className="border-b border-base-300/70 last:border-0 hover:bg-secondary/[0.02] transition-colors"
                 >
                   <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                     {new Date(movement.createdAt).toLocaleTimeString("es-VE", {

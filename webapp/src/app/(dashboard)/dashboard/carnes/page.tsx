@@ -608,13 +608,13 @@ function CarnesContent() {
                 {/* Cuts table */}
                 <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
-                      <tr>
-                        <th scope="col" className="px-3 py-2.5">Corte / Producto</th>
-                        <th scope="col" className="px-3 py-2.5 text-center">Subprod.</th>
-                        <th scope="col" className="px-3 py-2.5 w-28 text-right">Peso (kg)</th>
-                        <th scope="col" className="px-3 py-2.5 w-28 text-right">Costo ($/kg)</th>
-                        <th scope="col" className="px-3 py-2.5 text-right">Subtotal</th>
+                    <thead className="text-base-content/55">
+                      <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] border-b border-base-300">
+                        <th scope="col" className="px-3.5 py-2.5">Corte / Producto</th>
+                        <th scope="col" className="px-3.5 py-2.5 text-center">Subprod.</th>
+                        <th scope="col" className="px-3.5 py-2.5 w-28 text-right">Peso (kg)</th>
+                        <th scope="col" className="px-3.5 py-2.5 w-28 text-right">Costo ($/kg)</th>
+                        <th scope="col" className="px-3.5 py-2.5 text-right">Subtotal</th>
                         <th scope="col" className="px-2 py-2.5 text-center w-10"></th>
                       </tr>
                     </thead>
@@ -769,8 +769,8 @@ function CarnesContent() {
 
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
-                <tr>
+              <thead className="text-base-content/55">
+                <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] border-b border-base-300">
                   <th scope="col" className="px-4 py-2.5">Nro. Orden</th>
                   <th scope="col" className="px-4 py-2.5">Fecha</th>
                   <th scope="col" className="px-4 py-2.5">Pieza / Canal</th>

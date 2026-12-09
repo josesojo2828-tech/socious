@@ -871,20 +871,20 @@ export default function SupplierDetailPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#150f2b]/12 text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                    <tr className="h-9 font-mono text-[12px] font-medium uppercase tracking-[0.07em] text-base-content/55 border-b border-base-300">
+                      <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Número
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Fecha
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                      <th scope="col" className="px-3.5 py-2.5 text-right font-medium">
                         Total USD
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Estado
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-left font-medium">
+                      <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Pago
                       </th>
                     </tr>
@@ -893,20 +893,20 @@ export default function SupplierDetailPage() {
                     {purchases.map((purchase) => (
                       <tr
                         key={purchase.id}
-                        className="border-b border-[#150f2b]/8 last:border-0 dark:border-white/5"
+                        className="border-b border-base-300/70 last:border-0 hover:bg-secondary/[0.02] transition-colors"
                       >
-                        <td className="px-4 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
+                        <td className="px-3.5 py-2.5 font-medium text-[#0f0a26] dark:text-slate-100">
                           {purchase.purchaseNumber}
                         </td>
-                        <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                        <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                           {new Date(purchase.issueDate).toLocaleDateString(
                             "es-VE",
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                        <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
                           {formatMoneyUSD(Number(purchase.totalUSD))}
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-3.5 py-2.5">
                           <span
                             className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${
                               purchase.status === "RECEIVED"
@@ -923,7 +923,7 @@ export default function SupplierDetailPage() {
                                 : "Pendiente"}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                           {purchase.paymentStatus === "PAID"
                             ? "Pagada"
                             : purchase.paymentStatus === "PARTIAL"
