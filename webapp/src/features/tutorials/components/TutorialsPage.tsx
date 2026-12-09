@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronRight,
   Clock,
   MessageCircle,
   Play,
@@ -200,6 +201,73 @@ function TutorialCard({
   );
 }
 
+/** Sums the numeric part of "4 min" durations for a group header. */
+function totalMinutes(list: Tutorial[]): number {
+  return list.reduce((acc, tutorial) => {
+    const match = tutorial.duration.match(/\d+/);
+    return acc + (match ? Number(match[0]) : 0);
+  }, 0);
+}
+
+/** Column grid shared by the header row and every tutorial row. */
+const ROW_GRID =
+  "grid grid-cols-[52px_minmax(0,1fr)_64px_104px_16px] items-center gap-3 px-3.5";
+
+function IndexHeader() {
+  return (
+    <div
+      className={`${ROW_GRID} h-9 border-b border-base-300 bg-base-100 font-mono text-[11px] uppercase tracking-[0.07em] text-base-content/55`}
+    >
+      <span>Código</span>
+      <span>Título</span>
+      <span>Duración</span>
+      <span>Disponible</span>
+      <span />
+    </div>
+  );
+}
+
+function TutorialRow({
+  tutorial,
+  onOpen,
+}: {
+  tutorial: Tutorial;
+  onOpen: (tutorial: Tutorial) => void;
+}) {
+  const published = isPublished(tutorial);
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(tutorial)}
+      disabled={!published}
+      className={`${ROW_GRID} w-full border-b border-base-300/70 py-2.5 text-left transition-colors last:border-b-0 hover:bg-secondary/[0.02] disabled:cursor-not-allowed`}
+    >
+      <span className="font-mono text-[12px] font-medium text-base-content/60">
+        {tutorial.code}
+      </span>
+      <span className="truncate text-[13px] text-base-content">
+        {tutorial.title}
+      </span>
+      <span className="font-mono text-[12px] tabular-nums text-base-content/60">
+        {tutorial.duration}
+      </span>
+      <span
+        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${
+          published ? "text-primary" : "text-base-content/40"
+        }`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            published ? "bg-primary" : "bg-base-content/25"
+          }`}
+        />
+        {published ? "Disponible" : "Pronto"}
+      </span>
+      <ChevronRight className="h-3.5 w-3.5 text-base-content/30" aria-hidden />
+    </button>
+  );
+}
+
 export function TutorialsPage() {
   const { openModal, closeModal } = useModalStore();
   const [query, setQuery] = useState("");
@@ -299,17 +367,19 @@ export function TutorialsPage() {
               />
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <Play className="h-3.5 w-3.5 text-[#ef5f18]" />
-                {catalog.length} tutoriales
+            <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-[12px] text-base-content/60">
+              <span className="inline-flex items-baseline gap-1.5">
+                <b className="font-mono text-[13px] font-semibold text-base-content">
+                  {catalog.length}
+                </b>
+                tutoriales
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#ef5f18]" />3 minutos promedio
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ArrowRight className="h-3.5 w-3.5 text-[#ef5f18]" />
-                Uno por tarea
+              <span aria-hidden className="h-3 w-px bg-base-content/15" />
+              <span className="inline-flex items-baseline gap-1.5">
+                <b className="font-mono text-[13px] font-semibold text-base-content">
+                  {catalog.filter(isPublished).length}
+                </b>
+                publicados
               </span>
             </div>
           </div>
@@ -357,37 +427,27 @@ export function TutorialsPage() {
         </nav>
 
         {browsing ? (
-          // Browsing: one section per series, with its own heading.
-          <div className="space-y-12">
-            {TUTORIAL_SERIES.map((serie, index) => {
+          <div className="space-y-8">
+            {TUTORIAL_SERIES.map((serie) => {
               const items = catalog.filter(
                 (tutorial) => tutorial.series === serie.key,
               );
               if (items.length === 0) return null;
-              const accent = SERIES_ACCENT[serie.key];
-
               return (
                 <section key={serie.key} id={serie.key} className="scroll-mt-32">
-                  <div className="mb-4 flex items-start gap-3">
-                    <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold text-white"
-                      style={{ backgroundColor: accent }}
-                    >
-                      {index + 1}
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-display text-lg font-semibold text-base-content">
+                      {serie.label}
+                    </h2>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-base-content/55">
+                      {items.length} video{items.length === 1 ? "" : "s"} ·{" "}
+                      {totalMinutes(items)} min
                     </span>
-                    <div>
-                      <h2 className="font-display text-xl font-semibold text-[#0f0a26] dark:text-slate-50">
-                        {serie.label}
-                      </h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {serie.description} · {items.length} videos
-                      </p>
-                    </div>
                   </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="overflow-hidden rounded-md border border-base-300 bg-base-100">
+                    <IndexHeader />
                     {items.map((tutorial) => (
-                      <TutorialCard
+                      <TutorialRow
                         key={tutorial.id}
                         tutorial={tutorial}
                         onOpen={open}
@@ -399,9 +459,8 @@ export function TutorialsPage() {
             })}
           </div>
         ) : (
-          // Searching or filtering: a flat result grid with a live count.
           <section>
-            <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mb-3 text-[13px] text-base-content/60">
               {visible.length === 0
                 ? "Sin resultados"
                 : `${visible.length} tutorial${visible.length === 1 ? "" : "es"}`}
@@ -410,9 +469,9 @@ export function TutorialsPage() {
             </p>
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#261a66]/20 px-6 py-14 text-center dark:border-white/15">
-                <Search className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
-                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+              <div className="rounded-md border border-dashed border-base-300 px-6 py-14 text-center">
+                <Search className="mx-auto h-8 w-8 text-base-content/25" />
+                <p className="mt-3 text-sm text-base-content/60">
                   No encontramos tutoriales con esa búsqueda.
                 </p>
                 <button
@@ -421,15 +480,16 @@ export function TutorialsPage() {
                     setQuery("");
                     setSeries("todos");
                   }}
-                  className="mt-3 text-sm font-semibold text-[#c24a10] underline-offset-2 hover:underline dark:text-[#ffb594]"
+                  className="mt-3 text-sm font-semibold text-primary underline-offset-2 hover:underline"
                 >
                   Ver todos
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="overflow-hidden rounded-md border border-base-300 bg-base-100">
+                <IndexHeader />
                 {visible.map((tutorial) => (
-                  <TutorialCard
+                  <TutorialRow
                     key={tutorial.id}
                     tutorial={tutorial}
                     onOpen={open}
