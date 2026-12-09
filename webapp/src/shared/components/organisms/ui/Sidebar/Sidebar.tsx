@@ -106,21 +106,21 @@ function SidebarLink({
       rel={item?.newTab ? "noopener noreferrer" : undefined}
       title={isCollapsed ? t(item?.title || "") : undefined}
       className={clsx(
-        "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group mb-px",
+        "flex items-center gap-3 h-10 px-3 rounded-[7px] text-[15.5px] font-semibold tracking-[0.008em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group mb-px",
         "focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2",
         isCollapsed && "justify-center px-0",
         isActive
-          ? "bg-secondary-content/[0.14] text-secondary-content shadow-[inset_2px_0_0_0_var(--color-primary)]"
-          : "text-secondary-content/70 hover:bg-secondary-content/[0.08] hover:text-secondary-content",
+          ? "bg-secondary-content/[0.16] text-white shadow-[inset_2px_0_0_0_var(--color-primary)]"
+          : "text-secondary-content/85 hover:bg-secondary-content/[0.1] hover:text-white",
       )}
     >
       <IconComponent
-        size={17}
+        size={18}
         className={clsx(
           "flex-shrink-0 transition-colors duration-150",
           isActive
             ? "text-primary"
-            : "text-secondary-content/55 group-hover:text-secondary-content",
+            : "text-secondary-content/75 group-hover:text-white",
         )}
       />
       {!isCollapsed && (
@@ -172,7 +172,7 @@ function SidebarSection({
 
   return (
     <div className="mb-4 last:mb-0">
-      <div className="flex items-center gap-[7px] h-[26px] px-2 text-[11.5px] font-bold uppercase tracking-[0.13em] text-secondary-content/45">
+      <div className="flex items-center gap-[7px] h-[26px] px-2 text-[12px] font-bold uppercase tracking-[0.12em] text-secondary-content/65">
         <span className="w-1.5 h-1.5 rounded-full flex-none bg-primary" />
         <span className="truncate">{t(title)}</span>
       </div>
@@ -266,8 +266,8 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
         className={clsx(
           "fixed inset-y-0 left-0 z-50 transition-all duration-300 ease-in-out md:static md:shadow-none print:hidden shadow-xl",
           "bg-secondary text-secondary-content border-r border-secondary-content/10",
-          isCollapsed ? "md:w-[72px]" : "md:w-[250px]",
-          "w-[250px]",
+          isCollapsed ? "md:w-[72px]" : "md:w-[280px]",
+          "w-[280px]",
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
         )}
       >
@@ -311,10 +311,10 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               )}
               {!isCollapsed && (
                 <span className="flex-1 min-w-0">
-                  <b className="block text-[14.5px] font-semibold leading-tight tracking-[-0.012em] truncate">
+                  <b className="block text-base font-bold leading-tight tracking-[-0.014em] truncate">
                     {activeWorkspace?.name || "Socius ERP"}
                   </b>
-                  <span className="block text-xs text-secondary-content/60 truncate">
+                  <span className="block text-[12px] text-secondary-content/70 truncate">
                     {activeWorkspace?.type === "ORGANIZATION"
                       ? "Espacio de negocio"
                       : "Espacio personal"}
@@ -330,7 +330,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
                 href="/dashboard/pos"
                 onClick={close}
                 className={clsx(
-                  "mt-3 flex items-center gap-2 h-[34px] px-3 rounded-[7px] text-primary-content text-[14.5px] font-semibold tracking-[-0.008em] transition-all",
+                  "mt-3 flex items-center gap-2 h-9 px-3 rounded-[7px] text-primary-content text-[15px] font-bold tracking-[-0.008em] transition-all",
                   "bg-primary hover:bg-[var(--brand-primary-hover)] hover:-translate-y-px active:translate-y-0",
                   "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
                   isCollapsed && "justify-center px-0",
@@ -367,7 +367,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               htmlFor="feedback-drawer"
               title={isCollapsed ? t("common.sidebar.feedback") : undefined}
               className={clsx(
-                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] text-primary bg-primary/15 hover:bg-primary/25 border border-primary/30 transition-colors cursor-pointer group",
+                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-semibold tracking-[0.008em] text-primary bg-primary/15 hover:bg-primary/25 border border-primary/30 transition-colors cursor-pointer group",
                 isCollapsed && "justify-center px-0",
               )}
             >
@@ -388,7 +388,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
               }}
               title={isCollapsed ? t("common.auth.logout") : undefined}
               className={clsx(
-                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] w-full text-secondary-content/70 hover:bg-error/20 hover:text-error transition-colors cursor-pointer border-0 bg-transparent",
+                "flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-semibold tracking-[0.008em] w-full text-secondary-content/85 hover:bg-error/20 hover:text-error transition-colors cursor-pointer border-0 bg-transparent",
                 isCollapsed && "justify-center px-0",
               )}
             >
@@ -407,7 +407,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
             <button
               onClick={toggleCollapse}
               className={clsx(
-                "hidden md:flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-medium tracking-[0.012em] w-full text-secondary-content/70 hover:bg-secondary-content/[0.08] hover:text-secondary-content transition-all cursor-pointer border-0 bg-transparent",
+                "hidden md:flex items-center gap-3 h-9 px-3 rounded-[7px] text-[15px] font-semibold tracking-[0.008em] w-full text-secondary-content/85 hover:bg-secondary-content/[0.08] hover:text-secondary-content transition-all cursor-pointer border-0 bg-transparent",
                 isCollapsed && "justify-center px-0",
               )}
               title={
