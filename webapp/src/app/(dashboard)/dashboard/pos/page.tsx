@@ -1161,6 +1161,15 @@ export default function PosPage() {
             </div>
 
             {/* ítems */}
+            {cart.length > 0 ? (
+              <div className="flex items-center justify-between gap-2 px-2 pb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                <span>Artículo</span>
+                <span className="flex items-center gap-3">
+                  <span>Cant. / Un.</span>
+                  <span className="w-16 text-right">Importe</span>
+                </span>
+              </div>
+            ) : null}
             {cart.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
                 Tocá un producto para agregarlo.
@@ -1344,15 +1353,16 @@ export default function PosPage() {
                   ${totals.taxUSD.toFixed(2)}
                 </span>
               </div>
-              <div className="flex items-end justify-between pt-2 border-t border-[#261a66]/12 dark:border-white/10">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-                    Total
-                  </div>
-                </div>
-                <div className="font-mono text-2xl leading-none tabular-nums text-[#0f0a26] dark:text-slate-50">
+              {/* Total como banda destacada: es el dato que manda en la
+                  pantalla y usa el color estructural, igual que el KPI héroe
+                  del dashboard. */}
+              <div className="mt-2 flex items-end justify-between rounded-md bg-secondary px-3 py-2.5 text-secondary-content">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-secondary-content/70">
+                  Total USD
+                </span>
+                <span className="font-mono text-2xl leading-none tabular-nums">
                   ${totals.totalUSD.toFixed(2)}
-                </div>
+                </span>
               </div>
               {rates && settings?.currencies ? (
                 <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400 text-right">
