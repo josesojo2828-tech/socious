@@ -49,15 +49,10 @@
 @plugin "daisyui/theme" {
   name: "light";
   color-scheme: "light";
-  /* ---- WARM NEUTRAL RAMP (Maison pearl) ----
-   * Same lightness steps as the previous cool grays (96/93/88%), so every
-   * contrast ratio on the app holds; only the hue moves from cool slate to the
-   * warm pearl family the chrome and the brand already use. This is what makes
-   * sidebar, header and content read as ONE material instead of three. */
-  --color-base-100: #f7f4ec;
-  --color-base-200: #efeade;
-  --color-base-300: #ded7c6;
-  --color-base-content: #1a2a46;
+  --color-base-100: oklch(96% 0.007 247.896);
+  --color-base-200: oklch(93% 0.010 252.894);
+  --color-base-300: oklch(88% 0.012 257.417);
+  --color-base-content: oklch(27% 0.041 260.031);
   --color-primary: #b2944a; /* Socius: latón Maison */
   --color-primary-content: #111018;
   --color-secondary: #334155;
