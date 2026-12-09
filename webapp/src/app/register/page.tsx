@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   User,
   Mail,
@@ -26,7 +25,7 @@ import type { User as SessionUser } from "@/types/backend/schema.types";
 import { RegisterFormData, registerSchema } from '@/features/user/schemas/auth.schema';
 import { useTranslation } from "@/context/i18n.context";
 
-import { AuthHeroSlider } from "@/shared/components/molecules/AuthHeroSlider/AuthHeroSlider";
+import { AuthBrandPanel } from "@/shared/components/organisms/AuthBrandPanel/AuthBrandPanel";
 import { SociusBulb } from "@/shared/components/atoms/SociusBulb";
 
 /**
@@ -55,10 +54,13 @@ function requireTranslation(
   return value;
 }
 
+/** Auth field language — indigo hairline, orange focus ring. */
+const FIELD =
+  "h-12 w-full rounded-[4px] border border-secondary/15 bg-white px-4 text-[15px] font-medium text-base-content outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-secondary/35 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-60";
 
-/** Auth field language — Maison navy border, brass focus (not Daisy indigo). */
-const AUTH_INPUT =
-  "w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/80 dark:bg-[#0b0718]/60 px-4 py-3.5 text-[#0f0a26] dark:text-[#e5e8ef] placeholder:text-[#261a66]/35 dark:placeholder:text-[#e5e8ef]/30 focus:border-[#ef5f18] focus:ring-4 focus:ring-[#ef5f18]/15 outline-none transition-all font-medium";
+const FIELD_ERROR = "border-error ring-4 ring-error/15";
+
+const LABEL = "mb-1.5 block text-[13px] font-medium text-base-content/60";
 
 function RegisterFormContent() {
   const searchParams = useSearchParams();
@@ -196,277 +198,348 @@ function RegisterFormContent() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Header text */}
-      <div className="space-y-4 text-center lg:text-left">
-        <Link href="/" className="inline-flex items-center gap-3 group mb-1">
-          <SociusBulb
-            size={52}
-            className="text-[#261a66] dark:text-[#e5e8ef] shrink-0 transition-transform group-hover:scale-105"
-          />
-          <div className="flex flex-col text-left">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#0f0a26] dark:text-[#e5e8ef] leading-none">
-              Socius
-            </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#ef5f18] font-semibold mt-1">
-              ERP
-            </span>
-          </div>
-        </Link>
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ef5f18]">
-          {t('form.title.create_user') || 'Crear cuenta'}
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-[#0f0a26] dark:text-[#e5e8ef]">
-          Empezá tu negocio
-        </h1>
-        <p className="text-sm text-[#261a66]/65 dark:text-[#e5e8ef]/55 font-medium">
-          {t('auth.already_have_account') || '¿Ya tenés una cuenta?'}{' '}
-          <Link href="/login" className="text-[#ef5f18] font-bold hover:underline transition-all inline-flex items-center gap-1">
-            {t('auth.login_link') || 'Iniciar sesión'}
-            <ArrowRight size={14} />
-          </Link>
-        </p>
-      </div>
+    <div className="w-full max-w-[480px]">
+      {/* Lockup compacto */}
+      <Link
+        href="/"
+        className="mb-8 inline-flex items-center gap-2.5 text-secondary transition-opacity hover:opacity-80"
+      >
+        <SociusBulb size={31} className="shrink-0" />
+        <span className="font-display text-[19px] font-semibold">Socius</span>
+      </Link>
 
+      <h1 className="font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.015em] text-base-content">
+        Crear cuenta
+      </h1>
+      <p className="mt-2.5 text-sm leading-relaxed text-base-content/70">
+        Creamos la cuenta a nombre del titular del negocio.
+      </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
         {/* Nombre & Apellido */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reg-first-name" className={LABEL}>
               {t('form.labels.firstName') || 'Nombre'}
             </label>
-            <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-                <User size={18} />
-              </div>
+            <div className="relative">
+              <User
+                size={16}
+                aria-hidden
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+              />
               <input
+                id="reg-first-name"
                 type="text"
+                autoComplete="given-name"
                 {...register('firstName')}
                 placeholder={t('form.placeholders.first_name') || 'Tu nombre'}
-                className={`${AUTH_INPUT} pl-11 ${errors.firstName ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+                className={`${FIELD} pl-11 ${errors.firstName ? FIELD_ERROR : ''}`}
               />
             </div>
-            {errors.firstName && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.firstName.message}</span>}
+            {errors.firstName && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.firstName.message}
+              </span>
+            )}
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+          <div>
+            <label htmlFor="reg-last-name" className={LABEL}>
               {t('form.labels.lastName') || 'Apellido'}
             </label>
-            <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-                <User size={18} />
-              </div>
+            <div className="relative">
+              <User
+                size={16}
+                aria-hidden
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+              />
               <input
+                id="reg-last-name"
                 type="text"
+                autoComplete="family-name"
                 {...register('lastName')}
                 placeholder={t('form.placeholders.last_name') || 'Tu apellido'}
-                className={`${AUTH_INPUT} pl-11 ${errors.lastName ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+                className={`${FIELD} pl-11 ${errors.lastName ? FIELD_ERROR : ''}`}
               />
             </div>
-            {errors.lastName && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.lastName.message}</span>}
+            {errors.lastName && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.lastName.message}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Email */}
-        <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+        <div>
+          <label htmlFor="reg-email" className={LABEL}>
             {t('form.labels.email') || 'Correo electrónico'}
           </label>
-          <div className="relative group">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-              <Mail size={18} />
-            </div>
-              <input
-                type="email"
-                {...register('email')}
-                placeholder={t('form.placeholders.email') || 'correo@ejemplo.com'}
-                className={`${AUTH_INPUT} pl-11 ${errors.email ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
-              />
+          <div className="relative">
+            <Mail
+              size={16}
+              aria-hidden
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+            />
+            <input
+              id="reg-email"
+              type="email"
+              autoComplete="email"
+              {...register('email')}
+              placeholder={t('form.placeholders.email') || 'nombre@empresa.com'}
+              className={`${FIELD} pl-11 ${errors.email ? FIELD_ERROR : ''}`}
+            />
           </div>
-          {errors.email && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.email.message}</span>}
+          {errors.email && (
+            <span className="mt-1 block text-xs font-medium text-error">
+              {errors.email.message}
+            </span>
+          )}
         </div>
 
         {/* Género */}
-        <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+        <div>
+          <label htmlFor="reg-gender" className={LABEL}>
             {t('form.labels.gender') || 'Género'}
           </label>
-          <div className="relative group">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-              <UserCircle size={18} />
-            </div>
+          <div className="relative">
+            <UserCircle
+              size={16}
+              aria-hidden
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+            />
             <select
+              id="reg-gender"
               {...register('gender')}
-              className={`${AUTH_INPUT} pl-11 pr-10 appearance-none ${errors.gender ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+              className={`${FIELD} appearance-none pl-11 pr-10 ${errors.gender ? FIELD_ERROR : ''}`}
             >
-              <option value="">{t('form.placeholders.select_gender') || 'Seleccionar género'}</option>
-              <option value="MALE">{t('form.gender_options.male') || 'Masculino'}</option>
-              <option value="FEMALE">{t('form.gender_options.female') || 'Femenino'}</option>
-              <option value="OTHER">{t('form.gender_options.other') || 'Otro'}</option>
+              <option value="">
+                {t('form.placeholders.select_gender') || 'Seleccionar género'}
+              </option>
+              <option value="MALE">
+                {t('form.gender_options.male') || 'Masculino'}
+              </option>
+              <option value="FEMALE">
+                {t('form.gender_options.female') || 'Femenino'}
+              </option>
+              <option value="OTHER">
+                {t('form.gender_options.other') || 'Otro'}
+              </option>
             </select>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#261a66]/40 dark:text-[#e5e8ef]/40">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary/40">
+              <svg
+                className="h-4 w-4 fill-current"
+                viewBox="0 0 20 20"
+                aria-hidden
+              >
                 <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
               </svg>
-            </div>
+            </span>
           </div>
-          {errors.gender && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.gender.message}</span>}
+          {errors.gender && (
+            <span className="mt-1 block text-xs font-medium text-error">
+              {errors.gender.message}
+            </span>
+          )}
         </div>
 
         {/* Fecha de Nacimiento — S7 (legal-compliance): gate de edad */}
-        <div className="space-y-1.5">
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+        <div>
+          <label htmlFor="reg-birth-date" className={LABEL}>
             {birthDateLabel}
           </label>
           <input
+            id="reg-birth-date"
             type="date"
             {...register('birthDate')}
-            className={`${AUTH_INPUT} ${errors.birthDate ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+            className={`${FIELD} ${errors.birthDate ? FIELD_ERROR : ''}`}
           />
-          {errors.birthDate && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.birthDate.message}</span>}
+          {errors.birthDate && (
+            <span className="mt-1 block text-xs font-medium text-error">
+              {errors.birthDate.message}
+            </span>
+          )}
         </div>
 
         {/* Contraseña & Confirmación */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reg-password" className={LABEL}>
               {t('form.labels.password') || 'Contraseña'}
             </label>
-            <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-                <Lock size={18} />
-              </div>
+            <div className="relative">
+              <Lock
+                size={16}
+                aria-hidden
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+              />
               <input
+                id="reg-password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 {...register('password')}
                 placeholder="••••••••"
-                className={`${AUTH_INPUT} pl-11 pr-12 ${errors.password ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+                className={`${FIELD} pl-11 pr-12 ${errors.password ? FIELD_ERROR : ''}`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 hover:text-[#261a66] transition-colors p-1 dark:text-[#e5e8ef]/40 dark:hover:text-[#e5e8ef]"
+                aria-label={
+                  showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                }
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-secondary/40 transition-colors hover:text-secondary"
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
-            {errors.password && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.password.message}</span>}
+            {errors.password && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.password.message}
+              </span>
+            )}
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#261a66]/60 dark:text-[#e5e8ef]/50 ml-1">
+          <div>
+            <label htmlFor="reg-confirm-password" className={LABEL}>
               {t('form.labels.password_confirm') || 'Confirmar Contraseña'}
             </label>
-            <div className="relative group">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 group-focus-within:text-[#ef5f18] transition-colors dark:text-[#e5e8ef]/40 pointer-events-none">
-                <Lock size={18} />
-              </div>
+            <div className="relative">
+              <Lock
+                size={16}
+                aria-hidden
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+              />
               <input
+                id="reg-confirm-password"
                 type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 {...register('confirmPassword')}
                 placeholder="••••••••"
-                className={`${AUTH_INPUT} pl-11 pr-12 ${errors.confirmPassword ? 'border-[#c63749] ring-4 ring-[#c63749]/15' : ''}`}
+                className={`${FIELD} pl-11 pr-12 ${errors.confirmPassword ? FIELD_ERROR : ''}`}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#261a66]/40 hover:text-[#261a66] transition-colors p-1 dark:text-[#e5e8ef]/40 dark:hover:text-[#e5e8ef]"
+                aria-label={
+                  showConfirmPassword
+                    ? 'Ocultar contraseña'
+                    : 'Mostrar contraseña'
+                }
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-secondary/40 transition-colors hover:text-secondary"
                 tabIndex={-1}
               >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showConfirmPassword ? (
+                  <EyeOff size={16} />
+                ) : (
+                  <Eye size={16} />
+                )}
               </button>
             </div>
-            {errors.confirmPassword && <span className="text-[#c63749] text-xs font-semibold ml-1">{errors.confirmPassword.message}</span>}
+            {errors.confirmPassword && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.confirmPassword.message}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Checkbox Términos y Condiciones */}
-        <div className="pt-2">
-          <label className="flex items-start gap-2.5 cursor-pointer group select-none">
+        {/* Términos y condiciones */}
+        <div className="pt-1">
+          <label
+            htmlFor="reg-terms"
+            className="group flex cursor-pointer select-none items-start gap-2.5"
+          >
             <input
+              id="reg-terms"
               type="checkbox"
               checked={acceptedTerms}
               onChange={(e) => {
                 setAcceptedTerms(e.target.checked);
                 if (e.target.checked) setTermsError(false);
               }}
-              className="w-4 h-4 mt-0.5 rounded border-2 border-[#261a66]/25 dark:border-white/20 focus:ring-[#ef5f18]/25 accent-[#ef5f18] cursor-pointer"
+              className="mt-0.5 h-4 w-4 cursor-pointer rounded-[3px] border-2 border-secondary/25 accent-secondary"
             />
-            <span className="text-xs text-[#261a66]/70 dark:text-[#e5e8ef]/65 leading-relaxed font-medium group-hover:text-[#0f0a26] dark:group-hover:text-[#e5e8ef] transition-colors">
+            <span className="text-xs leading-relaxed text-base-content/70">
               Acepto los{' '}
-              <Link href="/terms" className="text-[#ef5f18] underline font-semibold hover:underline">
+              <Link
+                href="/terms"
+                className="font-medium text-secondary underline underline-offset-2 hover:text-base-content"
+              >
                 Términos de Servicio
               </Link>{' '}
               y la{' '}
-              <Link href="/privacy" className="text-[#ef5f18] underline font-semibold hover:underline">
+              <Link
+                href="/privacy"
+                className="font-medium text-secondary underline underline-offset-2 hover:text-base-content"
+              >
                 Política de Privacidad
               </Link>{' '}
               de Socius.
             </span>
           </label>
           {termsError && (
-            <div className="flex items-center gap-1.5 text-[#c63749] text-xs font-semibold mt-1 ml-1">
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-error">
               <AlertCircle size={14} />
-              <span>Debés aceptar los términos y condiciones para continuar.</span>
+              <span>Debes aceptar los términos y condiciones para continuar.</span>
             </div>
           )}
         </div>
 
-        {/* Submit Button */}
-        <div className="pt-3">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-4 rounded-2xl bg-[#ef5f18] hover:bg-[#ff7a3d] active:scale-[0.99] text-[#0f0a26] font-semibold text-base shadow-[0_10px_26px_-12px_rgba(178,148,74,0.75)] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed group"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 size={20} className="animate-spin" />
-                <span>{t('auth.register_loading') || 'Creando cuenta...'}</span>
-              </>
-            ) : (
-              <>
-                <span>
-                  {trialDays
-                    ? `Crear mi cuenta gratis (${trialDays} días)`
-                    : 'Crear mi cuenta gratis'}
-                </span>
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </>
-            )}
-          </button>
-        </div>
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary text-[15px] font-semibold text-base-content transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 size={18} className="animate-spin" />
+              <span>{t('auth.register_loading') || 'Creando cuenta...'}</span>
+            </>
+          ) : (
+            <>
+              <span>
+                {trialDays
+                  ? `Crear mi cuenta gratis (${trialDays} días)`
+                  : 'Crear mi cuenta gratis'}
+              </span>
+              <ArrowRight size={16} />
+            </>
+          )}
+        </button>
       </form>
+
+      <p className="mt-5 text-sm text-base-content/70">
+        ¿Ya tienes una cuenta?{' '}
+        <Link
+          href="/login"
+          className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
+        >
+          Inicia sesión
+        </Link>
+      </p>
     </div>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#e5e8ef]/50 dark:bg-[#0b0718] text-[#0f0a26] dark:text-[#e5e8ef] font-sans antialiased selection:bg-[#ef5f18] selection:text-[#0f0a26]">
-      {/* Main Content Area */}
-      <div className="flex-1 flex w-full overflow-hidden">
-        {/* Left Panel: Desktop Hero Branding */}
-        <section className="hidden lg:flex lg:w-[45%] xl:w-[42%] relative overflow-hidden border-r border-[#261a66]/10 dark:border-white/10">
-          <AuthHeroSlider />
-        </section>
+    <div className="flex min-h-screen w-full bg-base-200 font-sans text-base-content antialiased selection:bg-primary selection:text-base-content">
+      <AuthBrandPanel />
 
-        {/* Right Panel: Form Container */}
-        <section className="flex-1 flex items-center justify-center p-6 sm:p-10 md:p-16 lg:p-20">
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-12">
-                <Loader2 size={32} className="animate-spin text-[#ef5f18]" />
-              </div>
-            }
-          >
-            <RegisterFormContent />
-          </Suspense>
-        </section>
-      </div>
+      <main className="flex flex-1 items-center justify-center px-6 py-16 sm:px-10">
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-12">
+              <Loader2 size={32} className="animate-spin text-primary" />
+            </div>
+          }
+        >
+          <RegisterFormContent />
+        </Suspense>
+      </main>
     </div>
   );
 }

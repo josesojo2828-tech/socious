@@ -103,14 +103,19 @@ describe('register — guardián de la clave form.labels.birth_date', () => {
 });
 
 /**
- * Los iconos de los campos son absolutos sobre el input (`absolute left-4`).
- * Si el control no reserva ese espacio con `pl-11`, el texto y el placeholder
- * quedan debajo del icono. Login ya lo hacía; el registro era el que no.
+ * Los iconos de los campos son absolutos sobre el input (`absolute left-3.5` /
+ * `left-4`). Si el control no reserva ese espacio con `pl-11`, el texto y el
+ * placeholder quedan debajo del icono. Login ya lo hacía; el registro era el
+ * que no.
+ *
+ * El marcador se busca con regex sobre el offset exacto (`left-4`, `left-3.5`,
+ * …) para que ajustar el padding del icono no haga fallar el test sin que el
+ * invariante se haya roto.
  */
 describe('register — los inputs con icono reservan espacio para el icono', () => {
   it('todo control con icono a la izquierda aplica pl-11', () => {
     const source = readRepoFile('page.tsx');
-    const ICON_WRAPPER = 'absolute left-4 top-1/2 -translate-y-1/2';
+    const ICON_WRAPPER = /absolute left-[\d.]+ top-1\/2 -translate-y-1\/2/g;
     const chunks = source.split(ICON_WRAPPER).slice(1);
 
     expect(chunks.length).toBeGreaterThan(0);
