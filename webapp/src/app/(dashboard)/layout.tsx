@@ -159,10 +159,10 @@ export default function DashboardLayout({
                     <div className="flex flex-col flex-1 min-w-0 md:overflow-hidden">
 
                         {/* A. Header Fijo Superior */}
-                        {/* A. Header fijo: deliberadamente callado. Sin borde ni
-                            superficie propia — se funde con el lienzo para que
-                            el rail indigo sea el que domina. */}
-                        <header className="h-16 bg-base-200 z-30 sticky top-0 flex-shrink-0 print:hidden">
+                        {/* A. Header fijo: superficie propia (blanco sobre el
+                            lienzo gris) con hairline. Se diferencia del
+                            contenido sin competir con el rail indigo. */}
+                        <header className="h-16 bg-base-100 border-b border-base-300 z-30 sticky top-0 flex-shrink-0 print:hidden">
                             <PrivateHeader />
                         </header>
 
