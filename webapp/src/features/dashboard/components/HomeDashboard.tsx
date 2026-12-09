@@ -337,12 +337,19 @@ export default function HomeDashboard() {
     value: string;
     sub: string;
     deltaPct?: number | null;
+    /**
+     * Hero card: painted with the structural indigo like `.sales` in the
+     * reference design. Exactly ONE card per screen carries it — emphasis by
+     * exception, not by repetition.
+     */
+    hero?: boolean;
   }[] = [
     {
       label: "Ventas hoy",
       value: usd(todayUSD),
       sub: `${todayCount} venta${todayCount === 1 ? "" : "s"} · vs ayer`,
       deltaPct,
+      hero: true,
     },
     {
       label: "Cuentas por cobrar",
@@ -422,19 +429,41 @@ export default function HomeDashboard() {
           return (
             <div
               key={kpi.label}
-              className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
+              className={
+                kpi.hero
+                  ? "rounded-xl border border-transparent bg-secondary p-5 text-secondary-content"
+                  : "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
+              }
             >
-              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
+              <p
+                className={
+                  kpi.hero
+                    ? "font-mono text-[10px] tracking-[0.18em] uppercase text-secondary-content/70"
+                    : "font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400"
+                }
+              >
                 {kpi.label}
               </p>
               <div className="mt-4 flex items-end justify-between gap-2">
-                <span className="font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50">
+                <span
+                  className={
+                    kpi.hero
+                      ? "font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum text-secondary-content"
+                      : "font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50"
+                  }
+                >
                   {kpi.value}
                 </span>
                 {showDelta ? (
                   <span
                     className={`font-mono text-[12px] tnum mb-1 flex items-center gap-0.5 ${
-                      up ? "text-[#128454]" : "text-[#c63749]"
+                      kpi.hero
+                        ? up
+                          ? "text-emerald-300"
+                          : "text-rose-300"
+                        : up
+                          ? "text-[#128454]"
+                          : "text-[#c63749]"
                     }`}
                   >
                     {up ? (
@@ -447,7 +476,13 @@ export default function HomeDashboard() {
                   </span>
                 ) : null}
               </div>
-              <p className="mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400">
+              <p
+                className={
+                  kpi.hero
+                    ? "mt-2 text-xs text-secondary-content/75"
+                    : "mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400"
+                }
+              >
                 {kpi.sub}
               </p>
             </div>
