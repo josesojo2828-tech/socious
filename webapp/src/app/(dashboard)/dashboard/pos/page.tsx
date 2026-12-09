@@ -464,6 +464,19 @@ export default function PosPage() {
     );
   }, [products, query]);
 
+  /**
+   * Units already in the cart per product, across presentations. The catalog
+   * card shows it so the cashier sees what is already loaded without reading
+   * the ticket.
+   */
+  const qtyByProduct = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const line of cart) {
+      map.set(line.productId, (map.get(line.productId) ?? 0) + line.quantity);
+    }
+    return map;
+  }, [cart]);
+
   const handleMethodChange = (code: string) => {
     setMethodCode(code);
     const method = methods.find((option) => option.code === code);
@@ -1070,8 +1083,15 @@ export default function PosPage() {
                         {product.name}
                       </p>
                     </div>
-                    <div className="font-mono text-[13px] tabular-nums text-[#0f0a26] dark:text-slate-100 whitespace-nowrap">
-                      ${Number(product.salePriceUSD).toFixed(2)}
+                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                      {(qtyByProduct.get(product.id) ?? 0) > 0 ? (
+                        <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-secondary-content">
+                          ×{qtyByProduct.get(product.id)}
+                        </span>
+                      ) : null}
+                      <span className="font-mono text-[13px] tabular-nums text-[#0f0a26] dark:text-slate-100">
+                        ${Number(product.salePriceUSD).toFixed(2)}
+                      </span>
                     </div>
                   </div>
                 </button>
