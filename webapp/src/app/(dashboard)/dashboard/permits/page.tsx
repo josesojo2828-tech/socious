@@ -149,7 +149,7 @@ export default function PermitsPage() {
         )}
       </div>
 
-      <div className="bg-base-100 p-4 rounded-xl border border-base-300 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-base-100 p-3 rounded-md border border-base-300 flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-2.5 text-base-content/50" size={18} />
           <input

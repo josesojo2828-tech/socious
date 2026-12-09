@@ -21,6 +21,7 @@ import {
   otherActiveGrantChips,
 } from "@/features/organizations/lib/branches-grant";
 import type { AdminOrganization } from "@/features/organizations/types/organization-admin.type";
+import { QueryBar, QuerySearch } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 /** Local pattern shared by every CRUD screen: surface the backend message. */
 function apiMessage(error: unknown, fallback: string): string {
@@ -182,15 +183,14 @@ export default function AdminOrganizationsPage() {
         description="Habilita o deshabilita el módulo de sucursales (BRANCHES) por organización."
       />
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-        <input
+      <QueryBar>
+        <QuerySearch
+          className="max-w-sm"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
           placeholder="Buscar por nombre o slug…"
-          className={`pl-9 pr-3 py-2 ${INPUT}`}
         />
-      </div>
+      </QueryBar>
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>

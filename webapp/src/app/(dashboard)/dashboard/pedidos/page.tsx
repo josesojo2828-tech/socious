@@ -265,7 +265,7 @@ export default function OrdersPage() {
         </div>
       </header>
 
-      <div className={`rounded-2xl p-4 ${GLASS}`}>
+      <div className="rounded-md border border-base-300 bg-base-100 p-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className={LABEL_SM}>Tipo de entrega</span>
