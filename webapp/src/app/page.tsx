@@ -429,11 +429,31 @@ export default function LandingPage() {
               USD 42.00
             </p>
 
-            <dl className="mt-3 space-y-1 border-t border-dashed border-base-300 pt-3 text-[12px]">
-              <div className="flex justify-between">
-                <dt className="text-base-content/60">Tasa guardada</dt>
-                <dd className="font-mono tabular-nums">36.50 Bs/USD</dd>
-              </div>
+            {/* Tasas del día: las dos que usa el comprobante, con la de USDT
+                marcada como aproximada porque el cambio de USDT a bolívares
+                se mueve aparte del dólar oficial. */}
+            <div className="mt-3 rounded-[4px] border border-base-300 bg-base-200/60 px-3 py-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/50">
+                Tasas del día
+              </p>
+              <dl className="mt-1.5 space-y-1 text-[12px]">
+                <div className="flex justify-between">
+                  <dt className="text-base-content/70">Dólar → bolívares</dt>
+                  <dd className="font-mono tabular-nums">36.50 Bs/USD</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-base-content/70">
+                    USDT → bolívares{" "}
+                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-base-content/45">
+                      aprox.
+                    </span>
+                  </dt>
+                  <dd className="font-mono tabular-nums">38.20 Bs/USDT</dd>
+                </div>
+              </dl>
+            </div>
+
+            <dl className="mt-3 space-y-1 text-[12px]">
               <div className="flex justify-between">
                 <dt className="text-base-content/60">
                   Equivalente en bolívares
@@ -445,7 +465,7 @@ export default function LandingPage() {
             <dl className="mt-3 space-y-1 border-t border-base-300 pt-3 text-[12px]">
               <div className="flex justify-between">
                 <dt className="text-base-content/80">Efectivo USD</dt>
-                <dd className="font-mono tabular-nums">15.00</dd>
+                <dd className="font-mono tabular-nums">USD 15.00</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-base-content/80">
@@ -455,7 +475,7 @@ export default function LandingPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-base-content/80">USDT</dt>
-                <dd className="font-mono tabular-nums">9.00</dd>
+                <dd className="font-mono tabular-nums">≈ 9.00 USDT</dd>
               </div>
             </dl>
 
@@ -467,8 +487,9 @@ export default function LandingPage() {
                 USD 42.00
               </span>
             </div>
-            <p className="mt-2 text-[10px] text-base-content/45">
-              Tasa ilustrativa de 36.50 Bs/USD.
+            <p className="mt-2 text-[10px] leading-relaxed text-base-content/45">
+              Tasas ilustrativas. El monto en USDT es un aproximado: se calcula
+              con la tasa del día y puede variar al momento del cobro.
             </p>
           </div>
         </div>
