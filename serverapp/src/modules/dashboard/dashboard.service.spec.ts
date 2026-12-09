@@ -377,7 +377,7 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     );
 
     expect(links).toContain('/dashboard/pos');
-    expect(links).toContain('/dashboard/configuracion');
+    expect(links).not.toContain('/dashboard/configuracion');
     expect(links).not.toContain('/dashboard/pedidos');
     expect(links).not.toContain('/dashboard/rutas');
     expect(links).not.toContain('/mi-tienda');
@@ -422,17 +422,22 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     }
   });
 
-  it("always offers the tenant settings entry (S4 del port)", async () => {
-    const links = linksOf(
-      await makeService().getSidebarSections({
-        id: 'u1',
-        permits: BASE_PERMITS,
-        modules: [],
-        organizationId: 'org-1',
-      }),
-    );
+  it("keeps settings out of the rail", async () => {
+    // Configuración se movió al dropdown del perfil en el header: son ajustes
+    // de cuenta/negocio, no navegación diaria del rail.
+    const sections = await makeService().getSidebarSections({
+      id: 'u1',
+      permits: BASE_PERMITS,
+      modules: [],
+      organizationId: 'org-1',
+    });
 
-    expect(links).toContain('/dashboard/configuracion');
+    const links = linksOf(sections);
+    expect(links).not.toContain('/dashboard/configuracion');
+    expect(links).not.toContain('/dashboard/configuracion?tab=organization');
+    expect(
+      sections.find((section) => section.title === 'Configuración'),
+    ).toBeUndefined();
   });
 
   it("shows the delivery routes entry only when the tenant enabled the check (S8)", async () => {
@@ -475,7 +480,6 @@ describe("DashboardService — entitlement-driven sidebar", () => {
         "Ventas",
         "Pedidos",
         "Productos",
-        "Negocio",
       ]),
     );
   });

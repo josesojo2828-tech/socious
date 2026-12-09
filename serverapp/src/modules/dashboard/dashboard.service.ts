@@ -319,34 +319,9 @@ export class DashboardService {
           });
         }
 
-        // 5c. Configuración del negocio y organización: los checks viven en
-        // /dashboard/configuracion y se leen con GET /api/settings.
-        const configItems = [
-          {
-            title: "Negocio",
-            icon: "settings",
-            link: "/dashboard/configuracion",
-          },
-        ];
-
-        if (
-          permits.includes("INSTITUTIONAL_FOOD_ACCESS") ||
-          hasModule("INSTITUTIONAL_FOOD") ||
-          permits.includes("ORGANIZATION_ACCESS") ||
-          permits.includes(this.permitRepository.PERMIT_DASHBOARD)
-        ) {
-          configItems.push({
-            title: "Organización",
-            icon: "building",
-            link: "/dashboard/configuracion?tab=organization",
-          });
-        }
-
-        sections.push({
-          title: "Configuración",
-          icon: "settings",
-          items: configItems,
-        });
+        // 5c. Configuración vive en el dropdown del perfil (header), no en el
+        // rail: son ajustes de cuenta/negocio, no navegación diaria. Los links
+        // son `/dashboard/configuracion` y `?tab=organization`.
       }
     }
 
