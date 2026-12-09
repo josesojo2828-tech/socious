@@ -12,7 +12,6 @@ import { DynamicFilter } from "./DynamicFilter";
 import { Pagination } from "../../molecules/Pagination";
 import { Button } from "../../atoms/Button";
 import { Plus } from "lucide-react";
-import { Text } from "../../atoms/Text";
 
 export function GenerateCrud<T>({
     path,
@@ -109,23 +108,36 @@ export function GenerateCrud<T>({
         extraActions ? extraActions(item, openModal, Reload) : null;
 
     return (
-        <section className="mt-2 w-full overflow-hidden rounded-md border border-base-300 bg-base-100">
-            {/* Header: title and primary action on one administrative strip */}
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
-                {displayTitle && (
-                    <Text variant="h2" className="text-base-content text-base sm:text-lg font-semibold tracking-tight">
-                        {t(displayTitle)}
-                    </Text>
-                )}
-                <Button onClick={HandleCreate} variant="primary" size="sm" className="shrink-0">
-                    <Plus size={16} />
-                    {t('dashboard.entities.common.create')}
-                </Button>
+        <div className="mt-2 w-full">
+            {/* Page header — fuera de la card, como `.ph` en el diseño de
+                referencia: título + total a la izquierda, acción a la derecha. */}
+            <header className="flex min-h-14 flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-baseline gap-2.5">
+                    {displayTitle && (
+                        <h1 className="truncate font-display text-[30px] font-semibold leading-none tracking-[-0.02em] text-base-content">
+                            {t(displayTitle)}
+                        </h1>
+                    )}
+                    <span className="whitespace-nowrap font-mono text-[13px] text-base-content/55">
+                        {page.total} en total
+                    </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                    <Button
+                        onClick={HandleCreate}
+                        variant="primary"
+                        size="sm"
+                        className="h-10 gap-1.5 rounded-[6px] px-3.5 text-sm font-semibold"
+                    >
+                        <Plus size={16} />
+                        {t('dashboard.entities.common.create')}
+                    </Button>
+                </div>
             </header>
 
             {/* Tab bar — underline tabs, only when the consumer declares them */}
             {tabs && tabs.length > 0 && (
-                <div className="flex items-center gap-1 border-b border-base-300 bg-base-200/30 px-4">
+                <div className="mt-4 flex items-center gap-1 border-b border-base-300">
                     {tabs.map((tab, idx) => (
                         <button
                             key={idx}
@@ -142,9 +154,9 @@ export function GenerateCrud<T>({
                 </div>
             )}
 
-            {/* Filter toolbar: filters left, cleared state right */}
+            {/* Query bar — su propia card, como `.qbar` */}
             {filterConfig?.fields?.length ? (
-                <div className="border-b border-base-300 bg-base-200/30 px-4 py-3">
+                <div className="mt-4 rounded-md border border-base-300 bg-base-100 p-3">
                     <DynamicFilter
                         config={filterConfig}
                         currentFilters={currentFilters}
@@ -153,40 +165,45 @@ export function GenerateCrud<T>({
                 </div>
             ) : null}
 
-            {/* Table — full bleed so the grid owns its own edges */}
-            <DynamicTable
-                tableDef={{
-                    columns: column,
-                    limit: page.limit,
-                    list,
-                    title,
-                    total: page.totalPages,
-                    currentPage: page.current
-                }}
-                actions={actions}
-                isLoading={isLoading}
-                renderCell={renderCell}
-                handleChangePage={HandleChangePage}
-                handleNext={HandleNext}
-                handlePrev={HandlePrev}
-                handleAction={HandleAction}
-                handleSearch={HandleSearch}
-                handleCreate={HandleCreate}
-                extraActions={renderExtraActions}
-            />
+            {/* Table card — la grilla y su paginación viven en una sola card */}
+            <div className="mt-3 overflow-hidden rounded-md border border-base-300 bg-base-100">
+                <DynamicTable
+                    tableDef={{
+                        columns: column,
+                        limit: page.limit,
+                        list,
+                        title,
+                        total: page.totalPages,
+                        currentPage: page.current
+                    }}
+                    actions={actions}
+                    isLoading={isLoading}
+                    renderCell={renderCell}
+                    handleChangePage={HandleChangePage}
+                    handleNext={HandleNext}
+                    handlePrev={HandlePrev}
+                    handleAction={HandleAction}
+                    handleSearch={HandleSearch}
+                    handleCreate={HandleCreate}
+                    extraActions={renderExtraActions}
+                />
 
-            {/* Bottom Pagination */}
-            {page.totalPages > 1 && (
-                <div className="flex justify-end border-t border-base-300 px-4 py-2">
-                    <Pagination
-                        currentPage={page.current}
-                        totalPages={page.totalPages}
-                        handleChangePage={HandleChangePage}
-                        handleNext={HandleNext}
-                        handlePrev={HandlePrev}
-                    />
-                </div>
-            )}
-        </section>
+                {/* Footer de paginación — 48px, como `.tbl-foot` */}
+                {page.totalPages > 1 && (
+                    <div className="flex h-12 items-center justify-between border-t border-base-300 px-3.5">
+                        <span className="font-mono text-[12px] text-base-content/55">
+                            {page.total} registro{page.total === 1 ? "" : "s"}
+                        </span>
+                        <Pagination
+                            currentPage={page.current}
+                            totalPages={page.totalPages}
+                            handleChangePage={HandleChangePage}
+                            handleNext={HandleNext}
+                            handlePrev={HandlePrev}
+                        />
+                    </div>
+                )}
+            </div>
+        </div>
     )
 }

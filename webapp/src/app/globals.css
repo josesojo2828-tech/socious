@@ -125,7 +125,10 @@
   --brand-primary-hover: #ff7a3d;
   --brand-primary-soft: #c24a10;
   --brand-primary-on-dark: #ffb594;
-  --brand-primary-contrast: #ffffff;
+  /* Ink, not white: white on #EF5F18 is 3.3:1 and fails AA. This is exactly
+   * what `deriveReadableText()` returns for the accent, so the static default
+   * and the per-tenant derivation now agree. */
+  --brand-primary-contrast: #0f0a26;
   --brand-accent: #261a66;
   --brand-accent-hover: #33237f;
   --brand-accent-contrast: #e5e8ef;

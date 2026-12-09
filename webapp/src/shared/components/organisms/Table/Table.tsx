@@ -15,7 +15,7 @@ const isNumeric = (formatter?: string) =>
   formatter ? NUMERIC_FORMATTERS.has(formatter) : false;
 
 const HEADER_CELL =
-  'whitespace-nowrap px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-base-content/55';
+  'h-9 px-3.5 text-left font-mono text-[12px] font-medium uppercase tracking-[0.07em] text-base-content/55';
 
 export const Table = <T,>({
   data,
@@ -27,19 +27,19 @@ export const Table = <T,>({
   extraActions,
   openModal,
   compact = false,
-  zebra = true,
+  zebra = false,
   stickyHeader = false,
 }: TableProps<T>) => {
   const { t } = useTranslation();
 
-  const cellPadding = compact ? 'px-3 py-1.5' : 'px-3 py-2.5';
+  const cellPadding = compact ? 'px-3.5 py-1.5' : 'px-3.5 py-2.5';
 
   return (
     <div className={cn('table-scroll-container w-full overflow-x-auto bg-base-100', className)}>
-      <table className="w-full min-w-[640px] text-left text-sm">
+      <table className="w-full min-w-[720px] text-left">
         <thead
           className={cn(
-            'border-b border-base-300 bg-base-200/60',
+            'border-b border-base-300 bg-base-100',
             stickyHeader && 'sticky top-0 z-10',
           )}
         >
@@ -64,21 +64,18 @@ export const Table = <T,>({
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-base-300/70">
-          {data.map((entity, rowIndex) => (
+        <tbody>
+          {data.map((entity) => (
             <tr
               key={`row-${(entity as unknown as TableRow).id}`}
-              className={cn(
-                'transition-colors hover:bg-primary/[0.04]',
-                zebra && rowIndex % 2 === 1 && 'bg-base-200/25',
-              )}
+              className="border-b border-base-300/70 transition-colors last:border-b-0 hover:bg-secondary/[0.02]"
             >
               {columns.map((col) => (
                 <td
                   key={`${(entity as unknown as TableRow).id}-${col.field}-${col.formatter || 'default'}`}
                   className={cn(
                     cellPadding,
-                    'align-middle text-base-content',
+                    'align-middle text-[13px] leading-snug text-base-content',
                     col.className,
                     isNumeric(col.formatter) && 'text-right tabular-nums',
                   )}

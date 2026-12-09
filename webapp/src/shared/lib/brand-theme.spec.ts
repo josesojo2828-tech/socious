@@ -140,7 +140,9 @@ describe("globals.css brand defaults", () => {
     "brand-primary-hover": "#ff7a3d",
     "brand-primary-soft": "#c24a10",
     "brand-primary-on-dark": "#ffb594",
-    "brand-primary-contrast": "#ffffff",
+    // Ink: white on the orange accent is 3.3:1 and fails AA. Must match what
+    // `deriveReadableText()` returns for #ef5f18.
+    "brand-primary-contrast": "#0f0a26",
     "brand-accent": "#261a66",
     "brand-accent-hover": "#33237f",
     "brand-accent-contrast": "#e5e8ef",

@@ -17,7 +17,7 @@ interface Props {
  * and focus treatment. Alignment comes from the bar, not from each field.
  */
 const CONTROL =
-    'h-9 w-full rounded-md border border-base-300 bg-base-100 px-3 text-sm text-base-content outline-none transition-colors placeholder:text-base-content/40 hover:border-base-content/25 focus:border-primary focus:ring-2 focus:ring-primary/15';
+    'h-9 w-full rounded-[4px] border border-secondary/15 bg-white px-3 text-sm text-base-content outline-none transition-[border-color,box-shadow] placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/15';
 
 const LABEL = 'text-[11px] font-semibold uppercase tracking-wider text-base-content/50';
 
@@ -90,7 +90,7 @@ export const DynamicFilter = ({ config, currentFilters, onFilter }: Props) => {
                         className={`flex flex-col gap-1 ${
                             field.type === 'search'
                                 ? 'min-w-0 flex-1 basis-64'
-                                : 'w-full shrink-0 sm:w-44'
+                                : 'w-full shrink-0 sm:w-[220px]'
                         }`}
                     >
                         {field.label && (
