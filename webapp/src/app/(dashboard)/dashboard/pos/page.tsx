@@ -18,7 +18,7 @@ import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { useModalStore } from "@/shared/store/ui/useModalStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
-import { CTA_BRASS, GLASS } from "@/shared/lib/maison-style";
+import { GLASS } from "@/shared/lib/maison-style";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
@@ -1589,7 +1589,7 @@ export default function PosPage() {
               ) : null}
 
               {mode !== "order" ? (
-                <label className="block text-xs text-slate-500 dark:text-slate-400">
+                <label className="block text-[12px] font-medium text-base-content/60">
                   <span className="flex items-center gap-1.5">
                     Medio de cobro
                     {methodCode === "CASHEA" ? <CasheaLogo size="sm" /> : null}
@@ -1597,7 +1597,7 @@ export default function PosPage() {
                   <select
                     value={methodCode}
                     onChange={(event) => handleMethodChange(event.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                    className="mt-1 h-9 w-full rounded-[4px] border border-secondary/15 bg-white px-2.5 text-sm text-base-content outline-none transition-[border-color,box-shadow] placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/15"
                   >
                     {methods.map((method) => (
                       <option key={method.code} value={method.code}>
@@ -1611,8 +1611,8 @@ export default function PosPage() {
               {mode !== "order" &&
               currentMethodDetail &&
               methodCode !== "CASHEA" ? (
-                <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-xs dark:border-indigo-900/50 dark:bg-indigo-950/30">
-                  <p className="font-semibold text-[11px] uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <div className="rounded-[4px] border border-secondary/20 bg-secondary/[0.06] p-3 text-xs">
+                  <p className="font-semibold text-[11px] uppercase tracking-wider text-secondary dark:text-secondary-content/80">
                     Datos para el cobro (
                     {methods.find((m) => m.code === methodCode)?.label ||
                       methodCode}
@@ -1825,9 +1825,9 @@ export default function PosPage() {
                 </div>
               ) : (
                 <div className={mode !== "now" ? "hidden" : ""}>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400">
+                  <label className="block text-[12px] font-medium text-base-content/60">
                     Monto cobrado
-                    <span className="ml-1 font-semibold text-[#ef5f18]">
+                    <span className="ml-1 font-semibold text-primary">
                       ({currency})
                     </span>
                     <DecimalInput
@@ -1835,7 +1835,7 @@ export default function PosPage() {
                       allowEmpty
                       value={amount}
                       onValueChange={setAmount}
-                      className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-lg tabular-nums"
+                      className="mt-1 !h-10 w-full rounded-[4px] border border-secondary/15 bg-white px-2.5 font-mono text-lg tabular-nums text-base-content outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-primary/15"
                     />
                     <AmountEquivalents
                       amount={Number(amount)}
@@ -1847,14 +1847,14 @@ export default function PosPage() {
                 </div>
               )}
 
-              <label className="block text-xs text-slate-500 dark:text-slate-400">
+              <label className="block text-[12px] font-medium text-base-content/60">
                 Notas (opcional)
                 <input
                   type="text"
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
                   placeholder="Referencia, aclaración…"
-                  className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm"
+                  className="mt-1 h-9 w-full rounded-[4px] border border-secondary/15 bg-white px-2.5 text-sm text-base-content outline-none transition-[border-color,box-shadow] placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </label>
 
@@ -1866,7 +1866,7 @@ export default function PosPage() {
                   creditRequiresClient(mode, clientId)
                 }
                 onClick={() => void handleSubmit()}
-                className={`w-full h-14 text-sm ${CTA_BRASS}`}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary text-[15px] font-semibold text-base-content transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
