@@ -30,6 +30,7 @@ import {
   PURCHASE_STATUS_LABELS,
 } from "@/features/purchases/lib/purchase-form";
 import { buildListParams } from "@/features/purchases/lib/purchase-list";
+import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
@@ -161,7 +162,7 @@ export default function PurchasesPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <PageHeader
         eyebrow={
           <>
@@ -213,6 +214,15 @@ export default function PurchasesPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-md border border-base-300 bg-base-100 p-3">
+        <div className="w-full">
+          <QueryStatsRow
+            stats={[
+              { value: rows.length, label: "en esta página" },
+              { value: total, label: "en total" },
+              { value: openRows.length, label: "sin cancelar" },
+            ]}
+          />
+        </div>
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input

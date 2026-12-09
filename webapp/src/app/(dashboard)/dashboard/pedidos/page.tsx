@@ -20,11 +20,9 @@ import {
   CARD_HEADER,
   CTA_BRASS,
   CTA_NAVY,
-  EYEBROW,
   GLASS,
   INPUT,
   LABEL_SM,
-  PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
@@ -43,6 +41,8 @@ import {
   ORDER_STATUS_LABELS,
 } from "@/features/orders/lib/order-actions";
 import { ShippingEndpoints } from "@/features/shipping/services/shipping.endpoints";
+import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
+import { PageHeader } from "@/shared/components/organisms/PageShell";
 
 interface Paged<T> {
   list: T[];
@@ -242,10 +242,10 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
+    <div className="px-4 py-6 space-y-6">
+      <PageHeader
+        eyebrow={
+          <>
             <span className="truncate max-w-[180px]">
               {activeWorkspace?.name ?? "Socius ERP"}
             </span>
@@ -257,15 +257,20 @@ export default function OrdersPage() {
                 ? ORDER_STATUS_LABELS[statusFilter as OrderStatus] ?? "Todos"
                 : "Todos"}
             </span>
-          </div>
-          <h1 className={PAGE_TITLE}>Bandeja de pedidos</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {total} pedido(s) · confirmá, coordiná y despachá desde acá.
-          </p>
-        </div>
-      </header>
+          </>
+        }
+        title="Bandeja de pedidos"
+        meta={<>{total} en total</>}
+        description="Confirmá, coordiná y despachá desde acá."
+      />
 
       <div className="rounded-md border border-base-300 bg-base-100 p-3">
+        <QueryStatsRow
+          stats={[
+            { value: rows.length, label: "en esta página" },
+            { value: total, label: "en total" },
+          ]}
+        />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className={LABEL_SM}>Tipo de entrega</span>

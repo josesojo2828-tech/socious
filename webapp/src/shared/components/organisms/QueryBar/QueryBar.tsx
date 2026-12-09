@@ -8,6 +8,32 @@ export interface QueryStat {
 }
 
 /**
+ * Metadata row of a query bar: mono value at full ink, muted label, hairline
+ * separators. Exported so a screen that still owns its container can render
+ * the same row without duplicating the markup.
+ */
+export function QueryStatsRow({ stats }: { stats: QueryStat[] }) {
+  if (!stats.length) return null;
+  return (
+    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-base-content/60">
+      {stats.map((stat, index) => (
+        <Fragment key={stat.label}>
+          {index > 0 ? (
+            <span aria-hidden className="h-3 w-px shrink-0 bg-base-content/15" />
+          ) : null}
+          <span className="inline-flex items-baseline gap-1.5">
+            <b className="font-mono text-[13px] font-semibold text-base-content">
+              {stat.value}
+            </b>
+            <span>{stat.label}</span>
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Query bar of a CRUD list, taken from the reference `Productos — tabla de
  * trabajo` screen: its own white card, 12px padding, 36px controls, separate
  * from the table card so the two read as different concerns.
@@ -33,26 +59,7 @@ export function QueryBar({
         className,
       )}
     >
-      {stats && stats.length > 0 ? (
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-base-content/60">
-          {stats.map((stat, index) => (
-            <Fragment key={stat.label}>
-              {index > 0 ? (
-                <span
-                  aria-hidden
-                  className="h-3 w-px shrink-0 bg-base-content/15"
-                />
-              ) : null}
-              <span className="inline-flex items-baseline gap-1.5">
-                <b className="font-mono text-[13px] font-semibold text-base-content">
-                  {stat.value}
-                </b>
-                <span>{stat.label}</span>
-              </span>
-            </Fragment>
-          ))}
-        </div>
-      ) : null}
+      {stats ? <QueryStatsRow stats={stats} /> : null}
       {children}
     </div>
   );

@@ -164,7 +164,7 @@ export default function OffersPage() {
 
   if (!allowed) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div className="px-4 py-6 space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <div className={EYEBROW}>
@@ -181,7 +181,7 @@ export default function OffersPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className={EYEBROW}>
@@ -241,7 +241,12 @@ export default function OffersPage() {
         </div>
       </div>
 
-      <QueryBar>
+      <QueryBar
+        stats={[
+          { value: rows.length, label: "en esta página" },
+          { value: total, label: "en total" },
+        ]}
+      >
         <QuerySearch
           className="max-w-sm"
           value={searchInput}

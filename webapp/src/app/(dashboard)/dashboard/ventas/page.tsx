@@ -37,6 +37,7 @@ import {
   monthLabel,
   paymentStatusLabel,
 } from "@/features/sales/lib/sales-list";
+import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
@@ -180,7 +181,7 @@ export default function SalesPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <PageHeader
         eyebrow={
           <>
@@ -251,6 +252,12 @@ export default function SalesPage() {
       </div>
 
       <div className="rounded-md border border-base-300 bg-base-100 p-3">
+        <QueryStatsRow
+          stats={[
+            { value: rows.length, label: "en esta página" },
+            { value: total, label: "en total" },
+          ]}
+        />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className={LABEL_SM}>Buscar</span>

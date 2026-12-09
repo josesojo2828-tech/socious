@@ -142,7 +142,7 @@ export default function ServiciosPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className={EYEBROW}>
@@ -164,7 +164,12 @@ export default function ServiciosPage() {
         </button>
       </header>
 
-      <QueryBar>
+      <QueryBar
+        stats={[
+          { value: filtered.length, label: "en esta vista" },
+          { value: rows.length, label: "en total" },
+        ]}
+      >
         <QuerySearch
           className="max-w-sm"
           value={query}

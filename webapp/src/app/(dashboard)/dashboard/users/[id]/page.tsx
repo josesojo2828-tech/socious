@@ -202,7 +202,7 @@ export default function UserDetailPage() {
   const name = user.fullName || `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       {/* Back button */}
       <InternalLink
         href="/dashboard/users"

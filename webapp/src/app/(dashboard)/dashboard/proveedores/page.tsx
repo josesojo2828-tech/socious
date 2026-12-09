@@ -105,7 +105,7 @@ export default function SuppliersPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       {/* ===== Encabezado estilo mockup: eyebrow + título + CTA ===== */}
       <PageHeader
         eyebrow={
@@ -163,7 +163,12 @@ export default function SuppliersPage() {
       </div>
 
       {/* ===== Búsqueda ===== */}
-      <QueryBar>
+      <QueryBar
+        stats={[
+          { value: rows.length, label: "en esta página" },
+          { value: total, label: "en total" },
+        ]}
+      >
         <QuerySearch
           value={searchInput}
           onChange={setSearchInput}

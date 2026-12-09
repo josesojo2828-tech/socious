@@ -145,7 +145,7 @@ export default function AdminOrganizationsPage() {
   // remains the real authority.
   if (!isGlobalRole) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div className="px-4 py-6 space-y-6">
         <PageHeader
           eyebrow={
             <>
@@ -170,7 +170,7 @@ export default function AdminOrganizationsPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="px-4 py-6 space-y-6">
       <PageHeader
         eyebrow={
           <>
