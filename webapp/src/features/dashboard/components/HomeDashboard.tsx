@@ -401,10 +401,10 @@ export default function HomeDashboard() {
               <Link
                 key={href}
                 href={href}
-                className="group inline-flex items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 py-1.5 text-[13px] font-medium text-base-content transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+                className="group inline-flex items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 py-1.5 text-[13px] font-medium text-base-content transition-colors hover:border-secondary hover:bg-secondary hover:text-secondary-content focus-visible:outline-2 focus-visible:outline-secondary focus-visible:-outline-offset-2"
               >
                 <Icon
-                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  className="h-3.5 w-3.5 shrink-0 text-primary transition-colors group-hover:text-secondary-content"
                   strokeWidth={1.9}
                 />
                 <span className="underline-offset-4 group-hover:underline">
