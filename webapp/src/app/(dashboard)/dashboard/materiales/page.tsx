@@ -22,6 +22,7 @@ import { ProductEndpoints } from "@/features/products/services/products.endpoint
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 import { MaterialFormModal } from "@/features/products/components/MaterialFormModal";
 import type { RawMaterialRow } from "@/features/products/types/product.type";
+import { QueryBar, QuerySearch } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 /**
  * Materiales (S6): listado de materias primas y alta en modal. El form de
@@ -162,18 +163,17 @@ export default function MaterialesPage() {
         </button>
       </header>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-        <input
+      <QueryBar>
+        <QuerySearch
+          className="max-w-sm"
           value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
+          onChange={(value) => {
+            setQuery(value);
             setPage(1);
           }}
           placeholder="Buscar por nombre o SKU…"
-          className={`pl-9 pr-3 py-2 ${INPUT}`}
         />
-      </div>
+      </QueryBar>
 
       <div className={`rounded-2xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>

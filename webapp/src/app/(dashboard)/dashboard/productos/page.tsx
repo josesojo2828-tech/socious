@@ -50,6 +50,7 @@ import {
 import { buildListParams } from "@/features/products/lib/product-list";
 import { summarizeProducts } from "@/features/products/lib/product-summary";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
+import { QueryBar, QuerySearch } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
@@ -349,33 +350,31 @@ export default function ProductsPage() {
         ))}
       </div>
 
-      <div className={`flex flex-wrap items-center gap-3 rounded-2xl p-4 ${GLASS}`}>
-        <div className="flex items-center gap-2 rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-2 py-1.5">
-          <Search className="h-4 w-4 text-slate-400" />
-          <input
-            type="search"
+      <QueryBar>
+        <div className="flex flex-wrap items-center gap-3">
+          <QuerySearch
+            className="max-w-[420px]"
             value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
+            onChange={setSearchInput}
             placeholder="Nombre, SKU o código"
-            className="w-56 bg-transparent text-sm outline-none"
           />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value);
-            setPage(1);
-          }}
-          className={`w-auto ${INPUT}`}
-        >
+          <select
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+            className={`w-[220px] ${INPUT}`}
+          >
           <option value="">Todos los estados</option>
-          {PRODUCT_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
+            {PRODUCT_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </QueryBar>
 
       <div className={CARD}>
         <div className="overflow-x-auto">

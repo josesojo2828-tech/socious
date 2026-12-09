@@ -25,6 +25,7 @@ import {
   sumPendingBalance,
 } from "@/features/suppliers/lib/supplier-list";
 import type { Supplier } from "@/features/suppliers/types/supplier.type";
+import { QueryBar, QuerySearch } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
@@ -161,16 +162,13 @@ export default function SuppliersPage() {
       </div>
 
       {/* ===== Búsqueda ===== */}
-      <div className={`flex items-center gap-2 rounded-xl px-3 py-2 ${GLASS}`}>
-        <Search className="h-4 w-4 shrink-0 text-slate-400" />
-        <input
-          type="search"
+      <QueryBar>
+        <QuerySearch
           value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
+          onChange={setSearchInput}
           placeholder="Buscar por nombre, contacto o documento"
-          className="w-full bg-transparent text-sm outline-none text-[#0f0a26] dark:text-slate-100 placeholder:text-slate-400"
         />
-      </div>
+      </QueryBar>
 
       {/* ===== Tabla Maison ===== */}
       <div className={`rounded-xl overflow-hidden ${CARD}`}>

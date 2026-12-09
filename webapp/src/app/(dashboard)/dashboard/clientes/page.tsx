@@ -23,6 +23,7 @@ import {
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
+import { QueryBar, QuerySearch } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
@@ -143,6 +144,14 @@ export default function ClientsPage() {
         ))}
       </div>
 
+      <QueryBar>
+        <QuerySearch
+          value={searchInput}
+          onChange={setSearchInput}
+          placeholder="Buscar por nombre, documento, correo o teléfono"
+        />
+      </QueryBar>
+
       <div className={`rounded-xl ${CARD}`}>
         <div className={CARD_HEADER}>
           <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
@@ -151,18 +160,6 @@ export default function ClientsPage() {
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             {rows.length} de {total}
           </span>
-        </div>
-
-        {/* Búsqueda (mismo filtro de siempre: nombre, documento, correo, teléfono) */}
-        <div className="px-5 py-3 border-b border-[#150f2b]/12 dark:border-white/10 flex items-center gap-2">
-          <Search className="h-4 w-4 text-slate-400 shrink-0" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Buscar por nombre, documento, correo o teléfono"
-            className="w-full bg-transparent text-sm outline-none text-[#0f0a26] dark:text-slate-100 placeholder:text-slate-400"
-          />
         </div>
 
         <div className="overflow-x-auto">
