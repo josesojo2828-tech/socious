@@ -372,42 +372,46 @@ export default function HomeDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="DATOS EN VIVO · SOCIUS ERP"
-        title="Dashboard"
-        actions={
-          <span className="font-mono text-[11px] text-base-content/60 tnum">
+        eyebrow={
+          <>
+            DATOS EN VIVO · SOCIUS ERP
+            <span className="mx-2 opacity-40">·</span>
             {new Date().toLocaleDateString("es-VE", {
               weekday: "long",
               day: "2-digit",
               month: "long",
               year: "numeric",
             })}
-          </span>
+          </>
+        }
+        title="Dashboard"
+        actions={
+          <nav
+            aria-label="Accesos directos"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {SHORTCUTS.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="group inline-flex items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2.5 py-1.5 text-[13px] font-medium text-base-content transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+              >
+                <Icon
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  strokeWidth={1.9}
+                />
+                <span className="underline-offset-4 group-hover:underline">
+                  {label}
+                </span>
+                <ArrowUpRight
+                  className="h-3 w-3 shrink-0 opacity-40 transition-opacity group-hover:opacity-100"
+                  aria-hidden
+                />
+              </Link>
+            ))}
+          </nav>
         }
       />
-
-      {/* Accesos directos: enlaces, no botones. Arriba de todo. */}
-      <nav
-        aria-label="Accesos directos"
-        className="flex flex-wrap items-center gap-2"
-      >
-        {SHORTCUTS.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className="group inline-flex items-center gap-2 rounded-md border border-base-300 bg-base-100 px-3 py-2 text-sm font-medium text-base-content transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
-          >
-            <Icon className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.9} />
-            <span className="underline-offset-4 group-hover:underline">
-              {label}
-            </span>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-100"
-              aria-hidden
-            />
-          </Link>
-        ))}
-      </nav>
 
       {/* KPIs: cada stat en su propia card */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
