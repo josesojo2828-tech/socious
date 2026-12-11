@@ -43,6 +43,12 @@ interface RecentUser {
   permitName: string | null;
 }
 
+interface GrowthPoint {
+  date: string;
+  users: number;
+  organizations: number;
+}
+
 interface PlatformStats {
   organizations: number;
   users: number;
@@ -52,6 +58,32 @@ interface PlatformStats {
   activeSubscriptions: number;
   mrrUSD: number;
   plans: PlanRow[];
+  growth: {
+    newUsers30d: number;
+    newOrganizations30d: number;
+    series: GrowthPoint[];
+  };
+  usage: {
+    salesCount30d: number;
+    salesVolumeUSD30d: number;
+    sellingOrganizations30d: number;
+    storefrontOrders30d: number;
+    storefrontVolumeUSD30d: number;
+  };
+  revenueRisk: {
+    active: number;
+    gracePeriod: number;
+    expired: number;
+    declined: number;
+    mrrAtRiskUSD: number;
+    trialsExpiringSoon: number;
+  };
+  adoption: {
+    addOns: { addOnId: string; name: string; count: number }[];
+    activeModuleGrants: number;
+    organizationsWithModules: number;
+    membersByRole: { role: string; count: number }[];
+  };
 }
 
 interface RatesSnapshot {
@@ -77,6 +109,94 @@ function KpiCard({
         {value}
       </p>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{sub}</p>
+    </div>
+  );
+}
+
+const money = (value: number) =>
+  `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const count = (value: number) => value.toLocaleString("es-VE");
+
+/** One line of `label · value` inside a compact stat block. */
+function StatLine({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: "danger" | "muted";
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
+      <span className="text-[13px] text-slate-600 dark:text-slate-300">
+        {label}
+      </span>
+      <span
+        className={`font-mono text-[15px] tabular-nums font-medium ${
+          tone === "danger"
+            ? "text-[#c63749]"
+            : tone === "muted"
+              ? "text-slate-500 dark:text-slate-400"
+              : "text-[#0f0a26] dark:text-slate-50"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * 30-day signups, one column per business day: users and organizations share
+ * the scale so both series stay comparable.
+ */
+function GrowthChart({ series }: { series: GrowthPoint[] }) {
+  const max = Math.max(
+    1,
+    ...series.map((point) => Math.max(point.users, point.organizations)),
+  );
+
+  return (
+    <div>
+      <div className="mt-4 flex h-32 items-end gap-1">
+        {series.map((point) => (
+          <div
+            key={point.date}
+            className="flex h-full flex-1 items-end gap-[1px]"
+            title={`${point.date} · ${point.users} usuario(s) · ${point.organizations} negocio(s)`}
+          >
+            <div
+              className="flex-1 rounded-t-[2px] bg-[#4f46e5]"
+              style={{
+                height: `${(point.users / max) * 100}%`,
+                minHeight: point.users > 0 ? 2 : 0,
+              }}
+            />
+            <div
+              className="flex-1 rounded-t-[2px] bg-[#ef5f18]"
+              style={{
+                height: `${(point.organizations / max) * 100}%`,
+                minHeight: point.organizations > 0 ? 2 : 0,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+            <span className="h-2 w-2 rounded-sm bg-[#4f46e5]" /> Usuarios
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+            <span className="h-2 w-2 rounded-sm bg-[#ef5f18]" /> Negocios
+          </span>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+          {series[0]?.date} → {series[series.length - 1]?.date}
+        </span>
+      </div>
     </div>
   );
 }
@@ -187,6 +307,181 @@ export default function AdminAnalyticsPage() {
           value={`$${stats.mrrUSD.toLocaleString("en-US", { minimumFractionDigits: 2 })}`}
           sub="Suma de los planes activos"
         />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className={`${CARD} p-5 lg:col-span-2`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
+              Crecimiento
+            </p>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              últimos 30 días
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <p className="font-mono text-[24px] leading-none tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
+                {count(stats.growth.newUsers30d)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Usuarios nuevos
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[24px] leading-none tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
+                {count(stats.growth.newOrganizations30d)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Negocios nuevos
+              </p>
+            </div>
+          </div>
+          <GrowthChart series={stats.growth.series} />
+        </div>
+
+        <div className={`${CARD} p-5`}>
+          <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
+            Uso del producto
+          </p>
+          <div className="mt-3 divide-y divide-base-300">
+            <StatLine
+              label="Volumen vendido"
+              value={money(stats.usage.salesVolumeUSD30d)}
+            />
+            <StatLine
+              label="Ventas emitidas"
+              value={count(stats.usage.salesCount30d)}
+            />
+            <StatLine
+              label="Negocios vendiendo"
+              value={count(stats.usage.sellingOrganizations30d)}
+            />
+            <StatLine
+              label="Pedidos de la tienda"
+              value={count(stats.usage.storefrontOrders30d)}
+            />
+            <StatLine
+              label="Facturado en tienda"
+              value={money(stats.usage.storefrontVolumeUSD30d)}
+              tone="muted"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className={`${CARD} p-5`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 dark:text-slate-400">
+              Riesgo de ingresos
+            </p>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              suscripciones
+            </span>
+          </div>
+          <div className="mt-3 divide-y divide-base-300">
+            <StatLine label="Activas" value={count(stats.revenueRisk.active)} />
+            <StatLine
+              label="En período de gracia"
+              value={count(stats.revenueRisk.gracePeriod)}
+            />
+            <StatLine
+              label="Vencidas"
+              value={count(stats.revenueRisk.expired)}
+              tone={stats.revenueRisk.expired > 0 ? "danger" : undefined}
+            />
+            <StatLine
+              label="Rechazadas"
+              value={count(stats.revenueRisk.declined)}
+              tone={stats.revenueRisk.declined > 0 ? "danger" : undefined}
+            />
+            <StatLine
+              label="MRR en riesgo"
+              value={money(stats.revenueRisk.mrrAtRiskUSD)}
+              tone={stats.revenueRisk.mrrAtRiskUSD > 0 ? "danger" : "muted"}
+            />
+            <StatLine
+              label="Vencen en 7 días"
+              value={count(stats.revenueRisk.trialsExpiringSoon)}
+            />
+          </div>
+        </div>
+
+        <div className={`${CARD} overflow-hidden`}>
+          <div className={CARD_HEADER}>
+            <h2 className="font-semibold text-[15px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              Adopción de módulos
+            </h2>
+            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-[0.14em]">
+              {count(stats.adoption.organizationsWithModules)} negocios
+            </span>
+          </div>
+          <div className="p-5 space-y-4">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                Add-ons contratados
+              </p>
+              {stats.adoption.addOns.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  Ningún add-on activo.
+                </p>
+              ) : (
+                <ul className="mt-1 divide-y divide-base-300">
+                  {stats.adoption.addOns.map((addOn) => (
+                    <li
+                      key={addOn.addOnId}
+                      className="flex items-baseline justify-between gap-3 py-1.5"
+                    >
+                      <span className="text-[13px] text-slate-600 dark:text-slate-300">
+                        {addOn.name}
+                      </span>
+                      <span className="font-mono text-[13px] tabular-nums text-[#0f0a26] dark:text-slate-50">
+                        {count(addOn.count)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="flex items-baseline justify-between gap-3 border-t border-base-300 pt-3">
+              <span className="text-[13px] text-slate-600 dark:text-slate-300">
+                Módulos activos otorgados
+              </span>
+              <span className="font-mono text-[15px] tabular-nums font-medium text-[#0f0a26] dark:text-slate-50">
+                {count(stats.adoption.activeModuleGrants)}
+              </span>
+            </div>
+
+            <div className="border-t border-base-300 pt-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                Miembros por rol
+              </p>
+              {stats.adoption.membersByRole.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  Sin miembros registrados.
+                </p>
+              ) : (
+                <ul className="mt-1 divide-y divide-base-300">
+                  {stats.adoption.membersByRole.map((row) => (
+                    <li
+                      key={row.role}
+                      className="flex items-baseline justify-between gap-3 py-1.5"
+                    >
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        {row.role}
+                      </span>
+                      <span className="font-mono text-[13px] tabular-nums text-[#0f0a26] dark:text-slate-50">
+                        {count(row.count)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

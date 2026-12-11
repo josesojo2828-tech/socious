@@ -19,6 +19,7 @@ import { EntitlementService } from "../permit/service/entitlement.service";
 import type { ResolvedEntitlements } from "../permit/service/entitlement-resolver";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
 import { startOfDayInZone } from "src/shared/utils/day-boundary";
+import { buildGrowthSeries, roundUSD } from "./platform-analytics";
 const logger = new Logger("dashboard.controller");
 
 @Controller("api/dashboard")
@@ -119,7 +120,10 @@ export class DashboardController {
 
     // "Today" is the business day, not the server's UTC day.
     const timeZone = process.env.BILLING_TIMEZONE || "America/Caracas";
-    const startOfToday = startOfDayInZone(new Date(), timeZone);
+    const now = new Date();
+    const startOfToday = startOfDayInZone(now, timeZone);
+    const startOfWindow = new Date(now.getTime() - 30 * 86_400_000);
+    const trialHorizon = new Date(now.getTime() + 7 * 86_400_000);
 
     const [organizations, users, activeToday, newToday, recentUsers, subscriptions] =
       await Promise.all([
@@ -177,6 +181,127 @@ export class DashboardController {
       byPlan.set(subscription.plan.id, row);
     }
 
+    // --- Platform growth, product usage, revenue risk and module adoption ---
+    const [
+      newUsers30d,
+      newOrganizations30d,
+      userSignupDates,
+      orgSignupDates,
+      salesCount30d,
+      salesAggregate,
+      sellingOrganizations,
+      storefrontOrders,
+      subscriptionsByStatus,
+      graceSubscriptions,
+      trialsExpiringSoon,
+      activeEntitlements,
+      activeModuleGrants,
+      moduleOrganizations,
+      membersByRole,
+    ] = await Promise.all([
+      this.prisma.user.count({
+        where: { deletedAt: null, createdAt: { gte: startOfWindow } },
+      }),
+      this.prisma.organization.count({
+        where: { createdAt: { gte: startOfWindow } },
+      }),
+      this.prisma.user.findMany({
+        where: { deletedAt: null, createdAt: { gte: startOfWindow } },
+        select: { createdAt: true },
+      }),
+      this.prisma.organization.findMany({
+        where: { createdAt: { gte: startOfWindow } },
+        select: { createdAt: true },
+      }),
+      this.prisma.sale.count({
+        where: {
+          issueDate: { gte: startOfWindow },
+          status: { not: "CANCELLED" },
+        },
+      }),
+      this.prisma.sale.aggregate({
+        _sum: { totalUSD: true },
+        where: {
+          issueDate: { gte: startOfWindow },
+          status: { not: "CANCELLED" },
+        },
+      }),
+      this.prisma.sale.findMany({
+        where: {
+          issueDate: { gte: startOfWindow },
+          status: { not: "CANCELLED" },
+          organizationId: { not: null },
+        },
+        select: { organizationId: true },
+        distinct: ["organizationId"],
+      }),
+      this.prisma.order.findMany({
+        where: {
+          createdAt: { gte: startOfWindow },
+          channel: "STOREFRONT",
+        },
+        select: { totalUSD: true },
+      }),
+      this.prisma.subscription.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+      }),
+      this.prisma.subscription.findMany({
+        where: { status: "GRACE_PERIOD" },
+        select: { plan: { select: { price: true } } },
+      }),
+      this.prisma.subscription.count({
+        where: {
+          status: "ACTIVE",
+          endDate: { gte: now, lte: trialHorizon },
+        },
+      }),
+      this.prisma.entitlement.findMany({
+        where: { status: "ACTIVE", deletedAt: null },
+        select: { addOn: { select: { id: true, name: true } } },
+      }),
+      this.prisma.moduleGrant.count({ where: { status: "ACTIVE" } }),
+      this.prisma.moduleGrant.findMany({
+        where: { status: "ACTIVE", organizationId: { not: null } },
+        select: { organizationId: true },
+        distinct: ["organizationId"],
+      }),
+      this.prisma.organizationMember.groupBy({
+        by: ["role"],
+        where: { status: "ACTIVE" },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const subscriptionsCount = new Map(
+      subscriptionsByStatus.map((row) => [row.status, row._count._all]),
+    );
+    const mrrAtRiskUSD = graceSubscriptions.reduce(
+      (total, row) => total + Number(row.plan?.price ?? 0),
+      0,
+    );
+
+    const addOnCounts = new Map<
+      string,
+      { addOnId: string; name: string; count: number }
+    >();
+    for (const entitlement of activeEntitlements) {
+      const addOn = entitlement.addOn;
+      if (!addOn) continue;
+      const row = addOnCounts.get(addOn.id) ?? {
+        addOnId: addOn.id,
+        name: addOn.name,
+        count: 0,
+      };
+      row.count += 1;
+      addOnCounts.set(addOn.id, row);
+    }
+
+    const storefrontVolumeUSD = storefrontOrders.reduce(
+      (total, order) => total + Number(order.totalUSD ?? 0),
+      0,
+    );
+
     return {
       organizations,
       users,
@@ -194,10 +319,44 @@ export class DashboardController {
         permitName: row.permits?.name ?? null,
       })),
       activeSubscriptions: subscriptions.length,
-      mrrUSD: Math.round(mrrUSD * 100) / 100,
+      mrrUSD: roundUSD(mrrUSD),
       plans: [...byPlan.values()].sort((a, b) =>
         a.planId.localeCompare(b.planId),
       ),
+      growth: {
+        newUsers30d,
+        newOrganizations30d,
+        series: buildGrowthSeries(
+          userSignupDates.map((row) => row.createdAt),
+          orgSignupDates.map((row) => row.createdAt),
+          30,
+          now,
+          timeZone,
+        ),
+      },
+      usage: {
+        salesCount30d,
+        salesVolumeUSD30d: roundUSD(Number(salesAggregate._sum.totalUSD ?? 0)),
+        sellingOrganizations30d: sellingOrganizations.length,
+        storefrontOrders30d: storefrontOrders.length,
+        storefrontVolumeUSD30d: roundUSD(storefrontVolumeUSD),
+      },
+      revenueRisk: {
+        active: subscriptionsCount.get("ACTIVE") ?? 0,
+        gracePeriod: subscriptionsCount.get("GRACE_PERIOD") ?? 0,
+        expired: subscriptionsCount.get("EXPIRED") ?? 0,
+        declined: subscriptionsCount.get("DECLINED") ?? 0,
+        mrrAtRiskUSD: roundUSD(mrrAtRiskUSD),
+        trialsExpiringSoon,
+      },
+      adoption: {
+        addOns: [...addOnCounts.values()].sort((a, b) => b.count - a.count),
+        activeModuleGrants,
+        organizationsWithModules: moduleOrganizations.length,
+        membersByRole: membersByRole
+          .map((row) => ({ role: row.role as string, count: row._count._all }))
+          .sort((a, b) => b.count - a.count),
+      },
     };
   }
 

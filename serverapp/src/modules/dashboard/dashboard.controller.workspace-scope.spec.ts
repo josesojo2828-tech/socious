@@ -43,33 +43,92 @@ const makeController = (members: Member[]) => {
         );
         return rows[0] ?? null;
       }),
+      groupBy: jest.fn(async () => [
+        { role: "SELLER", _count: { _all: 6 } },
+        { role: "CLINIC_ADMIN", _count: { _all: 2 } },
+      ]),
     },
     organization: {
-      count: jest.fn(async () => 7),
+      count: jest.fn(async ({ where }: any = {}) =>
+        where?.createdAt ? 3 : 7,
+      ),
+      findMany: jest.fn(async () => [
+        { createdAt: new Date(Date.now() - 86_400_000) },
+      ]),
     },
     user: {
-      count: jest.fn(async () => 42),
-      findMany: jest.fn(async () => [
-        {
-          id: "u-9",
-          firstName: "Ana",
-          lastName: "Pérez",
-          fullName: null,
-          email: "ana@x.dev",
-          status: "ACTIVE",
-          createdAt: new Date("2026-11-05T10:00:00.000Z"),
-          permits: { name: "USER" },
-        },
-      ]),
+      // Two counters share `createdAt`: "today" is under a day old, the 30-day
+      // window is much older — that is what tells them apart.
+      count: jest.fn(async ({ where }: any = {}) => {
+        const gte = where?.createdAt?.gte as Date | undefined;
+        if (!gte) return 42;
+        return Date.now() - gte.getTime() > 2 * 86_400_000 ? 12 : 42;
+      }),
+      findMany: jest.fn(async ({ where }: any = {}) => {
+        if (where?.createdAt) {
+          // A signup yesterday: inside the 30-day window whatever day it runs.
+          return [{ createdAt: new Date(Date.now() - 86_400_000) }];
+        }
+        return [
+          {
+            id: "u-9",
+            firstName: "Ana",
+            lastName: "Pérez",
+            fullName: null,
+            email: "ana@x.dev",
+            status: "ACTIVE",
+            createdAt: new Date("2026-11-05T10:00:00.000Z"),
+            permits: { name: "USER" },
+          },
+        ];
+      }),
     },
     userSession: {
       findMany: jest.fn(async () => [{ userId: "u-1" }, { userId: "u-2" }]),
     },
     subscription: {
+      findMany: jest.fn(async ({ where }: any = {}) =>
+        where?.status === "GRACE_PERIOD"
+          ? [{ plan: { price: 9.99 } }]
+          : [
+              {
+                plan: { id: "BASICO", name: "Básico", price: 9.99 },
+              },
+            ],
+      ),
+      groupBy: jest.fn(async () => [
+        { status: "ACTIVE", _count: { _all: 3 } },
+        { status: "GRACE_PERIOD", _count: { _all: 1 } },
+        { status: "DECLINED", _count: { _all: 2 } },
+      ]),
+      count: jest.fn(async () => 1),
+    },
+    sale: {
+      count: jest.fn(async () => 8),
+      aggregate: jest.fn(async () => ({ _sum: { totalUSD: 1234.56 } })),
       findMany: jest.fn(async () => [
-        {
-          plan: { id: "BASICO", name: "Básico", price: 9.99 },
-        },
+        { organizationId: "org-1" },
+        { organizationId: "org-2" },
+      ]),
+    },
+    order: {
+      findMany: jest.fn(async () => [
+        { totalUSD: "100.00" },
+        { totalUSD: "50.50" },
+      ]),
+    },
+    entitlement: {
+      findMany: jest.fn(async () => [
+        { addOn: { id: "a1", name: "Carnes" } },
+        { addOn: { id: "a1", name: "Carnes" } },
+        { addOn: { id: "a2", name: "Delivery" } },
+      ]),
+    },
+    moduleGrant: {
+      count: jest.fn(async () => 5),
+      findMany: jest.fn(async () => [
+        { organizationId: "org-1" },
+        { organizationId: "org-2" },
       ]),
     },
   };
@@ -207,25 +266,90 @@ describe("DashboardController — /platform-stats (ERP analytics)", () => {
 
     const stats = await controller.getPlatformStats(request("ADMIN"));
 
-    expect(stats).toEqual({
-      organizations: 7,
-      users: 42,
-      activeUsersToday: 2,
-      newUsersToday: 42,
-      recentUsers: [
-        {
-          id: "u-9",
-          name: "Ana Pérez",
-          email: "ana@x.dev",
-          status: "ACTIVE",
-          createdAt: new Date("2026-11-05T10:00:00.000Z"),
-          permitName: "USER",
-        },
+    expect(stats.organizations).toBe(7);
+    expect(stats.users).toBe(42);
+    expect(stats.activeUsersToday).toBe(2);
+    expect(stats.newUsersToday).toBe(42);
+    expect(stats.recentUsers).toEqual([
+      {
+        id: "u-9",
+        name: "Ana Pérez",
+        email: "ana@x.dev",
+        status: "ACTIVE",
+        createdAt: new Date("2026-11-05T10:00:00.000Z"),
+        permitName: "USER",
+      },
+    ]);
+    expect(stats.activeSubscriptions).toBe(1);
+    expect(stats.mrrUSD).toBe(9.99);
+    expect(stats.plans).toEqual([
+      { planId: "BASICO", name: "Básico", priceUSD: 9.99, count: 1 },
+    ]);
+  });
+
+  it("reports 30-day growth with one point per day, zero-filled", async () => {
+    const { controller } = makeController([]);
+
+    const stats = await controller.getPlatformStats(request("ADMIN"));
+
+    expect(stats.growth.newUsers30d).toBe(12);
+    expect(stats.growth.newOrganizations30d).toBe(3);
+    expect(stats.growth.series).toHaveLength(30);
+    // The signup mocked yesterday lands on the last-but-one day.
+    expect(
+      stats.growth.series.reduce((total, point) => total + point.users, 0),
+    ).toBe(1);
+    expect(
+      stats.growth.series.reduce(
+        (total, point) => total + point.organizations,
+        0,
+      ),
+    ).toBe(1);
+  });
+
+  it("reports product usage without counting cancelled sales twice", async () => {
+    const { controller, prisma } = makeController([]);
+
+    const stats = await controller.getPlatformStats(request("ADMIN"));
+
+    expect(stats.usage).toEqual({
+      salesCount30d: 8,
+      salesVolumeUSD30d: 1234.56,
+      sellingOrganizations30d: 2,
+      storefrontOrders30d: 2,
+      storefrontVolumeUSD30d: 150.5,
+    });
+    // Cancelled sales are excluded at the query, never filtered in memory.
+    expect(prisma.sale.count).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ status: { not: "CANCELLED" } }),
+      }),
+    );
+  });
+
+  it("reports revenue risk and module adoption", async () => {
+    const { controller } = makeController([]);
+
+    const stats = await controller.getPlatformStats(request("ADMIN"));
+
+    expect(stats.revenueRisk).toEqual({
+      active: 3,
+      gracePeriod: 1,
+      expired: 0,
+      declined: 2,
+      mrrAtRiskUSD: 9.99,
+      trialsExpiringSoon: 1,
+    });
+    expect(stats.adoption).toEqual({
+      addOns: [
+        { addOnId: "a1", name: "Carnes", count: 2 },
+        { addOnId: "a2", name: "Delivery", count: 1 },
       ],
-      activeSubscriptions: 1,
-      mrrUSD: 9.99,
-      plans: [
-        { planId: "BASICO", name: "Básico", priceUSD: 9.99, count: 1 },
+      activeModuleGrants: 5,
+      organizationsWithModules: 2,
+      membersByRole: [
+        { role: "SELLER", count: 6 },
+        { role: "CLINIC_ADMIN", count: 2 },
       ],
     });
   });
