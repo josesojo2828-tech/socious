@@ -19,7 +19,7 @@ async function bootstrap() {
   );
 
   app.useLogger(app.get(Logger));
-
+  const logger = app.get(Logger);
 
   const defaultOrigins = [
     "https://nutringest.com",
@@ -48,6 +48,11 @@ async function bootstrap() {
     new Set([...defaultOrigins, ...envOrigins].map((o) => o.replace(/\/$/, "")))
   );
 
+  logger.log(
+    { allowedOrigins },
+    "CORS: orígenes permitidos (defaults + env)",
+  );
+
   app.enableCors({
     origin: (origin, callback) => {
       // Permitir peticiones sin header Origin (ej. cURL, Postman, llamadas servidor a servidor)
@@ -68,6 +73,10 @@ async function bootstrap() {
         return callback(null, true);
       }
 
+      logger.warn(
+        { origin: normalizedOrigin, allowedOrigins },
+        "CORS: origen rechazado",
+      );
       return callback(null, false);
     },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
