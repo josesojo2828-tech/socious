@@ -167,3 +167,15 @@ export function usd(value: number): string {
     maximumFractionDigits: 2,
   })}`;
 }
+
+/**
+ * How many columns the "Tasa del día" card takes in the 2-column KPI grid.
+ *
+ * The card is rendered after the KPI cards, so an ODD number of KPIs leaves it
+ * as the fourth cell of a 2x2 block (one column). An EVEN number means every
+ * row is already full, and a single-column card would sit alone next to an
+ * empty cell — it spans both columns instead.
+ */
+export function ratesCardSpan(kpiCount: number): 1 | 2 {
+  return kpiCount % 2 === 0 ? 2 : 1;
+}

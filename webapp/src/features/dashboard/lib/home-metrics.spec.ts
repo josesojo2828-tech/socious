@@ -7,6 +7,7 @@ import {
   isoDaysAgo,
   localDayKey,
   percentDelta,
+  ratesCardSpan,
   usd,
 } from "./home-metrics";
 
@@ -124,6 +125,26 @@ describe("usd", () => {
   it("formats with two decimals and grouping", () => {
     expect(usd(1234.5)).toBe("$1,234.50");
     expect(usd(0)).toBe("$0.00");
+  });
+});
+
+describe("ratesCardSpan", () => {
+  it("keeps a single cell when the rate card completes a 2x2 grid", () => {
+    // 3 KPIs + rates = 4 cards → 2x2, every card one cell.
+    expect(ratesCardSpan(3)).toBe(1);
+  });
+
+  it("spans the full row when the plan already fills the grid", () => {
+    // 4 KPIs (plan with ORDERS) + rates = 5 cards → the rate card must not sit
+    // alone next to an empty cell.
+    expect(ratesCardSpan(4)).toBe(2);
+  });
+
+  it("spans the full row for any even count and a single cell for any odd one", () => {
+    expect(ratesCardSpan(0)).toBe(2);
+    expect(ratesCardSpan(1)).toBe(1);
+    expect(ratesCardSpan(2)).toBe(2);
+    expect(ratesCardSpan(5)).toBe(1);
   });
 });
 

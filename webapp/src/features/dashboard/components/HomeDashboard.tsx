@@ -31,6 +31,7 @@ import {
   isoDaysAgo,
   localDayKey,
   percentDelta,
+  ratesCardSpan,
   usd,
   type StudioWeekHeat,
   type WeekHeat,
@@ -117,6 +118,20 @@ const ORDER_STATUS: Record<OrderRow["status"], { label: string; className: strin
     className: "bg-slate-500/10 text-slate-500 border-slate-500/25 dark:text-slate-400",
   },
 };
+
+/** Acento semántico del dinero: verde entra, rojo sale. */
+const ACCENT = {
+  in: {
+    bar: "bg-[#128454]",
+    border: "border-[#128454]/30",
+    value: "text-[#128454] dark:text-emerald-400",
+  },
+  out: {
+    bar: "bg-[#c63749]",
+    border: "border-[#c63749]/30",
+    value: "text-[#c63749] dark:text-rose-400",
+  },
+} as const;
 
 function CardHeader({ title, note }: { title: string; note: string }) {
   return (
@@ -343,6 +358,12 @@ export default function HomeDashboard() {
      * exception, not by repetition.
      */
     hero?: boolean;
+    /**
+     * Money direction: `in` paints the receivable card green (cash coming in)
+     * and `out` paints the payable card rose (cash going out). The colour is
+     * the whole signal — the card keeps the neutral surface.
+     */
+    accent?: "in" | "out";
   }[] = [
     {
       label: "Ventas hoy",
@@ -355,11 +376,13 @@ export default function HomeDashboard() {
       label: "Cuentas por cobrar",
       value: usd(arTotalUSD),
       sub: `${openItems.length} factura${openItems.length === 1 ? "" : "s"} abierta${openItems.length === 1 ? "" : "s"}`,
+      accent: "in",
     },
     {
       label: "Cuentas por pagar",
       value: usd(apTotalUSD),
       sub: `${apItems.length} factura${apItems.length === 1 ? "" : "s"} pendiente${apItems.length === 1 ? "" : "s"}`,
+      accent: "out",
     },
     ...(hasOrders
       ? [
@@ -375,6 +398,7 @@ export default function HomeDashboard() {
   const arTop = openItems.slice(0, 5);
   const apTop = apItems.slice(0, 5);
   const rateLines = buildDailyRateLines(settings?.currencies ?? {}, rates);
+  const rateSpan = ratesCardSpan(kpis.length);
 
   return (
     <div className="space-y-6">
@@ -420,21 +444,32 @@ export default function HomeDashboard() {
         }
       />
 
-      {/* KPIs: cada stat en su propia card */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* KPIs: una card por stat, 2x2 desde pantallas medianas. La tasa del
+          día es la cuarta card (o la última de la fila cuando el plan ya trae
+          cuatro KPIs). */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {kpis.map((kpi) => {
           const showDelta =
             kpi.deltaPct !== null && kpi.deltaPct !== undefined;
           const up = (kpi.deltaPct ?? 0) >= 0;
+          const accent = kpi.accent ? ACCENT[kpi.accent] : null;
           return (
             <div
               key={kpi.label}
               className={
                 kpi.hero
                   ? "rounded-xl border border-transparent bg-secondary p-5 text-secondary-content"
-                  : "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
+                  : accent
+                    ? `relative overflow-hidden rounded-xl bg-white dark:bg-slate-900 border ${accent.border} shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5`
+                    : "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
               }
             >
+              {accent ? (
+                <span
+                  aria-hidden
+                  className={`absolute inset-y-0 left-0 w-[3px] ${accent.bar}`}
+                />
+              ) : null}
               <p
                 className={
                   kpi.hero
@@ -449,7 +484,9 @@ export default function HomeDashboard() {
                   className={
                     kpi.hero
                       ? "font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum text-secondary-content"
-                      : "font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50"
+                      : accent
+                        ? `font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum ${accent.value}`
+                        : "font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50"
                   }
                 >
                   {kpi.value}
@@ -488,24 +525,33 @@ export default function HomeDashboard() {
             </div>
           );
         })}
-      </div>
 
-      {/* Tasa del día (monedas visibles) — ancho completo, en tiras */}
-      <section>
-        <div className="rounded-md bg-base-100 border border-base-300 overflow-hidden">
-          <CardHeader title="Tasa del día" note="en bolívares" />
+        {/* Tasa del día — cuarta card del bloque, con el mismo lenguaje visual
+            que los KPIs. Ocupa las dos columnas cuando los KPIs ya llenan la
+            grilla (planes con ORDERS traen cuatro). */}
+        <div
+          className={`rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5 ${
+            rateSpan === 2 ? "sm:col-span-2" : ""
+          }`}
+        >
+          <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
+            Tasa del día
+          </p>
           {rateLines.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-base-content/55 text-center">
+            <p className="mt-3 text-xs text-[#150f2b]/55 dark:text-slate-400">
               No hay monedas habilitadas en Configuración.
             </p>
           ) : (
-            <ul className="flex flex-wrap divide-x divide-base-300">
+            <ul className="mt-2 divide-y divide-[#150f2b]/10 dark:divide-white/10">
               {rateLines.map((line) => (
-                <li key={line.key} className="flex-1 min-w-[9rem] px-5 py-3">
-                  <span className="block text-[11px] uppercase tracking-wider text-base-content/50">
+                <li
+                  key={line.key}
+                  className="flex items-baseline justify-between gap-3 py-1.5"
+                >
+                  <span className="text-[12px] text-[#150f2b]/55 dark:text-slate-400">
                     {line.label}
                   </span>
-                  <span className="mt-1 block font-mono text-[15px] font-semibold tnum text-base-content">
+                  <span className="font-mono text-[14px] font-semibold tnum text-[#150f2b] dark:text-slate-50">
                     {line.value}
                   </span>
                 </li>
@@ -513,7 +559,7 @@ export default function HomeDashboard() {
             </ul>
           )}
         </div>
-      </section>
+      </div>
 
       {/* Cuerpo: heat + tablas, cada uno en su card */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
