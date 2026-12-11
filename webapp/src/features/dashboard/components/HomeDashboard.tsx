@@ -444,10 +444,10 @@ export default function HomeDashboard() {
         }
       />
 
-      {/* KPIs: una card por stat, 2x2 desde pantallas medianas. La tasa del
-          día es la cuarta card (o la última de la fila cuando el plan ya trae
-          cuatro KPIs). */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* KPIs: una fila de cuatro cards desde `xl`. La tasa del día es la
+          cuarta card; en planes que ya traen cuatro KPIs (ORDERS) baja a una
+          fila propia de ancho completo. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {kpis.map((kpi) => {
           const showDelta =
             kpi.deltaPct !== null && kpi.deltaPct !== undefined;
@@ -526,12 +526,12 @@ export default function HomeDashboard() {
           );
         })}
 
-        {/* Tasa del día — cuarta card del bloque, con el mismo lenguaje visual
-            que los KPIs. Ocupa las dos columnas cuando los KPIs ya llenan la
-            grilla (planes con ORDERS traen cuatro). */}
+        {/* Tasa del día — cuarta card de la fila, con las monedas en una
+            mini-grilla 2x2. Cuando los KPIs ya llenan la fila (planes con
+            ORDERS) la card ocupa el ancho completo. */}
         <div
           className={`rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5 ${
-            rateSpan === 2 ? "sm:col-span-2" : ""
+            rateSpan === 2 ? "sm:col-span-2 xl:col-span-4" : ""
           }`}
         >
           <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
@@ -542,16 +542,13 @@ export default function HomeDashboard() {
               No hay monedas habilitadas en Configuración.
             </p>
           ) : (
-            <ul className="mt-2 divide-y divide-[#150f2b]/10 dark:divide-white/10">
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
               {rateLines.map((line) => (
-                <li
-                  key={line.key}
-                  className="flex items-baseline justify-between gap-3 py-1.5"
-                >
-                  <span className="text-[12px] text-[#150f2b]/55 dark:text-slate-400">
+                <li key={line.key} className="min-w-0">
+                  <span className="block font-mono text-[10px] tracking-[0.12em] uppercase text-[#150f2b]/55 dark:text-slate-400">
                     {line.label}
                   </span>
-                  <span className="font-mono text-[14px] font-semibold tnum text-[#150f2b] dark:text-slate-50">
+                  <span className="mt-0.5 block font-mono text-[15px] font-semibold tnum text-[#150f2b] dark:text-slate-50">
                     {line.value}
                   </span>
                 </li>

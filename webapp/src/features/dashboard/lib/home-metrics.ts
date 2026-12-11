@@ -169,12 +169,12 @@ export function usd(value: number): string {
 }
 
 /**
- * How many columns the "Tasa del día" card takes in the 2-column KPI grid.
+ * How many columns the "Tasa del día" card takes in the KPI grid.
  *
- * The card is rendered after the KPI cards, so an ODD number of KPIs leaves it
- * as the fourth cell of a 2x2 block (one column). An EVEN number means every
- * row is already full, and a single-column card would sit alone next to an
- * empty cell — it spans both columns instead.
+ * The card is rendered after the KPI cards. An ODD number of KPIs leaves it as
+ * the fourth cell of the `xl` row (one column). An EVEN number means the row is
+ * already full, so a single-column card would sit alone next to an empty cell —
+ * the caller widens it to the whole row (`sm:col-span-2 xl:col-span-4`).
  */
 export function ratesCardSpan(kpiCount: number): 1 | 2 {
   return kpiCount % 2 === 0 ? 2 : 1;
