@@ -17,6 +17,7 @@ import { UpdateUserSubscriptionModal } from '@/features/user/components/subscrip
 import { SectionCard, Field, StatusPill } from './SectionCard';
 import { useUserBilling } from './useUserBilling';
 import type {
+  UserDetailOrganization,
   UserDetailSubscription,
   UserDetailUser,
   UserDetailWallet,
@@ -26,6 +27,8 @@ interface BillingTabProps {
   user: UserDetailUser;
   wallet: UserDetailWallet | null;
   subscription: UserDetailSubscription | null;
+  /** Organizations the user belongs to: a plan is assigned to one workspace. */
+  organizations?: UserDetailOrganization[];
   /** Refetch the parent user detail after a subscription change. */
   onRefetch?: () => void;
 }
@@ -65,6 +68,7 @@ export function BillingTab({
   user,
   wallet,
   subscription,
+  organizations = [],
   onRefetch,
 }: BillingTabProps) {
   const { openModal } = useModalStore();
@@ -89,6 +93,7 @@ export function BillingTab({
         userId={user.id}
         userName={name}
         currentPlanId={subscription?.plan?.id}
+        organizations={organizations}
         onSuccess={onRefetch}
       />,
     );

@@ -115,6 +115,7 @@ export default function UserDetailPage() {
             user={user}
             wallet={wallet}
             subscription={subscription}
+            organizations={userDetail.organizations ?? []}
             onRefetch={refetch}
           />
         ),

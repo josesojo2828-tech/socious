@@ -6,14 +6,22 @@ import { useAuthStore } from '@/shared/store/auth/useAuthStore';
 import { apiClient } from '@/shared/api/api.client';
 import { SubscriptionPlanEndpoints } from '@/features/subscription/services/subscription.endpoints';
 import { SubscriptionPlan } from '@/types/backend/schema.types';
-import { Shield, Check, Loader2, CreditCard, Info } from 'lucide-react';
+import { Shield, Check, Loader2, CreditCard, Info, Building2 } from 'lucide-react';
 import { Button } from '@/shared/components/atoms/Button';
 import { useWorkspaceStore } from '@/shared/store/workspace/useWorkspaceStore';
+import {
+  PERSONAL_SCOPE,
+  defaultWorkspaceScope,
+  workspaceScopePayload,
+  type ScopeOrganization,
+} from '@/features/user/lib/subscription-scope';
 
 interface UpdateUserSubscriptionModalProps {
   userId: string;
   userName?: string;
   currentPlanId?: string;
+  /** Organizations the user belongs to: the plan is assigned to one workspace. */
+  organizations?: ScopeOrganization[];
   onSuccess?: () => void;
 }
 
@@ -21,6 +29,7 @@ export function UpdateUserSubscriptionModal({
   userId,
   userName,
   currentPlanId,
+  organizations = [],
   onSuccess,
 }: UpdateUserSubscriptionModalProps) {
   const { closeModal } = useModalStore();
@@ -29,6 +38,9 @@ export function UpdateUserSubscriptionModal({
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [selectedPlanId, setSelectedPlanId] = useState<string>(currentPlanId || '');
+  const [scope, setScope] = useState<string>(() =>
+    defaultWorkspaceScope(organizations),
+  );
   const [ignorePayment, setIgnorePayment] = useState<boolean>(true);
   const [autoRenew, setAutoRenew] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState(false);
@@ -68,6 +80,9 @@ export function UpdateUserSubscriptionModal({
         planId: selectedPlanId,
         ignorePayment,
         autoRenew,
+        // The workspace is explicit: omitting it targets the PERSONAL
+        // subscription and leaves the organization's plan untouched.
+        ...workspaceScopePayload(scope),
       });
       await useWorkspaceStore.getState().fetchWorkspaces();
       await useAuthStore.getState().refreshSession();
@@ -111,6 +126,45 @@ export function UpdateUserSubscriptionModal({
         </div>
       ) : (
         <div className="space-y-5">
+          {/* Workspace selector: a subscription belongs to exactly one
+              workspace (personal or an organization). */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              Workspace
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {[PERSONAL_SCOPE, ...organizations.map((org) => org.id)].map(
+                (value) => {
+                  const org = organizations.find((o) => o.id === value);
+                  const isActive = scope === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setScope(value)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all ${
+                        isActive
+                          ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {org ? (
+                        <Building2 size={13} className="shrink-0" />
+                      ) : (
+                        <Shield size={13} className="shrink-0" />
+                      )}
+                      {org ? org.name : "Personal"}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+            <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              La suscripción se asigna solo al workspace elegido. Los demás no
+              cambian.
+            </p>
+          </div>
+
           {/* Plan Selector */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
