@@ -27,6 +27,9 @@ async function bootstrap() {
     "https://api.nutringest.com",
     "https://nutringest.quanticarch.com",
     "https://backend-nutrigest.ramirezicode.com.ve",
+    "https://sociusve.com",
+    "https://www.sociusve.com",
+    "https://backend-socius.ramirezicode.com.ve",
     "http://localhost:3000",
     "http://localhost:7782",
     "http://localhost:3001",
@@ -67,6 +70,7 @@ async function bootstrap() {
         allowedOrigins.includes(normalizedOrigin) ||
         normalizedOrigin.endsWith(".nutringest.com") ||
         normalizedOrigin.endsWith(".quanticarch.com") ||
+        normalizedOrigin.endsWith(".sociusve.com") ||
         normalizedOrigin.endsWith(".ramirezicode.com.ve");
 
       if (isAllowed) {
