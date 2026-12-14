@@ -191,8 +191,12 @@ topology:
 | `frontend`    | ✓   | ✓    | Next.js application                       |
 | `nginx`       | ✓   | ✓    | Reverse proxy (`docker/*.conf`)           |
 
-`docker-compose.yml` at the root is a minimal database + backend stack used for
-local API work without the full compose file.
+`docker-compose.yml` at the root is the minimal production stack: backend API,
+PostgreSQL and Redis only (no frontends, nginx or MinIO). It requires
+`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `AT_SECRET`, `RT_SECRET` and `APP_URL`,
+publishes only the backend port (loopback by default) and leaves file uploads to
+an external S3-compatible service. Use `docker-compose.prod.yml` for the full
+topology.
 
 Nginx configs: `docker/nginx.dev.conf` and `docker/nginx.prod.conf`.
 Service data (Postgres, Redis, MinIO, uploads) is bind-mounted under
