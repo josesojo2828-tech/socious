@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
 import {
+  Bell,
   Loader2,
   Save,
   Settings2,
@@ -19,6 +21,8 @@ import {
   Upload,
   BadgeDollarSign,
   Beef,
+  CreditCard,
+  RotateCcw,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
@@ -26,12 +30,9 @@ import { useAuthStore } from "@/shared/store/auth/useAuthStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { Toggle } from "@/shared/components/atoms/Toggle";
 import { Checkbox } from "@/shared/components/atoms/Checkbox";
-import { SectionCard as SectionPanel, SectionRow } from "@/shared/components/molecules/SectionCard";
-import { PageHeader } from "@/shared/components/organisms/PageShell";
+import { SectionCard, SectionRow } from "@/shared/components/molecules/SectionCard";
 import {
   BTN_GHOST,
-  BRASS_DOT,
-  CARD,
   CTA_BRASS,
   INPUT,
   LABEL_SM,
@@ -103,7 +104,21 @@ interface ShippingAgency {
   name: string;
 }
 
-/** Card blanca con icono en latón: el chrome de sección del lenguaje Maison. */
+type SettingsTabKey =
+  | "general"
+  | "organization"
+  | "store"
+  | "inventory"
+  | "payments"
+  | "cashea"
+  | "credit"
+  | "returns"
+  | "notifications";
+
+/** Card blanca redondeada del lenguaje de settings (ver settings.jpg). */
+function SectionPanel(props: ComponentProps<typeof SectionCard>) {
+  return <SectionCard variant="soft" {...props} />;
+}
 
 /**
  * Tenant configuration (S4): the six checks the backend exposes at
@@ -145,17 +160,7 @@ export function SettingsSurface({
   const [saving, setSaving] = useState<boolean>(false);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [tab, setTab] = useState<
-    | "general"
-    | "organization"
-    | "store"
-    | "inventory"
-    | "payments"
-    | "cashea"
-    | "credit"
-    | "returns"
-    | "notifications"
-  >("general");
+  const [tab, setTab] = useState<SettingsTabKey>("general");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -175,7 +180,7 @@ export function SettingsSurface({
           "notifications",
         ].includes(tabParam)
       ) {
-        setTab(tabParam as any);
+        setTab(tabParam as SettingsTabKey);
       }
     }
   }, []);
@@ -415,100 +420,123 @@ export function SettingsSurface({
     }
   };
 
+  const settingsTabs: { key: SettingsTabKey; label: string; icon: LucideIcon }[] = [
+    { key: "general", label: "General", icon: Settings2 },
+    { key: "organization", label: "Organización y Equipo", icon: Building2 },
+    ...(canManageStore && canSeeSettingsSection("store", platformAdmin)
+      ? [{ key: "store" as const, label: "Tienda", icon: Store }]
+      : []),
+    { key: "inventory", label: "Inventario", icon: Boxes },
+    { key: "payments", label: "Pagos", icon: Wallet },
+    { key: "cashea", label: "Cashea (BNPL)", icon: CreditCard },
+    { key: "credit", label: "Ventas a crédito", icon: BadgeDollarSign },
+    ...(canSeeSettingsSection("returns", platformAdmin)
+      ? [{ key: "returns" as const, label: "Devoluciones", icon: RotateCcw }]
+      : []),
+    ...(planModules.includes("NOTIFICATIONS") &&
+    canSeeSettingsSection("notifications", platformAdmin)
+      ? [{ key: "notifications" as const, label: "Notificaciones", icon: Bell }]
+      : []),
+  ];
+
   return (
     <SettingsScopeProvider organizationId={organizationId}>
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <PageHeader
-        eyebrow={
-          <>
-            <span className="truncate max-w-[180px]">
-              {organizationName ?? activeWorkspace?.name ?? "Socius ERP"}
-            </span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span>{organizationId ? "Configurando cliente" : "Ajustes"}</span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span className="font-mono">{planModules.length} módulos</span>
-          </>
+      <div
+        className={
+          embedded
+            ? "space-y-6"
+            : "-m-4 md:-m-6 min-h-[calc(100vh-4rem)] bg-[#f6f8fc] p-4 md:p-6 dark:bg-slate-950"
         }
-        title="Configuración del negocio"
-        description="Los cambios se guardan solos a medida que los marcas."
-        actions={
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#261a66]/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-            {saving ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Guardando…
-              </>
-            ) : (
-              <>
-                <Save className="h-3.5 w-3.5 text-[#ef5f18]" /> Guardado
-              </>
-            )}
-          </span>
-        }
-      />
-
-      {embedded ? null : (
-      <Link
-        href="/dashboard/configuracion/init"
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 transition-colors hover:border-[#ef5f18]/40 ${CARD}`}
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ef5f18]/15 text-[#ef5f18]">
-            <Upload className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="font-semibold text-[#0f0a26] dark:text-slate-100">
-              Carga inicial
-            </p>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Productos, clientes y cuentas por cobrar en tres pasos.
-            </p>
-          </div>
-        </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#c24a10] dark:text-[#ffb594]">
-          Abrir
-        </span>
-      </Link>
-      )}
+        <div
+          className={
+            embedded
+              ? "space-y-6"
+              : "mx-auto w-full max-w-[1500px] space-y-6"
+          }
+        >
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-secondary shadow-[0_14px_30px_-22px_rgba(15,23,42,0.35)] dark:border-white/10 dark:bg-slate-900">
+                <Settings2 size={27} />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  <span className="max-w-[220px] truncate">
+                    {organizationName ?? activeWorkspace?.name ?? "Socius ERP"}
+                  </span>
+                  <span
+                    className="h-1 w-1 rounded-full bg-primary"
+                    aria-hidden
+                  />
+                  <span>
+                    {organizationId ? "Configurando cliente" : "Ajustes"}
+                  </span>
+                  <span
+                    className="h-1 w-1 rounded-full bg-primary"
+                    aria-hidden
+                  />
+                  <span className="font-mono normal-case tracking-normal">
+                    {planModules.length} módulos
+                  </span>
+                </div>
+                <h1 className="mt-1 text-[30px] font-bold leading-none tracking-[-0.025em] text-brand-ink dark:text-slate-50">
+                  Configuración
+                </h1>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  Personaliza y administra tu negocio. Los cambios se guardan
+                  solos.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.4)] dark:border-white/10 dark:bg-slate-900 dark:text-slate-300">
+                {saving ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Guardando…
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-3.5 w-3.5 text-emerald-600" /> Guardado
+                  </>
+                )}
+              </span>
+              {embedded ? null : (
+                <Link
+                  href="/dashboard/configuracion/init"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-2 text-xs font-semibold text-secondary shadow-[0_10px_24px_-20px_rgba(15,23,42,0.4)] transition-colors hover:border-secondary/30 hover:bg-secondary/[0.04] dark:border-white/10 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Carga inicial
+                </Link>
+              )}
+            </div>
+          </header>
 
-      <nav className="flex flex-wrap gap-1 border-b border-[#261a66]/12 dark:border-white/10">
-        {(
-          [
-            ["general", "General"],
-            ["organization", "Organización y Equipo"],
-            ...(canManageStore && canSeeSettingsSection("store", platformAdmin)
-              ? ([["store", "Tienda"]] as const)
-              : []),
-            ["inventory", "Inventario"],
-            ["payments", "Pagos"],
-            ["cashea", "Cashea (BNPL)"],
-            ["credit", "Ventas a crédito"],
-            ...(canSeeSettingsSection("returns", platformAdmin)
-              ? ([["returns", "Devoluciones"]] as const)
-              : []),
-            ...(planModules.includes("NOTIFICATIONS") &&
-            canSeeSettingsSection("notifications", platformAdmin)
-              ? ([["notifications", "Notificaciones"]] as const)
-              : []),
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={
-              tab === key
-                ? "border-b-2 border-[#ef5f18] px-4 py-2 text-sm font-semibold text-[#0f0a26] dark:text-slate-50"
-                : "border-b-2 border-transparent px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-            }
+          <nav
+            aria-label="Secciones de configuración"
+            className="flex flex-wrap gap-2.5"
           >
-            {label}
-          </button>
-        ))}
-      </nav>
+            {settingsTabs.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-current={tab === key ? "page" : undefined}
+                className={
+                  tab === key
+                    ? "inline-flex items-center gap-2 rounded-[16px] bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-content shadow-[0_12px_26px_-14px_rgba(38,26,102,0.65)]"
+                    : "inline-flex items-center gap-2 rounded-[16px] bg-secondary/[0.06] px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-secondary/[0.1] hover:text-secondary dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+                }
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </nav>
 
-      {tab === "general" ? (
-        <>
+          {tab === "general" ? (
+            <div className="grid items-start gap-5 lg:grid-cols-2">
       {platformAdmin && targetOrganizationId ? (
         <SectionPanel
           icon={<BadgeDollarSign className="h-5 w-5" />}
@@ -872,8 +900,8 @@ export function SettingsSurface({
         })()}
       </SectionPanel>
       ) : null}
-        </>
-      ) : null}
+            </div>
+          ) : null}
 
       {tab === "organization" ? (
         <div className="space-y-6">
@@ -918,7 +946,7 @@ export function SettingsSurface({
       ) : null}
 
       {tab === "inventory" ? (
-        <>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
           {settings && canSeeSettingsSection("rawMaterials", platformAdmin) ? (
             <SectionPanel
               icon={<Boxes className="h-5 w-5" />}
@@ -966,13 +994,13 @@ export function SettingsSurface({
           <UnitsPanel />
           <SizesPanel />
           <CategoriesPanel />
-        </>
+        </div>
       ) : null}
 
       {tab === "payments" ? (
-        <div className="space-y-6">
+        <div className="grid items-start gap-5 lg:grid-cols-2">
           {settings ? (
-            <section className={`rounded-2xl p-5 space-y-3 ${CARD}`}>
+            <section className="space-y-3 rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_18px_45px_-32px_rgba(15,23,42,0.35)] dark:border-white/10 dark:bg-slate-900/60">
               <div>
                 <h2 className="text-base font-semibold text-[#0f0a26] dark:text-slate-100">
                   Datos del pago
@@ -1032,7 +1060,8 @@ export function SettingsSurface({
           save={async (patch) => save(() => patch as TenantSettingsPatch)}
         />
       ) : null}
-    </div>
+        </div>
+      </div>
     </SettingsScopeProvider>
   );
 }

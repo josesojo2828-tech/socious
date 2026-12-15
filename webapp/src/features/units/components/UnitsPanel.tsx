@@ -128,6 +128,7 @@ export function UnitsPanel() {
 
   return (
     <SectionCard
+      variant="soft"
       icon={<Ruler className="h-5 w-5" />}
       title="Unidades de medida"
       description="Las que aparecen al cargar productos y al vender por unidad o por peso."

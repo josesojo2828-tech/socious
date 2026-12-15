@@ -125,6 +125,7 @@ export function CategoriesPanel() {
 
   return (
     <SectionCard
+      variant="soft"
       icon={<FolderOpen className="h-5 w-5" />}
       title="Categorías"
       description="Son etiquetas visuales: activá solo las que tu negocio use. Las desactivadas dejan de aparecer al cargar productos."

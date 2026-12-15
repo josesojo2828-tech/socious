@@ -117,6 +117,7 @@ export function SizesPanel() {
 
   return (
     <SectionCard
+      variant="soft"
       icon={<Shirt className="h-5 w-5" />}
       title="Tallas"
       description="Las tallas que aparecen al cargar un tipo de producto: S, M, L, XL y las que agregues."

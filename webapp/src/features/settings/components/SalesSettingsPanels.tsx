@@ -191,6 +191,7 @@ export function PaymentMethodsPanel() {
 
   return (
     <SectionCard
+      variant="soft"
       icon={<CreditCard className="h-5 w-5" />}
       title="Métodos de pago"
       description="Los base (efectivo, pago móvil, Zelle, USDT…) siempre están. Creá los tuyos: Pago Móvil Mercantil, Zelle de Ana, etc."
@@ -367,6 +368,7 @@ export function CreditSettingsPanel({
   const credit = settings.credit;
   return (
     <SectionCard
+      variant="soft"
       icon={<CalendarClock className="h-5 w-5" />}
       title="Ventas a crédito"
       description="Términos por defecto al cobrar a crédito desde el POS. Cada venta puede cambiarlos."
@@ -509,6 +511,7 @@ export function ReturnReasonsPanel({
 
   return (
     <SectionCard
+      variant="soft"
       icon={<Banknote className="h-5 w-5" />}
       title="Devoluciones"
       description="Motivos que aparecen al devolver una venta. Quitá los que no uses y agregá los tuyos."
@@ -613,6 +616,7 @@ export function NotificationsPanel({
 
   return (
     <SectionCard
+      variant="soft"
       icon={<Bell className="h-5 w-5" />}
       title="Notificaciones"
       description="Preferencias de avisos. Hoy solo guardamos la lógica: el envío por correo llegará después."

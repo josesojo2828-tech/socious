@@ -6,6 +6,8 @@ import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
  * caja, inventario, fichas...): a titled section with a brass icon, an optional
  * description and optional header actions.
  */
+export type SectionCardVariant = "default" | "soft";
+
 export function SectionCard({
   icon,
   iconClassName,
@@ -14,6 +16,7 @@ export function SectionCard({
   actions,
   bodyClassName,
   className,
+  variant = "default",
   children,
 }: {
   icon?: ReactNode;
@@ -25,20 +28,28 @@ export function SectionCard({
   /** Body padding override; defaults to `px-5 py-4`. */
   bodyClassName?: string;
   className?: string;
+  /** `soft` = rounded light card used by the settings surface. */
+  variant?: SectionCardVariant;
   children: ReactNode;
 }) {
+  const shellClass =
+    variant === "soft"
+      ? "rounded-[22px] border border-slate-200/80 bg-white shadow-[0_18px_45px_-32px_rgba(15,23,42,0.35)] dark:border-white/10 dark:bg-slate-900/60"
+      : CARD;
+  const headerClass =
+    variant === "soft"
+      ? "px-5 py-4 border-b border-slate-100 flex items-baseline justify-between gap-3 dark:border-white/10"
+      : CARD_HEADER;
+  const iconColor =
+    iconClassName ??
+    (variant === "soft" ? "text-secondary" : "text-[var(--brand-primary)]");
+
   return (
-    <section className={`${CARD} ${className ?? ""}`}>
-      <div className={CARD_HEADER}>
+    <section className={`${shellClass} ${className ?? ""}`}>
+      <div className={headerClass}>
         <div className="flex min-w-0 items-center gap-2.5">
           {icon ? (
-            <span
-              className={`shrink-0 text-[var(--brand-primary)] ${
-                iconClassName ?? ""
-              }`}
-            >
-              {icon}
-            </span>
+            <span className={`shrink-0 ${iconColor}`}>{icon}</span>
           ) : null}
           <div className="min-w-0">
             <h2 className="truncate font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">

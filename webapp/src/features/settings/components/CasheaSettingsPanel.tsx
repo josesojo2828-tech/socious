@@ -201,6 +201,7 @@ export function CasheaSettingsPanel({
   return (
     <div className="space-y-6">
       <SectionCard
+        variant="soft"
         icon={<CasheaLogo size="sm" />}
         title="Configuración de Cashea (Aliados Comerciales)"
         description="Gestiona cómo tu comercio cobra con Cashea, tu modalidad de liquidación (Base vs Express) y la proyección de flujo de caja."
