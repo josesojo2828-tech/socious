@@ -9,6 +9,8 @@ export interface ProductListFilters {
    * omit it so they keep purchasing/selling materials.
    */
   excludeRawMaterials?: boolean;
+  /** `true` = services only; `false` = physical products only. */
+  isService?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ export function buildListParams(
   if (filters.q?.trim()) params.q = filters.q.trim();
   if (filters.status) params.status = filters.status;
   if (filters.excludeRawMaterials) params.excludeRawMaterials = true;
+  if (filters.isService !== undefined) params.isService = filters.isService;
 
   return params;
 }
