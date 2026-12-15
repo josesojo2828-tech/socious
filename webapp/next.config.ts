@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
     cpus: 1
   },
   /**
+   * The root entry point now opens the login screen. The previous sales
+   * landing stays at `src/app/page.tsx`, unreachable at `/` while this
+   * redirect is in place.
+   */
+  async redirects() {
+    return [{ source: "/", destination: "/login", permanent: false }];
+  },
+  /**
    * Con una URL de API RELATIVA (Docker: NEXT_PUBLIC_API_URL=/api) cada llamada
    * /api/* caería en el servidor de Next, que solo conoce sus route handlers.
    * Este rewrite las proxia al backend para que el front funcione detrás de
