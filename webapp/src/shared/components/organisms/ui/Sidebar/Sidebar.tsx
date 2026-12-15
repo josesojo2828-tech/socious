@@ -65,6 +65,9 @@ const iconMap: Record<string, LucideIcon> = {
   droplet: LucideIcons.Droplet,
   mortarboard: LucideIcons.GraduationCap,
   "shopping-bag": LucideIcons.ShoppingBag,
+  package: LucideIcons.Package,
+  receipt: LucideIcons.Receipt,
+  route: LucideIcons.Route,
   folder: LucideIcons.Folder,
   "arrows-down-up": LucideIcons.ArrowUpDown,
   truck: LucideIcons.Truck,
@@ -172,10 +175,12 @@ function SidebarSection({
 
   return (
     <div className="mb-4 last:mb-0">
-      <div className="flex items-center gap-[7px] h-[26px] px-2 text-[12px] font-bold uppercase tracking-[0.12em] text-secondary-content/65">
-        <span className="w-1.5 h-1.5 rounded-full flex-none bg-primary" />
-        <span className="truncate">{t(title)}</span>
-      </div>
+      {title ? (
+        <div className="flex items-center gap-[7px] h-[26px] px-2 text-[12px] font-bold uppercase tracking-[0.12em] text-secondary-content/65">
+          <span className="w-1.5 h-1.5 rounded-full flex-none bg-primary" />
+          <span className="truncate">{t(title)}</span>
+        </div>
+      ) : null}
 
       <div className="mt-px">
         {(items || []).map((item) => (
@@ -275,7 +280,7 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
           {/* Proj row: marca + contexto (estilo .proj de Northpeak) */}
           <div className="flex flex-col flex-shrink-0 px-3 pt-3.5 pb-3 border-b border-secondary-content/10">
             <InternalLink
-              href="/"
+              href="/dashboard"
               className={clsx(
                 "flex items-center gap-[11px] w-full py-1 rounded-[7px] text-left transition-colors hover:bg-secondary-content/[0.08] focus-visible:outline-2 focus-visible:outline-primary",
                 isCollapsed && "justify-center px-0",
@@ -335,11 +340,11 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
                   "focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
                   isCollapsed && "justify-center px-0",
                 )}
-                title={isCollapsed ? "Vender" : undefined}
+                title={isCollapsed ? "Nueva venta" : undefined}
               >
                 <Plus size={15} strokeWidth={2.3} className="flex-none" />
                 {!isCollapsed && (
-                  <span className="flex-1 text-left">Vender</span>
+                  <span className="flex-1 text-left">Nueva venta</span>
                 )}
               </InternalLink>
             )}

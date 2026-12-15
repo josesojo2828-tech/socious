@@ -24,9 +24,6 @@ export class DashboardService {
   async getSidebarSections({ id, permits, modules = [], isPremium = false, isGlobalRole = false, organizationId }: { id: string; permits: string[]; modules?: string[]; isPremium?: boolean; isGlobalRole?: boolean; organizationId?: string | null }): Promise<SidebarSection[]> {
     if (!permits || permits.length === 0) return [];
 
-    const moduleKeys = new Set(modules);
-    const hasModule = (key: string) => moduleKeys.has(key);
-
     const sections: SidebarSection[] = [];
 
     if (isGlobalRole) {
@@ -109,11 +106,15 @@ export class DashboardService {
       // SECCIONES DEL TENANT (no global)
       // =========================================================================
 
-      // 1. Panel General. The storefront is not a group of its own: its
-      //    summary and the offers list are two more destinations of the main
-      //    panel. Keeping them here removes a whole sidebar group and the
-      //    "view store" entry, which the merchant can reach from the summary.
-      const generalItems: SidebarItem[] = [
+      // =========================================================================
+      // SECCIONES DEL TENANT (no global)
+      //
+      // Un solo grupo plano con el menú diario del negocio. Las pantallas que
+      // agrupan varias vistas (Cobros / Pagos e Inventario) exponen sus propias
+      // pestañas; el resto de las rutas sigue existiendo, pero no se anuncia en
+      // el rail.
+      // =========================================================================
+      const tenantItems: SidebarItem[] = [
         {
           title: "common.sidebar.dashboard",
           icon: "clipboard2-data-fill",
@@ -121,77 +122,26 @@ export class DashboardService {
         },
       ];
 
-      // Storefront entries require the CATALOG_ONLINE module (AVANZADO+).
-      if (hasModule("CATALOG_ONLINE")) {
-        // Metrics need a workspace to aggregate.
-        if (organizationId) {
-          generalItems.push({
-            title: "common.sidebar.storefront_metrics",
-            icon: "activity",
-            link: "/dashboard/tienda",
-          });
-        }
-
-        // Ofertas se sacó del rail a propósito: se va a reimplementar con otro
-        // enfoque. La ruta `/dashboard/ofertas` sigue existiendo para no romper
-        // enlaces existentes, pero ya no se anuncia acá.
-      }
-
-      sections.push({
-        title: "common.sidebar.general_panel",
-        icon: "dashboard",
-        items: generalItems,
-      });
-
-      // ERP sections require an organization: without one every mutation
+      // ERP entries require an organization: without one every mutation
       // answers 403, so the sidebar must not advertise them. The personal
       // context keeps the general panel only.
       if (organizationId) {
-        const settings = await this.tenantSettings.get(organizationId ?? null);
-
-        // 2. Ventas (agrupa todo lo referente: mostrador, pedidos y caja)
-        const salesItems: SidebarItem[] = [
+        tenantItems.push(
           {
-            title: "Punto de venta",
+            title: "Vender",
             icon: "calculator",
             link: "/dashboard/pos",
+          },
+          {
+            title: "Comprar",
+            icon: "archive",
+            link: "/dashboard/compras",
           },
           {
             title: "Ventas",
             icon: "receipt",
             link: "/dashboard/ventas",
           },
-          // Bandeja de pedidos: módulo ORDERS (AVANZADO+); el POS y las
-          // ventas en mostrador son de Básico y no dependen de ella.
-          ...(hasModule("ORDERS")
-            ? [
-                {
-                  title: "Pedidos",
-                  icon: "shopping-bag" as const,
-                  link: "/dashboard/pedidos",
-                },
-              ]
-            : []),
-          // Sin control de turnos la caja no aparece en el menú (round 2, #4):
-          // el turno siempre está abierto y las ventas no lo necesitan.
-          ...(settings.cash.shiftControl
-            ? [
-                {
-                  title: "Caja",
-                  icon: "wallet",
-                  link: "/dashboard/caja",
-                },
-              ]
-            : []),
-        ];
-        sections.push({
-          title: "Ventas",
-          icon: "receipt",
-          items: salesItems,
-        });
-
-        // 3. CRM (cartera y saldos)
-        const crmItems: SidebarItem[] = [
           {
             title: "Clientes",
             icon: "users",
@@ -203,121 +153,23 @@ export class DashboardService {
             link: "/dashboard/proveedores",
           },
           {
-            title: "Compras",
-            icon: "archive",
-            link: "/dashboard/compras",
-          },
-          {
-            title: "Cobros",
+            title: "Cobros / Pagos",
             icon: "credit-card",
-            link: "/dashboard/cuentas-por-cobrar",
+            link: "/dashboard/cobros-pagos",
           },
           {
-            title: "Pagos",
-            icon: "credit-card-fill",
-            link: "/dashboard/cuentas-por-pagar",
-          },
-        ];
-        sections.push({
-          title: "CRM",
-          icon: "users",
-          items: crmItems,
-        });
-
-        // 4. Inventario & Catálogo (los proveedores viven en el CRM)
-        const inventoryItems: SidebarItem[] = [
-          {
-            title: "Productos",
+            title: "Inventario",
             icon: "package",
-            link: "/dashboard/productos",
+            link: "/dashboard/inventario",
           },
-        ];
-        // Materiales y Servicios son opcionales por negocio: solo aparecen si
-        // la configuración los habilita (inventory.useRawMaterials/useServices).
-        if (settings.inventory.useRawMaterials) {
-          inventoryItems.push({
-            title: "Materiales",
-            icon: "database",
-            link: "/dashboard/materiales",
-          });
-        }
-        if (settings.inventory.useServices) {
-          inventoryItems.push({
-            title: "Servicios",
-            icon: "briefcase",
-            link: "/dashboard/servicios",
-          });
-        }
-        const orgMeat = this.prisma
-          ? await this.prisma.organization.findUnique({
-              where: { id: organizationId },
-              select: { isMeatProcessing: true },
-            })
-          : null;
-        if (orgMeat?.isMeatProcessing) {
-          inventoryItems.push({
-            title: "Carnes / Despiece",
-            icon: "beef",
-            link: "/dashboard/carnes",
-          });
-          inventoryItems.push({
-            title: "Piezas / Canales",
-            icon: "bone",
-            link: "/dashboard/carnes?modal=carcasses",
-          });
-        }
-        sections.push({
-          title: "Inventario",
-          icon: "package",
-          items: inventoryItems,
-        });
-
-        // 4b. Studio (plan STUDIO): mesas/sillas y agenda diaria. Cada entrada
-        // depende de su módulo; los planes sin ellos no ven la sección.
-        const studioItems: SidebarItem[] = [];
-        if (hasModule("STATIONS")) {
-          studioItems.push({
-            title: "Espacios",
-            icon: "building",
-            link: "/dashboard/espacios",
-          });
-        }
-        if (hasModule("AGENDA")) {
-          studioItems.push({
-            title: "Agenda",
-            icon: "calendar",
-            link: "/dashboard/agenda",
-          });
-        }
-        if (studioItems.length > 0) {
-          sections.push({
-            title: "Studio",
-            icon: "briefcase",
-            items: studioItems,
-          });
-        }
-
-        // 5b. Rutas de entrega (S8): módulo ROUTES del plan (AVANZADO+) más
-        // el check de configuración — sin el check la API también devuelve 409.
-        // `settings` was resolved above for the cash title.
-        if (hasModule("ROUTES") && settings.routes.enabled) {
-          sections.push({
-            title: "Entregas",
-            icon: "route",
-            items: [
-              {
-                title: "Rutas",
-                icon: "route",
-                link: "/dashboard/rutas",
-              },
-            ],
-          });
-        }
-
-        // 5c. Configuración vive en el dropdown del perfil (header), no en el
-        // rail: son ajustes de cuenta/negocio, no navegación diaria. Los links
-        // son `/dashboard/configuracion` y `?tab=organization`.
+        );
       }
+
+      sections.push({
+        title: "",
+        icon: "menu",
+        items: tenantItems,
+      });
     }
 
     return sections;
