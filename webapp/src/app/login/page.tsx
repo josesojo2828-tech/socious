@@ -8,10 +8,11 @@ import {
   Lock,
   Eye,
   EyeOff,
-  ArrowRight,
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Store,
+  LogIn,
 } from "lucide-react";
 
 // Hooks y Stores
@@ -22,11 +23,11 @@ import { useTranslation } from "@/context/i18n.context";
 import { AuthBrandPanel } from "@/shared/components/organisms/AuthBrandPanel/AuthBrandPanel";
 import { SociusBulb } from "@/shared/components/atoms/SociusBulb";
 
-/** Auth field language — indigo hairline, orange focus ring. */
+/** Auth field language — soft card input with leading icon. */
 const FIELD =
-  "h-12 w-full rounded-[4px] border border-secondary/15 bg-white px-4 text-[15px] font-medium text-base-content outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-secondary/35 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-60";
+  "h-[52px] w-full rounded-[14px] border border-slate-200 bg-slate-50/60 px-4 text-[15px] font-medium text-brand-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:font-normal placeholder:text-slate-400 focus:border-secondary focus:bg-white focus:ring-4 focus:ring-secondary/10 disabled:opacity-60";
 
-const LABEL = "mb-1.5 block text-[13px] font-medium text-base-content/60";
+const LABEL = "mb-1.5 block text-[13px] font-medium text-slate-600";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -73,34 +74,41 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-base-200 font-sans text-base-content antialiased selection:bg-primary selection:text-base-content">
+    <div className="flex min-h-screen w-full bg-[#f6f8fc] font-sans text-base-content antialiased selection:bg-secondary selection:text-secondary-content">
       <AuthBrandPanel />
 
-      <main className="flex flex-1 items-center justify-center px-6 py-16 sm:px-10">
-        <div className="w-full max-w-[480px]">
-          {/* Lockup compacto */}
-          <Link
-            href="/"
-            className="mb-8 inline-flex items-center gap-2.5 text-secondary transition-opacity hover:opacity-80"
-          >
-            <SociusBulb size={31} className="shrink-0" />
-            <span className="font-display text-[19px] font-semibold">
-              Socius
-            </span>
-          </Link>
+      <main className="flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-10">
+        {/* Mobile lockup */}
+        <Link
+          href="/"
+          className="mb-7 inline-flex items-center gap-2.5 text-secondary transition-opacity hover:opacity-80 lg:hidden"
+        >
+          <SociusBulb size={31} className="shrink-0" />
+          <span className="text-[20px] font-semibold tracking-tight">
+            Socius
+          </span>
+        </Link>
 
-          <h1 className="font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.015em] text-base-content">
-            Iniciar sesión
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-base-content/70">
-            Gestiona tu negocio desde una sola cuenta.
-          </p>
+        <section className="w-full max-w-[460px] rounded-[28px] border border-slate-200/80 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.22)] sm:p-10">
+          {/* Header */}
+          <div className="flex flex-col items-center text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/[0.08] text-secondary">
+              <Store size={28} />
+            </span>
+            <h1 className="mt-5 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-brand-ink">
+              Bienvenido de nuevo
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-slate-500">
+              {t("auth.enter_credentials") ||
+                "Ingresa tus credenciales para iniciar sesión."}
+            </p>
+          </div>
 
           {/* Error Feedback Alert */}
           {authError && (
             <div
               role="alert"
-              className="mt-6 flex items-center gap-3 rounded-[4px] border border-error/25 bg-error/10 p-3.5 text-sm font-medium text-error"
+              className="mt-6 flex items-center gap-3 rounded-[14px] border border-error/25 bg-error/5 p-3.5 text-sm font-medium text-error"
             >
               <AlertCircle size={18} className="shrink-0" />
               <span>{authError}</span>
@@ -111,7 +119,7 @@ export default function LoginPage() {
           {isSuccess && (
             <div
               role="status"
-              className="mt-6 flex items-center gap-3 rounded-[4px] border border-success/25 bg-success/10 p-3.5 text-sm font-medium text-success"
+              className="mt-6 flex items-center gap-3 rounded-[14px] border border-success/25 bg-success/5 p-3.5 text-sm font-medium text-success"
             >
               <CheckCircle2 size={18} className="shrink-0" />
               <span>
@@ -130,8 +138,8 @@ export default function LoginPage() {
               </label>
               <div className="relative">
                 <Mail
-                  size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                   aria-hidden
                 />
                 <input
@@ -155,13 +163,13 @@ export default function LoginPage() {
               <div className="mb-1.5 flex items-center justify-between gap-3">
                 <label
                   htmlFor="login-password"
-                  className="block text-[13px] font-medium text-base-content/60"
+                  className="block text-[13px] font-medium text-slate-600"
                 >
                   {t("form.labels.password") || "Contraseña"}
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-[13px] font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
+                  className="text-[12px] font-semibold text-secondary transition-colors hover:text-primary"
                 >
                   {t("common.auth.forgot_password") ||
                     "¿Olvidaste tu contraseña?"}
@@ -169,8 +177,8 @@ export default function LoginPage() {
               </div>
               <div className="relative">
                 <Lock
-                  size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                   aria-hidden
                 />
                 <input
@@ -190,10 +198,10 @@ export default function LoginPage() {
                   aria-label={
                     showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                   }
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-secondary/40 transition-colors hover:text-secondary"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-slate-400 transition-colors hover:text-secondary"
                   tabIndex={-1}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
@@ -202,7 +210,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isPending}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary text-[15px] font-semibold text-base-content transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-primary text-[15px] font-semibold text-base-content shadow-[0_12px_26px_-14px_rgba(239,95,24,0.7)] transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending ? (
                 <>
@@ -215,54 +223,62 @@ export default function LoginPage() {
                 </>
               ) : (
                 <>
+                  <LogIn size={17} />
                   <span>{t("form.buttons.login") || "Iniciar sesión"}</span>
-                  <ArrowRight size={16} />
                 </>
               )}
             </button>
           </form>
 
           {/* Switch */}
-          <p className="mt-5 text-sm text-base-content/70">
-            ¿No tienes una cuenta?{" "}
-            <Link
-              href="/register"
-              className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
-            >
-              Regístrate
-            </Link>
-          </p>
+          <div className="mt-6 flex items-center gap-3">
+            <span className="h-px flex-1 bg-slate-200" />
+            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+              o
+            </span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <Link
+            href="/register"
+            className="mt-5 flex h-[48px] w-full items-center justify-center rounded-[14px] border border-slate-200 bg-white text-[14px] font-semibold text-secondary transition-colors hover:border-secondary/30 hover:bg-secondary/[0.04]"
+          >
+            ¿No tienes una cuenta? Regístrate
+          </Link>
 
           {/* Primer uso */}
-          <p className="mt-3 text-xs text-base-content/60">
+          <p className="mt-4 text-center text-xs text-slate-500">
             ¿Primera vez?{" "}
             <Link
               href="/tutoriales"
-              className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
+              className="font-semibold text-secondary underline underline-offset-2 transition-colors hover:text-primary"
             >
               Mira los tutoriales
             </Link>
           </p>
+        </section>
 
-          {/* Legal */}
-          <p className="mt-6 text-xs leading-relaxed text-base-content/60">
+        {/* Footer */}
+        <footer className="mt-5 flex flex-col items-center gap-2 text-center text-[11px] text-slate-400">
+          <p>
             Al iniciar sesión aceptas los{" "}
             <Link
               href="/terms"
-              className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
+              className="font-medium text-slate-500 underline underline-offset-2 transition-colors hover:text-secondary"
             >
               Términos de Servicio
             </Link>{" "}
             y la{" "}
             <Link
               href="/privacy"
-              className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
+              className="font-medium text-slate-500 underline underline-offset-2 transition-colors hover:text-secondary"
             >
               Política de Privacidad
             </Link>{" "}
             de Socius.
           </p>
-        </div>
+          <p>© 2026 Socius · ERP &amp; POS</p>
+        </footer>
       </main>
     </div>
   );

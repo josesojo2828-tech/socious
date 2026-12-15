@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   UserCircle,
+  UserPlus,
   AlertCircle,
 } from 'lucide-react';
 
@@ -54,13 +55,13 @@ function requireTranslation(
   return value;
 }
 
-/** Auth field language — indigo hairline, orange focus ring. */
+/** Auth field language — soft card input with leading icon. */
 const FIELD =
-  "h-12 w-full rounded-[4px] border border-secondary/15 bg-white px-4 text-[15px] font-medium text-base-content outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-secondary/35 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-60";
+  "h-[52px] w-full rounded-[14px] border border-slate-200 bg-slate-50/60 px-4 text-[15px] font-medium text-brand-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:font-normal placeholder:text-slate-400 focus:border-secondary focus:bg-white focus:ring-4 focus:ring-secondary/10 disabled:opacity-60";
 
 const FIELD_ERROR = "border-error ring-4 ring-error/15";
 
-const LABEL = "mb-1.5 block text-[13px] font-medium text-base-content/60";
+const LABEL = "mb-1.5 block text-[13px] font-medium text-slate-600";
 
 function RegisterFormContent() {
   const searchParams = useSearchParams();
@@ -198,22 +199,19 @@ function RegisterFormContent() {
   };
 
   return (
-    <div className="w-full max-w-[480px]">
-      {/* Lockup compacto */}
-      <Link
-        href="/"
-        className="mb-8 inline-flex items-center gap-2.5 text-secondary transition-opacity hover:opacity-80"
-      >
-        <SociusBulb size={31} className="shrink-0" />
-        <span className="font-display text-[19px] font-semibold">Socius</span>
-      </Link>
-
-      <h1 className="font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.015em] text-base-content">
-        Crear cuenta
-      </h1>
-      <p className="mt-2.5 text-sm leading-relaxed text-base-content/70">
-        Creamos la cuenta a nombre del titular del negocio.
-      </p>
+    <section className="w-full max-w-[620px] rounded-[28px] border border-slate-200/80 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.22)] sm:p-9">
+      {/* Header */}
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/[0.08] text-secondary">
+          <UserPlus size={28} />
+        </span>
+        <h1 className="mt-5 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-brand-ink">
+          Crea tu cuenta
+        </h1>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-slate-500">
+          Creamos la cuenta a nombre del titular del negocio.
+        </p>
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
         {/* Nombre & Apellido */}
@@ -224,9 +222,9 @@ function RegisterFormContent() {
             </label>
             <div className="relative">
               <User
-                size={16}
+                size={18}
                 aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 id="reg-first-name"
@@ -250,9 +248,9 @@ function RegisterFormContent() {
             </label>
             <div className="relative">
               <User
-                size={16}
+                size={18}
                 aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 id="reg-last-name"
@@ -278,9 +276,9 @@ function RegisterFormContent() {
           </label>
           <div className="relative">
             <Mail
-              size={16}
+              size={18}
               aria-hidden
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
               id="reg-email"
@@ -298,68 +296,70 @@ function RegisterFormContent() {
           )}
         </div>
 
-        {/* Género */}
-        <div>
-          <label htmlFor="reg-gender" className={LABEL}>
-            {t('form.labels.gender') || 'Género'}
-          </label>
-          <div className="relative">
-            <UserCircle
-              size={16}
-              aria-hidden
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
-            />
-            <select
-              id="reg-gender"
-              {...register('gender')}
-              className={`${FIELD} appearance-none pl-11 pr-10 ${errors.gender ? FIELD_ERROR : ''}`}
-            >
-              <option value="">
-                {t('form.placeholders.select_gender') || 'Seleccionar género'}
-              </option>
-              <option value="MALE">
-                {t('form.gender_options.male') || 'Masculino'}
-              </option>
-              <option value="FEMALE">
-                {t('form.gender_options.female') || 'Femenino'}
-              </option>
-              <option value="OTHER">
-                {t('form.gender_options.other') || 'Otro'}
-              </option>
-            </select>
-            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary/40">
-              <svg
-                className="h-4 w-4 fill-current"
-                viewBox="0 0 20 20"
+        {/* Género & Fecha de Nacimiento */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reg-gender" className={LABEL}>
+              {t('form.labels.gender') || 'Género'}
+            </label>
+            <div className="relative">
+              <UserCircle
+                size={18}
                 aria-hidden
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <select
+                id="reg-gender"
+                {...register('gender')}
+                className={`${FIELD} appearance-none pl-11 pr-10 ${errors.gender ? FIELD_ERROR : ''}`}
               >
-                <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-              </svg>
-            </span>
+                <option value="">
+                  {t('form.placeholders.select_gender') || 'Seleccionar género'}
+                </option>
+                <option value="MALE">
+                  {t('form.gender_options.male') || 'Masculino'}
+                </option>
+                <option value="FEMALE">
+                  {t('form.gender_options.female') || 'Femenino'}
+                </option>
+                <option value="OTHER">
+                  {t('form.gender_options.other') || 'Otro'}
+                </option>
+              </select>
+              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <svg
+                  className="h-4 w-4 fill-current"
+                  viewBox="0 0 20 20"
+                  aria-hidden
+                >
+                  <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                </svg>
+              </span>
+            </div>
+            {errors.gender && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.gender.message}
+              </span>
+            )}
           </div>
-          {errors.gender && (
-            <span className="mt-1 block text-xs font-medium text-error">
-              {errors.gender.message}
-            </span>
-          )}
-        </div>
 
-        {/* Fecha de Nacimiento — S7 (legal-compliance): gate de edad */}
-        <div>
-          <label htmlFor="reg-birth-date" className={LABEL}>
-            {birthDateLabel}
-          </label>
-          <input
-            id="reg-birth-date"
-            type="date"
-            {...register('birthDate')}
-            className={`${FIELD} ${errors.birthDate ? FIELD_ERROR : ''}`}
-          />
-          {errors.birthDate && (
-            <span className="mt-1 block text-xs font-medium text-error">
-              {errors.birthDate.message}
-            </span>
-          )}
+          {/* Fecha de Nacimiento — S7 (legal-compliance): gate de edad */}
+          <div>
+            <label htmlFor="reg-birth-date" className={LABEL}>
+              {birthDateLabel}
+            </label>
+            <input
+              id="reg-birth-date"
+              type="date"
+              {...register('birthDate')}
+              className={`${FIELD} ${errors.birthDate ? FIELD_ERROR : ''}`}
+            />
+            {errors.birthDate && (
+              <span className="mt-1 block text-xs font-medium text-error">
+                {errors.birthDate.message}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Contraseña & Confirmación */}
@@ -370,9 +370,9 @@ function RegisterFormContent() {
             </label>
             <div className="relative">
               <Lock
-                size={16}
+                size={18}
                 aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 id="reg-password"
@@ -388,10 +388,10 @@ function RegisterFormContent() {
                 aria-label={
                   showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
                 }
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-secondary/40 transition-colors hover:text-secondary"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-slate-400 transition-colors hover:text-secondary"
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {errors.password && (
@@ -407,9 +407,9 @@ function RegisterFormContent() {
             </label>
             <div className="relative">
               <Lock
-                size={16}
+                size={18}
                 aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/40"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 id="reg-confirm-password"
@@ -427,13 +427,13 @@ function RegisterFormContent() {
                     ? 'Ocultar contraseña'
                     : 'Mostrar contraseña'
                 }
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-secondary/40 transition-colors hover:text-secondary"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-slate-400 transition-colors hover:text-secondary"
                 tabIndex={-1}
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={16} />
+                  <EyeOff size={18} />
                 ) : (
-                  <Eye size={16} />
+                  <Eye size={18} />
                 )}
               </button>
             </div>
@@ -459,20 +459,20 @@ function RegisterFormContent() {
                 setAcceptedTerms(e.target.checked);
                 if (e.target.checked) setTermsError(false);
               }}
-              className="mt-0.5 h-4 w-4 cursor-pointer rounded-[3px] border-2 border-secondary/25 accent-secondary"
+              className="mt-0.5 h-4 w-4 cursor-pointer rounded-[3px] border-2 border-slate-300 accent-secondary"
             />
-            <span className="text-xs leading-relaxed text-base-content/70">
+            <span className="text-xs leading-relaxed text-slate-600">
               Acepto los{' '}
               <Link
                 href="/terms"
-                className="font-medium text-secondary underline underline-offset-2 hover:text-base-content"
+                className="font-semibold text-secondary underline underline-offset-2 hover:text-primary"
               >
                 Términos de Servicio
               </Link>{' '}
               y la{' '}
               <Link
                 href="/privacy"
-                className="font-medium text-secondary underline underline-offset-2 hover:text-base-content"
+                className="font-semibold text-secondary underline underline-offset-2 hover:text-primary"
               >
                 Política de Privacidad
               </Link>{' '}
@@ -491,7 +491,7 @@ function RegisterFormContent() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary text-[15px] font-semibold text-base-content transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-primary text-[15px] font-semibold text-base-content shadow-[0_12px_26px_-14px_rgba(239,95,24,0.7)] transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
@@ -511,34 +511,54 @@ function RegisterFormContent() {
         </button>
       </form>
 
-      <p className="mt-5 text-sm text-base-content/70">
-        ¿Ya tienes una cuenta?{' '}
-        <Link
-          href="/login"
-          className="font-medium text-secondary underline underline-offset-2 transition-colors hover:text-base-content"
-        >
-          Inicia sesión
-        </Link>
-      </p>
-    </div>
+      <div className="mt-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-slate-200" />
+        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+          o
+        </span>
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <Link
+        href="/login"
+        className="mt-5 flex h-[48px] w-full items-center justify-center rounded-[14px] border border-slate-200 bg-white text-[14px] font-semibold text-secondary transition-colors hover:border-secondary/30 hover:bg-secondary/[0.04]"
+      >
+        ¿Ya tienes una cuenta? Inicia sesión
+      </Link>
+    </section>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <div className="flex min-h-screen w-full bg-base-200 font-sans text-base-content antialiased selection:bg-primary selection:text-base-content">
+    <div className="flex min-h-screen w-full bg-[#f6f8fc] font-sans text-base-content antialiased selection:bg-secondary selection:text-secondary-content">
       <AuthBrandPanel />
 
-      <main className="flex flex-1 items-center justify-center px-6 py-16 sm:px-10">
+      <main className="flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-10">
+        {/* Mobile lockup */}
+        <Link
+          href="/"
+          className="mb-7 inline-flex items-center gap-2.5 text-secondary transition-opacity hover:opacity-80 lg:hidden"
+        >
+          <SociusBulb size={31} className="shrink-0" />
+          <span className="text-[20px] font-semibold tracking-tight">
+            Socius
+          </span>
+        </Link>
+
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-12">
-              <Loader2 size={32} className="animate-spin text-primary" />
+              <Loader2 size={32} className="animate-spin text-secondary" />
             </div>
           }
         >
           <RegisterFormContent />
         </Suspense>
+
+        <footer className="mt-5 text-center text-[11px] text-slate-400">
+          © 2026 Socius · ERP &amp; POS
+        </footer>
       </main>
     </div>
   );
