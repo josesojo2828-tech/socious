@@ -5,8 +5,10 @@ import {
   AlertCircle,
   ArrowLeft,
   Ban,
+  Check,
   Loader2,
   MessageCircle,
+  Pencil,
   PlusCircle,
   RotateCcw,
   Search,
@@ -30,6 +32,7 @@ import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import type { Product } from "@/features/products/types/product.type";
 import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import {
   buildReturnPayload,
@@ -61,6 +64,11 @@ interface PaymentOption {
 
 interface SaleReturnWithItems {
   items?: { saleItemId?: string | null; quantity: string | number }[];
+}
+
+interface ClientOption {
+  id: string;
+  name: string;
 }
 
 /** Pills del cobro, en el lenguaje de borde/tono de las demás listas. */
@@ -129,6 +137,12 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
 
   const [cancelOpen, setCancelOpen] = useState<boolean>(false);
   const [cancelReason, setCancelReason] = useState<string>("");
+
+  const [clientModalOpen, setClientModalOpen] = useState<boolean>(false);
+  const [clients, setClients] = useState<ClientOption[]>([]);
+  const [clientsLoading, setClientsLoading] = useState<boolean>(false);
+  const [clientQuery, setClientQuery] = useState<string>("");
+  const [selectedClientId, setSelectedClientId] = useState<string>("");
 
   /** Condonar el saldo pendiente (no es un cobro). */
   const [waiveOpen, setWaiveOpen] = useState<boolean>(false);
@@ -219,6 +233,43 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
       })
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!clientModalOpen) return;
+    let alive = true;
+    setClientsLoading(true);
+    void apiClient
+      .get<Paged<ClientOption>>(ClientEndpoints.list, {
+        params: { page: 1, limit: 100 },
+      })
+      .then(({ data }) => {
+        if (alive) setClients(data.list ?? []);
+      })
+      .catch(() => {
+        if (alive) {
+          setClients([]);
+          addToast({
+            type: "error",
+            title: "Cliente",
+            message: "No se pudieron cargar los clientes.",
+          });
+        }
+      })
+      .finally(() => {
+        if (alive) setClientsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [clientModalOpen, addToast]);
+
+  const filteredClients = useMemo(() => {
+    const term = clientQuery.trim().toLowerCase();
+    if (!term) return clients;
+    return clients.filter((client) =>
+      client.name.toLowerCase().includes(term),
+    );
+  }, [clients, clientQuery]);
 
   /** Sale lines already returned, summed by sale item id (S13). */
   const fetchReturnedByLine = useCallback(
@@ -431,6 +482,45 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
     })();
   };
 
+  const handleChangeClient = () =>
+    run(async () => {
+      if (!sale) return;
+      if (!selectedClientId) {
+        addToast({
+          type: "warning",
+          title: "Cliente",
+          message: "Seleccioná un cliente.",
+        });
+        return;
+      }
+      if (selectedClientId === sale.clientId) {
+        setClientModalOpen(false);
+        return;
+      }
+
+      try {
+        await apiClient.patch(SaleEndpoints.updateClient(sale.id), {
+          clientId: selectedClientId,
+        });
+        addToast({
+          type: "success",
+          title: "Cliente",
+          message: "Cliente actualizado.",
+        });
+        setClientModalOpen(false);
+        await reload({ silent: true });
+      } catch (changeError) {
+        addToast({
+          type: "error",
+          title: "Cliente",
+          message: apiMessage(
+            changeError,
+            "No se pudo cambiar el cliente de la venta.",
+          ),
+        });
+      }
+    });
+
   const handleCancel = () =>
     run(async () => {
       if (!sale) return;
@@ -630,11 +720,25 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
             <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
               {sale.saleNumber} · {new Date(sale.issueDate).toLocaleDateString("es-VE")}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {sale.client?.name
-                ? `Cliente: ${sale.client.name}`
-                : "Venta sin cliente"}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {sale.client?.name
+                  ? `Cliente: ${sale.client.name}`
+                  : "Venta sin cliente"}
+              </p>
+              <button
+                type="button"
+                disabled={sale.status === "CANCELLED"}
+                onClick={() => {
+                  setSelectedClientId(sale.clientId ?? "");
+                  setClientQuery("");
+                  setClientModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-[#261a66]/15 px-2 py-0.5 text-[11px] font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+              >
+                <Pencil className="h-3 w-3" /> Cambiar
+              </button>
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {sale.client?.phone ? (
@@ -1279,6 +1383,104 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           ) : null}
         </div>
       </div>
+
+      {clientModalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="change-client-title"
+        >
+          <div className={`w-full max-w-lg rounded-2xl p-5 ${CARD}`}>
+            <h2
+              id="change-client-title"
+              className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100"
+            >
+              Cambiar cliente
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Seleccioná el cliente que va a quedar asociado a{" "}
+              {sale.saleNumber}.
+            </p>
+
+            <div className="relative mt-4">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={clientQuery}
+                onChange={(event) => setClientQuery(event.target.value)}
+                placeholder="Buscar cliente por nombre…"
+                className={`pl-9 ${INPUT}`}
+              />
+            </div>
+
+            <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10">
+              {clientsLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+                </div>
+              ) : filteredClients.length === 0 ? (
+                <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                  No se encontraron clientes.
+                </p>
+              ) : (
+                filteredClients.map((client) => {
+                  const isSelected = selectedClientId === client.id;
+                  const isCurrent = sale.clientId === client.id;
+                  return (
+                    <button
+                      key={client.id}
+                      type="button"
+                      onClick={() => setSelectedClientId(client.id)}
+                      className={`flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2.5 text-left text-sm transition-colors last:border-b-0 ${
+                        isSelected
+                          ? "bg-secondary/[0.08] text-secondary dark:bg-white/10 dark:text-white"
+                          : "text-[#0f0a26] hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">
+                          {client.name}
+                        </span>
+                        {isCurrent ? (
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Cliente actual
+                          </span>
+                        ) : null}
+                      </span>
+                      {isSelected ? (
+                        <Check className="h-4 w-4 shrink-0" />
+                      ) : null}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setClientModalOpen(false)}
+                className={`px-3 py-2 text-sm ${BTN_GHOST}`}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={
+                  busy ||
+                  !selectedClientId ||
+                  selectedClientId === sale.clientId
+                }
+                onClick={() => void handleChangeClient()}
+                className={`px-4 py-2 text-sm disabled:opacity-50 ${CTA_BRASS}`}
+              >
+                Guardar cliente
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {cancelOpen ? (
         <div
