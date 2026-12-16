@@ -15,7 +15,7 @@ import {
   SequenceDb,
   SequenceService,
 } from "src/shared/services/sequence.service";
-import { round2, usdToUsdt, usdToVes } from "src/shared/utils/money";
+import { derivePaymentStatus, round2, usdToUsdt, usdToVes } from "src/shared/utils/money";
 import { deriveProductStatus } from "../product/product.service";
 import { applyBomStock } from "src/shared/utils/bom-stock";
 import { restoreLotQuantity } from "../product-lot/lot-stock";
@@ -109,7 +109,10 @@ export class SaleReturnService {
     return this.prisma.$transaction(async (tx) => {
       const sale = await tx.sale.findFirst({
         where: { id: saleId, ...this.saleScopeWhere(scope.organizationId) },
-        include: { items: true },
+        include: {
+          items: true,
+          payments: { select: { amountUSD: true } },
+        },
       });
 
       if (!sale) throw new NotFoundException("Venta no encontrada.");
@@ -191,6 +194,33 @@ export class SaleReturnService {
       await this.restoreStock(scope, tx, resolved, returnNumber);
       await this.reduceClientBalance(tx, sale.clientId, totalUSD);
       await this.bookDrawerRefund(scope, tx, created.id, data, rates, totalUSD, returnNumber, sale.saleNumber);
+
+      const allReturns = await tx.saleReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { saleId: sale.id, deletedAt: null },
+      });
+      const returnedTotalUSD = round2(
+        Number(allReturns._sum.totalUSD ?? totalUSD),
+      );
+      const paidUSD = round2(
+        (sale.payments ?? []).reduce(
+          (sum, payment) => sum + Number(payment.amountUSD ?? 0),
+          0,
+        ),
+      );
+      const netTotalUSD = round2(
+        Math.max(0, Number(sale.totalUSD ?? 0) - returnedTotalUSD),
+      );
+      await tx.sale.update({
+        where: { id: sale.id },
+        data: {
+          paymentStatus: derivePaymentStatus(
+            netTotalUSD,
+            paidUSD,
+            Number(sale.waivedUSD ?? 0),
+          ),
+        },
+      });
 
       this.emitReturn(scope, {
         returnId: created.id,

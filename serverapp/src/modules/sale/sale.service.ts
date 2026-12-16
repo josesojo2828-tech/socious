@@ -459,9 +459,11 @@ export class SaleService {
       const paidUSD = round2(
         payments.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
-      const totalUSD = Number(sale.totalUSD);
+      const netTotalUSD = round2(
+        Math.max(0, Number(sale.totalUSD) - returnedBefore),
+      );
       const paymentStatus = derivePaymentStatus(
-        totalUSD,
+        netTotalUSD,
         paidUSD,
         Number(sale.waivedUSD ?? 0),
       );
@@ -742,7 +744,11 @@ export class SaleService {
       });
       const returnedUSD = round2(Number(returnedAgg._sum.totalUSD ?? 0));
       const waivedUSD = Number(sale.waivedUSD ?? 0);
-      const paymentStatus = derivePaymentStatus(totals.totalUSD, paidUSD);
+      const paymentStatus = derivePaymentStatus(
+        round2(Math.max(0, totals.totalUSD - returnedUSD)),
+        paidUSD,
+        waivedUSD,
+      );
 
       if (sale.clientId) {
         // `create` charges the client `remainingBalance(total, clientPaid)`

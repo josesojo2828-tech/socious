@@ -38,6 +38,7 @@ const makeTx = (opts: {
 } = {}) => ({
   sale: {
     findFirst: jest.fn().mockResolvedValue(opts.sale ?? makeSale()),
+    update: jest.fn(),
   },
   saleReturn: {
     create: jest.fn((args: any) =>
@@ -47,6 +48,7 @@ const makeTx = (opts: {
     findUnique: jest.fn().mockResolvedValue({ id: "ret-1" }),
     count: jest.fn().mockResolvedValue(0),
     findMany: jest.fn().mockResolvedValue([]),
+    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: "4.00" } }),
     update: jest.fn(),
   },
   saleReturnItem: {

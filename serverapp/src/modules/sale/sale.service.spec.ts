@@ -1294,6 +1294,39 @@ describe("SaleService", () => {
       expect(tx.sale.update.mock.calls[0][0].data.paymentStatus).toBe("PAID");
     });
 
+    it("marks the sale PAID when the payment covers the net total after returns", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue({
+        id: "s-1",
+        saleNumber: "VTA-00020",
+        status: "COMPLETED",
+        totalUSD: "16.00",
+        waivedUSD: "0",
+        rateBcv: "930.0000",
+        rateUsdt: "1089.4200",
+        clientId: "c-1",
+        organizationId: ORG_A,
+      });
+      tx.saleReturn.aggregate.mockResolvedValue({ _sum: { totalUSD: "6.00" } });
+      tx.salePayment.findMany
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ amountUSD: "10.00" }]);
+      tx.salePayment.create.mockResolvedValue({
+        id: "p-1",
+        amountUSD: "10.00",
+        amountVES: "9300.00",
+      });
+
+      const result = await service.addPayment(
+        { organizationId: ORG_A, createdById: "u-1" },
+        "s-1",
+        { amountOriginal: 10, currency: "USD", paymentMethod: "CASH_USD" },
+      );
+
+      expect(result.paymentStatus).toBe("PAID");
+      expect(tx.sale.update.mock.calls[0][0].data.paymentStatus).toBe("PAID");
+    });
+
     it("reduces the client outstanding balance by what was collected", async () => {
       const { service, tx } = makeService();
       tx.sale.findFirst.mockResolvedValue({
