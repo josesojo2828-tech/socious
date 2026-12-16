@@ -45,6 +45,27 @@ function apiMessage(error: unknown, fallback: string): string {
   return maybe?.response?.data?.message || fallback;
 }
 
+function receivableState(item: OpenItem): { tone: "ok" | "attention" | "over" | "neutral"; label: string } {
+  if (item.isOpen) return { tone: "neutral", label: "Sin vencimiento" };
+  if (item.daysOverdue > 60) {
+    return { tone: "over", label: "Vencida 60+ días" };
+  }
+  if (item.daysOverdue > 0) {
+    return {
+      tone: "attention",
+      label: `${item.daysOverdue} día${item.daysOverdue === 1 ? "" : "s"} vencido${item.daysOverdue === 1 ? "" : "s"}`,
+    };
+  }
+  return { tone: "ok", label: "Al día" };
+}
+
+const STATE_TONE: Record<string, string> = {
+  ok: "text-emerald-600 dark:text-emerald-400",
+  attention: "text-amber-600 dark:text-amber-400",
+  over: "text-red-600 dark:text-red-400",
+  neutral: "text-slate-500 dark:text-slate-400",
+};
+
 function itemFigures(item: OpenItem) {
   const total = Number(item.netTotalUSD ?? item.totalUSD ?? 0);
   const paid = Number(
@@ -463,87 +484,86 @@ export function ReceivablesView() {
         </div>
       </div>
 
-      <div className={`rounded-2xl overflow-hidden ${CARD}`}>
+      <div className={`rounded-xl overflow-hidden ${CARD}`}>
         <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+          <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
             Facturas abiertas
-          </h2>
+          </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             {report.openItems.length} en pantalla
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-left">
             <thead>
               <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Venta</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cliente</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">
+                  Venta
+                </th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">
+                  Cliente
+                </th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
                   Pagado / Total
                 </th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
-                  Saldo USD
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                  Saldo
                 </th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
-                  Días vencidos
-                </th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
                   Acción
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-sm">
               {report.openItems.map((item) => {
                 const figures = itemFigures(item);
+                const state = receivableState(item);
                 const bs = formatBsEquivalent(figures.outstanding, rateBcv);
+                const bsTotal = formatBsEquivalent(figures.total, rateBcv);
                 return (
                   <tr
                     key={item.id}
                     onClick={() => setSelected(item)}
                     className={`${TABLE_ROW} cursor-pointer`}
                   >
-                    <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
-                      {item.saleNumber}
+                    <td className="px-3.5 py-2.5">
+                      <p className="font-medium text-[#0f0a26] dark:text-slate-100">
+                        {item.saleNumber}
+                      </p>
+                      <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                        {new Date(item.issueDate).toLocaleDateString("es-VE")}
+                      </p>
                     </td>
-                    <td className="px-3.5 py-2.5.5 text-slate-500 dark:text-slate-400">
-                      {item.client?.name ?? "—"}
+                    <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                      <p className="max-w-[190px] truncate">
+                        {item.client?.name ?? "Sin cliente"}
+                      </p>
                     </td>
-                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                      {new Date(item.issueDate).toLocaleDateString("es-VE")}
-                    </td>
-                    <td className="px-3.5 py-2.5.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                      {formatMoneyUSD(figures.paid)} /{" "}
-                      {formatMoneyUSD(figures.total)}
-                    </td>
-                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
                       <span className="block">
-                        {formatMoneyUSD(figures.outstanding)}
+                        ${figures.paid.toFixed(2)} / ${figures.total.toFixed(2)}
                       </span>
-                      {bs ? (
+                      {bsTotal ? (
                         <span className="block text-[10px] text-slate-400">
-                          ≈ {bs}
+                          ≈ {bsTotal}
                         </span>
                       ) : null}
                     </td>
                     <td
-                      className={`px-4 py-2.5 text-right font-mono tabular-nums ${
-                        item.isOpen
-                          ? "text-slate-400 dark:text-slate-500"
-                          : item.daysOverdue > 60
-                            ? "font-semibold text-red-600 dark:text-red-400"
-                            : item.daysOverdue > 0
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-slate-400 dark:text-slate-500"
-                      }`}
+                      className={`px-5 py-3 text-right font-mono text-xs tabular-nums ${STATE_TONE[state.tone]}`}
+                      title={state.label}
                     >
-                      {item.isOpen
-                        ? "Sin vencimiento"
-                        : item.daysOverdue > 0
-                          ? item.daysOverdue
-                          : "al día"}
+                      <span className="block text-sm font-semibold">
+                        ${figures.outstanding.toFixed(2)}
+                      </span>
+                      {bs ? (
+                        <span className="block text-[10px] font-normal text-slate-400">
+                          ≈ {bs}
+                        </span>
+                      ) : null}
+                      <span className="block text-[10px]">{state.label}</span>
                     </td>
-                    <td className="px-3.5 py-2.5.5 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={(event) => {
@@ -561,8 +581,8 @@ export function ReceivablesView() {
               {report.openItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
-                    className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400"
+                    colSpan={5}
+                    className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                   >
                     No hay cuentas por cobrar: todo cobrado.
                   </td>
