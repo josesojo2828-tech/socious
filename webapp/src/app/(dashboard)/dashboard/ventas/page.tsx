@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
+  LayoutGrid,
   Loader2,
+  Package,
   Receipt,
   Search,
+  Table2,
   Upload,
+  User,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
@@ -22,27 +26,43 @@ import {
   CARD,
   CARD_HEADER,
   CTA_BRASS,
-  GLASS,
   INPUT,
   LABEL_SM,
-  TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { SaleImportModal } from "@/features/sales/components/SaleImportModal";
-import type { SalesReport, Sale, SaleStatus } from "@/features/sales/types/sale.type";
+import type {
+  SalesReport,
+  Sale,
+  SaleItem,
+  SaleStatus,
+} from "@/features/sales/types/sale.type";
 import {
   agingTotal,
   buildListParams,
   monthLabel,
   paymentStatusLabel,
 } from "@/features/sales/lib/sales-list";
+import { ProductEndpoints } from "@/features/products/services/products.endpoints";
+import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
   list: T[];
   total: number;
   totalPages: number;
+}
+
+interface ProductOption {
+  id: string;
+  name: string;
+  sku?: string;
+}
+
+interface ClientOption {
+  id: string;
+  name: string;
 }
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -66,6 +86,76 @@ const PAYMENT_TONE: Record<string, string> = {
   UNPAID: "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400",
 };
 
+const BIG_TABLE_HEAD =
+  "border-b border-base-300 bg-base-100/50 font-mono text-[12.5px] font-medium uppercase tracking-[0.07em] text-base-content/60";
+
+function formatQuantity(value: string | number): string {
+  const quantity = Number(value);
+  if (!Number.isFinite(quantity)) return String(value);
+  return quantity.toLocaleString("es-VE", { maximumFractionDigits: 2 });
+}
+
+function statusBadges(sale: Sale) {
+  const paymentLabel = paymentStatusLabel(sale.paymentStatus);
+  const returnedUSD = (sale.returns ?? []).reduce(
+    (sum, ref) => sum + Number(ref.totalUSD),
+    0,
+  );
+  const returnedFull =
+    returnedUSD > 0 && returnedUSD >= Number(sale.totalUSD) - 0.01;
+
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+      {sale.status === "CANCELLED" ? (
+        <span className="inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
+          Anulada
+        </span>
+      ) : (
+        <span
+          className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${
+            PAYMENT_TONE[sale.paymentStatus] ?? PAYMENT_TONE.UNPAID
+          }`}
+        >
+          {paymentLabel.text}
+        </span>
+      )}
+      {returnedUSD > 0 ? (
+        <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+          {returnedFull ? "Devuelta" : "Devolución parcial"}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function ProductsCell({ items }: { items?: SaleItem[] }) {
+  if (!items || items.length === 0) {
+    return <span className="text-slate-400">—</span>;
+  }
+
+  return (
+    <div className="space-y-1">
+      {items.slice(0, 2).map((item) => (
+        <p
+          key={item.id}
+          className="max-w-[300px] truncate text-[14px] text-[#0f0a26] dark:text-slate-100"
+          title={`${item.productName} · ${formatQuantity(item.quantity)}`}
+        >
+          {item.productName}{" "}
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            × {formatQuantity(item.quantity)}
+          </span>
+        </p>
+      ))}
+      {items.length > 2 ? (
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          +{items.length - 2} producto{items.length - 2 === 1 ? "" : "s"} más
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Sales ledger (S6): list with filters plus the accrual-vs-collections report.
  * The sale detail (payments, cancellation and returns, S13) lives in its own
@@ -85,11 +175,44 @@ export default function SalesPage() {
   const [q, setQ] = useState<string>("");
   const [status, setStatus] = useState<SaleStatus>(DEFAULT_SALE_STATUS);
   const [paymentStatus, setPaymentStatus] = useState<string>("");
+  const [productId, setProductId] = useState<string>("");
+  const [clientId, setClientId] = useState<string>("");
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string>("");
+  const [view, setView] = useState<"table" | "grid">("table");
+
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [clients, setClients] = useState<ClientOption[]>([]);
 
   const [report, setReport] = useState<SalesReport | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      const [productResponse, clientResponse] = await Promise.all([
+        apiClient
+          .get<Paged<ProductOption>>(ProductEndpoints.list, {
+            params: { page: 1, limit: 100 },
+          })
+          .catch(() => null),
+        apiClient
+          .get<Paged<ClientOption>>(ClientEndpoints.list, {
+            params: { page: 1, limit: 100 },
+          })
+          .catch(() => null),
+      ]);
+
+      if (cancelled) return;
+      setProducts(productResponse?.data?.list ?? []);
+      setClients(clientResponse?.data?.list ?? []);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const loadList = useCallback(
     async (
@@ -100,18 +223,28 @@ export default function SalesPage() {
         from?: string;
         to?: string;
         status?: SaleStatus;
+        productId?: string;
+        clientId?: string;
       },
     ) => {
       const { data } = await apiClient.get<Paged<Sale>>(SaleEndpoints.list, {
         params: buildListParams({
           page: targetPage,
-          ...(filters ?? { q, paymentStatus, from, to, status }),
+          ...(filters ?? {
+            q,
+            paymentStatus,
+            from,
+            to,
+            status,
+            productId,
+            clientId,
+          }),
         }),
       });
       setRows(data.list);
       setTotal(data.total);
     },
-    [page, q, paymentStatus, from, to, status],
+    [page, q, paymentStatus, from, to, status, productId, clientId],
   );
 
   const bootstrap = useCallback(
@@ -145,18 +278,56 @@ export default function SalesPage() {
     setReport(data);
   }, []);
 
-  const handleSearch = () => {
+  const applyFilters = (
+    overrides: Partial<{
+      q: string;
+      paymentStatus: string;
+      from: string;
+      to: string;
+      status: SaleStatus;
+      productId: string;
+      clientId: string;
+    }> = {},
+  ) => {
+    const next = {
+      q,
+      paymentStatus,
+      from,
+      to,
+      status,
+      productId,
+      clientId,
+      ...overrides,
+    };
     setPage(1);
-    void loadList(1).catch(() => undefined);
+    void loadList(1, next).catch(() => undefined);
+  };
+
+  const handleSearch = () => {
+    applyFilters();
   };
 
   const changeStatus = (next: SaleStatus) => {
     if (next === status) return;
     setStatus(next);
-    setPage(1);
-    void loadList(1, { q, paymentStatus, from, to, status: next }).catch(
-      () => undefined,
-    );
+    applyFilters({ status: next });
+  };
+
+  const clearFilters = () => {
+    setQ("");
+    setPaymentStatus("");
+    setProductId("");
+    setClientId("");
+    setFrom("");
+    setTo("");
+    applyFilters({
+      q: "",
+      paymentStatus: "",
+      productId: "",
+      clientId: "",
+      from: "",
+      to: "",
+    });
   };
 
   const changePage = (next: number) => {
@@ -199,7 +370,7 @@ export default function SalesPage() {
         }
         title="Ventas"
         meta={<>{total} en total</>}
-        description="Cada cobro guarda su fecha y la tasa del día."
+        description="Cada venta guarda sus productos, su cliente, la fecha y la tasa del día."
         actions={
           <>
             <button
@@ -251,7 +422,7 @@ export default function SalesPage() {
         ))}
       </div>
 
-      <div className="rounded-md border border-base-300 bg-base-100 p-3">
+      <div className="rounded-[16px] border border-slate-200/80 bg-white p-4 shadow-[0_16px_40px_-32px_rgba(15,23,42,0.35)] dark:border-white/10 dark:bg-slate-900/60">
         <QueryStatsRow
           stats={[
             { value: rows.length, label: "en esta página" },
@@ -261,7 +432,7 @@ export default function SalesPage() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className={LABEL_SM}>Buscar</span>
-            <div className="relative w-56">
+            <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="search"
@@ -270,16 +441,59 @@ export default function SalesPage() {
                 onKeyDown={(event) => {
                   if (event.key === "Enter") handleSearch();
                 }}
-                placeholder="Nº de venta o cliente"
+                placeholder="Nº de venta, cliente o producto"
                 className={`pl-9 pr-3 py-2 ${INPUT}`}
               />
             </div>
           </label>
           <label className="flex flex-col gap-1">
+            <span className={LABEL_SM}>Producto</span>
+            <select
+              value={productId}
+              onChange={(event) => {
+                const value = event.target.value;
+                setProductId(value);
+                applyFilters({ productId: value });
+              }}
+              className={`min-w-[190px] ${INPUT}`}
+            >
+              <option value="">Todos los productos</option>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                  {product.sku ? ` · ${product.sku}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className={LABEL_SM}>Cliente</span>
+            <select
+              value={clientId}
+              onChange={(event) => {
+                const value = event.target.value;
+                setClientId(value);
+                applyFilters({ clientId: value });
+              }}
+              className={`min-w-[180px] ${INPUT}`}
+            >
+              <option value="">Todos los clientes</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
             <span className={LABEL_SM}>Estado de cobro</span>
             <select
               value={paymentStatus}
-              onChange={(event) => setPaymentStatus(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setPaymentStatus(value);
+                applyFilters({ paymentStatus: value });
+              }}
               className={INPUT}
             >
               {PAYMENT_STATUS_OPTIONS.map((option) => (
@@ -294,7 +508,11 @@ export default function SalesPage() {
             <input
               type="date"
               value={from}
-              onChange={(event) => setFrom(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setFrom(value);
+                applyFilters({ from: value });
+              }}
               className={INPUT}
             />
           </label>
@@ -303,7 +521,11 @@ export default function SalesPage() {
             <input
               type="date"
               value={to}
-              onChange={(event) => setTo(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setTo(value);
+                applyFilters({ to: value });
+              }}
               className={INPUT}
             />
           </label>
@@ -313,6 +535,13 @@ export default function SalesPage() {
             className={`px-4 py-2 text-sm ${CTA_BRASS}`}
           >
             Buscar
+          </button>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className={`px-4 py-2 text-sm ${BTN_GHOST}`}
+          >
+            Limpiar
           </button>
         </div>
       </div>
@@ -400,98 +629,190 @@ export default function SalesPage() {
         </div>
       ) : null}
 
-      <div className={`rounded-2xl overflow-hidden ${CARD}`}>
-        <div className={CARD_HEADER}>
-          <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
-            Ventas
-          </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            {rows.length} en pantalla
-          </span>
+      <div className="rounded-[22px] border border-slate-200/80 bg-white shadow-[0_18px_45px_-32px_rgba(15,23,42,0.35)] dark:border-white/10 dark:bg-slate-900/60 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/10">
+          <div>
+            <h2 className="font-semibold text-[18px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              Ventas
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              {rows.length} en pantalla · {total} en total
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div
+              className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-slate-950/40"
+              role="group"
+              aria-label="Vista de ventas"
+            >
+              <button
+                type="button"
+                aria-pressed={view === "table"}
+                onClick={() => setView("table")}
+                className={
+                  view === "table"
+                    ? "inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-content shadow-sm"
+                    : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-secondary dark:text-slate-300"
+                }
+              >
+                <Table2 className="h-4 w-4" /> Tabla
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "grid"}
+                onClick={() => setView("grid")}
+                className={
+                  view === "grid"
+                    ? "inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-content shadow-sm"
+                    : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-secondary dark:text-slate-300"
+                }
+              >
+                <LayoutGrid className="h-4 w-4" /> Grid
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className={TABLE_HEAD}>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Venta</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cliente</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">Total USD</th>
-                <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cobro</th>
-                <th scope="col" className="px-3.5 py-2.5.5" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((sale) => {
-                const paymentLabel = paymentStatusLabel(sale.paymentStatus);
-                return (
+
+        {view === "table" ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[15px]">
+              <thead>
+                <tr className={BIG_TABLE_HEAD}>
+                  <th scope="col" className="px-4 py-3.5 text-left font-medium">Venta</th>
+                  <th scope="col" className="px-4 py-3.5 text-left font-medium">Fecha</th>
+                  <th scope="col" className="px-4 py-3.5 text-left font-medium">Cliente</th>
+                  <th scope="col" className="px-4 py-3.5 text-left font-medium">Productos</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Total USD</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Cobro</th>
+                  <th scope="col" className="px-4 py-3.5" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((sale) => (
                   <tr key={sale.id} className={TABLE_ROW}>
-                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
+                    <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
                       {sale.saleNumber}
                     </td>
-                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums text-slate-500 dark:text-slate-400">
                       {new Date(sale.issueDate).toLocaleDateString("es-VE")}
                     </td>
-                    <td className="px-3.5 py-2.5.5 text-[#0f0a26] dark:text-slate-100">
-                      {sale.client?.name ?? "—"}
-                    </td>
-                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
-                      ${Number(sale.totalUSD).toFixed(2)}
-                    </td>
-                    <td className="px-3.5 py-2.5.5">
-                      <span className="inline-flex items-center gap-1.5">
-                        {sale.status === "CANCELLED" ? (
-                          <span className="inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
-                            Anulada
-                          </span>
-                        ) : (
-                          <span
-                            className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${
-                              PAYMENT_TONE[sale.paymentStatus] ?? PAYMENT_TONE.UNPAID
-                            }`}
-                          >
-                            {paymentLabel.text}
-                          </span>
-                        )}
-                        {sale.returns && sale.returns.length > 0 ? (
-                          (() => {
-                            const returnedUSD = sale.returns!.reduce(
-                              (sum, ref) => sum + Number(ref.totalUSD),
-                              0,
-                            );
-                            const full = returnedUSD >= Number(sale.totalUSD) - 0.01;
-                            return (
-                              <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                                {full ? "Devuelta" : "Devolución parcial"}
-                              </span>
-                            );
-                          })()
-                        ) : null}
+                    <td className="px-4 py-3.5 align-middle text-[15px] text-[#0f0a26] dark:text-slate-100">
+                      <span className="inline-flex items-center gap-2">
+                        <User className="h-4 w-4 shrink-0 text-slate-400" />
+                        {sale.client?.name ?? "Sin cliente"}
                       </span>
                     </td>
-                    <td className="px-3.5 py-2.5.5 text-right">
+                    <td className="px-4 py-3.5 align-middle">
+                      <ProductsCell items={sale.items} />
+                    </td>
+                    <td className="px-4 py-3.5 align-middle text-right font-mono text-[15px] tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
+                      ${Number(sale.totalUSD).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3.5 align-middle text-right">
+                      {statusBadges(sale)}
+                    </td>
+                    <td className="px-4 py-3.5 align-middle text-right">
                       <button
                         type="button"
                         onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
-                        className="rounded-lg border border-[#261a66]/15 px-2.5 py-1 text-xs font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        className="rounded-lg border border-[#261a66]/15 px-3 py-1.5 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                       >
                         Ver
                       </button>
                     </td>
                   </tr>
-                );
-              })}
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                    Sin ventas para esos filtros.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex items-center justify-between border-t border-[#150f2b]/12 px-4 py-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                ))}
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-12 text-center text-[15px] text-slate-500 dark:text-slate-400">
+                      Sin ventas para esos filtros.
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-4 sm:p-5">
+            {rows.length === 0 ? (
+              <p className="py-10 text-center text-[15px] text-slate-500 dark:text-slate-400">
+                Sin ventas para esos filtros.
+              </p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {rows.map((sale) => {
+                  const items = sale.items ?? [];
+                  return (
+                    <button
+                      key={sale.id}
+                      type="button"
+                      onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
+                      className="group flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-[0_16px_36px_-28px_rgba(15,23,42,0.4)] transition-all hover:-translate-y-0.5 hover:border-secondary/25 hover:shadow-[0_20px_40px_-26px_rgba(38,26,102,0.35)] dark:border-white/10 dark:bg-slate-900/70"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-mono text-sm font-semibold text-[#0f0a26] dark:text-slate-100">
+                            {sale.saleNumber}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            {new Date(sale.issueDate).toLocaleDateString("es-VE")}
+                          </p>
+                        </div>
+                        {statusBadges(sale)}
+                      </div>
+
+                      <div className="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                        <User className="h-4 w-4 shrink-0 text-slate-400" />
+                        <span className="truncate">{sale.client?.name ?? "Sin cliente"}</span>
+                      </div>
+
+                      <div className="mt-3 flex-1 rounded-xl bg-slate-50/80 p-3 dark:bg-slate-950/30">
+                        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                          <Package className="h-3.5 w-3.5" /> Productos
+                        </p>
+                        {items.length === 0 ? (
+                          <p className="mt-2 text-sm text-slate-400">Sin productos</p>
+                        ) : (
+                          <ul className="mt-2 space-y-1.5">
+                            {items.slice(0, 3).map((item) => (
+                              <li
+                                key={item.id}
+                                className="flex items-center justify-between gap-3 text-sm"
+                              >
+                                <span className="truncate text-[#0f0a26] dark:text-slate-100">
+                                  {item.productName}
+                                </span>
+                                <span className="shrink-0 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                                  × {formatQuantity(item.quantity)}
+                                </span>
+                              </li>
+                            ))}
+                            {items.length > 3 ? (
+                              <li className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                +{items.length - 3} producto{items.length - 3 === 1 ? "" : "s"} más
+                              </li>
+                            ) : null}
+                          </ul>
+                        )}
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10">
+                        <span className="font-mono text-xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
+                          ${Number(sale.totalUSD).toFixed(2)}
+                        </span>
+                        <span className="text-xs font-semibold text-secondary transition-transform group-hover:translate-x-0.5 dark:text-slate-200">
+                          Ver detalle →
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
           <span className="font-mono tabular-nums">
             Página {page} de {totalPages}
           </span>
@@ -500,7 +821,7 @@ export default function SalesPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => changePage(page - 1)}
-              className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 p-2 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -508,7 +829,7 @@ export default function SalesPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => changePage(page + 1)}
-              className="rounded-lg border border-[#261a66]/15 p-1.5 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
+              className="rounded-lg border border-[#261a66]/15 p-2 text-[#261a66]/70 disabled:opacity-40 transition-colors dark:border-white/15 dark:text-slate-300"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

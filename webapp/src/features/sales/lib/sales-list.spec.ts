@@ -37,6 +37,17 @@ describe("sales-list (S6/S13)", () => {
       });
     });
 
+    it("sends product and client filters when present", () => {
+      expect(
+        buildListParams({ productId: "prod-1", clientId: "client-1" }),
+      ).toEqual({
+        page: 1,
+        limit: 10,
+        productId: "prod-1",
+        clientId: "client-1",
+      });
+    });
+
     it("sends the sale-state tab as the status filter", () => {
       expect(buildListParams({ status: "COMPLETED" })).toEqual({
         page: 1,

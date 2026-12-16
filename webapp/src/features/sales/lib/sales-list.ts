@@ -11,6 +11,8 @@ export interface SalesFilters {
   status?: string;
   from?: string;
   to?: string;
+  productId?: string;
+  clientId?: string;
   page?: number;
 }
 
@@ -26,6 +28,8 @@ export function buildListParams(filters: SalesFilters): Record<string, string | 
   if (filters.status) params.status = filters.status;
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
+  if (filters.productId) params.productId = filters.productId;
+  if (filters.clientId) params.clientId = filters.clientId;
 
   return params;
 }
