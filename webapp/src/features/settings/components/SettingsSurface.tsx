@@ -23,6 +23,7 @@ import {
   Beef,
   CreditCard,
   MessageCircle,
+  Palette,
   RotateCcw,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
@@ -73,6 +74,7 @@ import {
 } from "@/features/settings/components/SalesSettingsPanels";
 import { CasheaSettingsPanel } from "./CasheaSettingsPanel";
 import { OrganizationDashboardView } from "@/features/organization/components/OrganizationDashboardView";
+import { IdentityPanel } from "@/features/identity/components/IdentityPanel";
 import { PLAN_ORDER, type Plan } from "@/features/plans/types/plan.type";
 import {
   COLLECTION_MESSAGE_MAX_LENGTH,
@@ -114,6 +116,7 @@ interface ShippingAgency {
 
 type SettingsTabKey =
   | "general"
+  | "identity"
   | "organization"
   | "store"
   | "inventory"
@@ -178,6 +181,7 @@ export function SettingsSurface({
         tabParam &&
         [
           "general",
+          "identity",
           "organization",
           "store",
           "inventory",
@@ -370,6 +374,11 @@ export function SettingsSurface({
   // The public storefront is AVANZADO+ (`CATALOG_ONLINE`); Básico must not
   // see the tab at all, not even a disabled one.
   const canManageStore = planModules.includes("CATALOG_ONLINE");
+  // Identity belongs to the active workspace. When an admin configures another
+  // client's organization from the user detail, that panel is not available
+  // here (its endpoints are scoped to the active workspace, not X-Workspace-Id).
+  const canManageIdentity =
+    !organizationId && activeWorkspace?.type === "ORGANIZATION";
   // STUDIO bundles materials + services: both switches ship ON and stay
   // locked, so the plan's promise is not undone by an accidental toggle.
   const isStudioPlan = settings.planId === "STUDIO";
@@ -456,6 +465,9 @@ export function SettingsSurface({
 
   const settingsTabs: { key: SettingsTabKey; label: string; icon: LucideIcon }[] = [
     { key: "general", label: "General", icon: Settings2 },
+    ...(canManageIdentity
+      ? [{ key: "identity" as const, label: "Identidad", icon: Palette }]
+      : []),
     { key: "organization", label: "Organización y Equipo", icon: Building2 },
     ...(canManageStore && canSeeSettingsSection("store", platformAdmin)
       ? [{ key: "store" as const, label: "Tienda", icon: Store }]
@@ -936,6 +948,10 @@ export function SettingsSurface({
       ) : null}
             </div>
           ) : null}
+
+      {tab === "identity" && canManageIdentity ? (
+        <IdentityPanel embedded />
+      ) : null}
 
       {tab === "organization" ? (
         <div className="space-y-6">
