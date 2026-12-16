@@ -109,7 +109,7 @@ function SidebarLink({
       rel={item?.newTab ? "noopener noreferrer" : undefined}
       title={isCollapsed ? t(item?.title || "") : undefined}
       className={clsx(
-        "flex items-center gap-3 h-10 px-3 rounded-[7px] text-[15.5px] font-semibold tracking-[0.008em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group mb-px",
+        "flex items-center gap-3.5 h-11 px-3.5 rounded-[8px] text-[16.5px] font-semibold tracking-[0.008em] transition-colors duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] group mb-px",
         "focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2",
         isCollapsed && "justify-center px-0",
         isActive
@@ -118,7 +118,7 @@ function SidebarLink({
       )}
     >
       <IconComponent
-        size={18}
+        size={20}
         className={clsx(
           "flex-shrink-0 transition-colors duration-150",
           isActive
