@@ -267,6 +267,11 @@ export class ListSalesQueryDto {
   @IsString()
   clientId?: string;
 
+  /** Only sales containing a line for this product. */
+  @IsOptional()
+  @IsString()
+  productId?: string;
+
   @IsOptional()
   @IsEnum(PaymentStatus)
   paymentStatus?: PaymentStatus;

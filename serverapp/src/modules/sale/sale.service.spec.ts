@@ -2078,6 +2078,34 @@ describe("SaleService", () => {
     });
   });
 
+  describe("list filters", () => {
+    it("filters sales by productId and searches product names in q", async () => {
+      const { service, prisma } = makeService();
+      prisma.sale.findMany.mockResolvedValue([]);
+      prisma.sale.count.mockResolvedValue(0);
+
+      await service.list(
+        { organizationId: ORG_A },
+        { productId: "prod-1", q: "arroz", page: 1, limit: 10 },
+      );
+
+      const findArgs = prisma.sale.findMany.mock.calls[0][0] as any;
+      const and = findArgs.where.AND as any[];
+      expect(and).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            items: { some: { productId: "prod-1" } },
+          }),
+          expect.objectContaining({
+            OR: expect.arrayContaining([
+              { items: { some: { productName: { contains: "arroz", mode: "insensitive" } } } },
+            ]),
+          }),
+        ]),
+      );
+    });
+  });
+
   describe("cancel reason", () => {
     const saleForCancel = () => ({
       id: "s-1",

@@ -681,6 +681,9 @@ export class SaleService {
     ];
 
     if (query.clientId) filters.push({ clientId: query.clientId });
+    if (query.productId) {
+      filters.push({ items: { some: { productId: query.productId } } });
+    }
     if (query.paymentStatus) filters.push({ paymentStatus: query.paymentStatus });
     if (query.status) filters.push({ status: query.status });
 
@@ -700,6 +703,11 @@ export class SaleService {
           { saleNumber: { contains: q, mode: "insensitive" } },
           { notes: { contains: q, mode: "insensitive" } },
           { client: { name: { contains: q, mode: "insensitive" } } },
+          {
+            items: {
+              some: { productName: { contains: q, mode: "insensitive" } },
+            },
+          },
         ],
       });
     }
