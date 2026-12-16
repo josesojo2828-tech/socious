@@ -532,6 +532,93 @@ export class SaleService {
   }
 
   // ------------------------------------------------------------------
+  // Reassign the client of an existing sale
+  // ------------------------------------------------------------------
+
+  /**
+   * Moves a sale to another client. Only the outstanding balance is moved
+   * between the two client ledgers (never the full sale total), so fully
+   * paid/waived/returned sales do not create fake debt for the new client.
+   */
+  async updateClient(scope: SaleScope, saleId: string, clientId: string) {
+    const nextClientId = clientId.trim();
+
+    return this.prisma.$transaction(async (tx) => {
+      const sale = await tx.sale.findFirst({
+        where: { id: saleId, ...this.scopeWhere(scope.organizationId) },
+        include: {
+          payments: true,
+          returns: { select: { totalUSD: true } },
+        },
+      });
+
+      if (!sale) throw new NotFoundException("Venta no encontrada.");
+      if (sale.status !== SaleStatus.COMPLETED) {
+        throw new ConflictException(
+          "No se puede cambiar el cliente de una venta anulada.",
+        );
+      }
+
+      const nextClient = await tx.client.findFirst({
+        where: {
+          id: nextClientId,
+          organizationId: scope.organizationId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+      if (!nextClient) throw new NotFoundException("Cliente no encontrado.");
+
+      if (sale.clientId === nextClientId) {
+        return tx.sale.findUnique({
+          where: { id: sale.id },
+          include: { client: true },
+        });
+      }
+
+      const clientPaidUSD = round2(
+        (sale.payments ?? [])
+          .filter((payment) => payment.paymentMethod !== CASHEA_PAYMENT_METHOD)
+          .reduce((sum, payment) => sum + Number(payment.amountUSD), 0),
+      );
+      const returnedUSD = round2(
+        (sale.returns ?? []).reduce(
+          (sum, saleReturn) => sum + Number(saleReturn.totalUSD ?? 0),
+          0,
+        ),
+      );
+      const outstandingUSD = Math.max(
+        0,
+        round2(
+          remainingBalance(
+            Number(sale.totalUSD),
+            clientPaidUSD,
+            Number(sale.waivedUSD ?? 0),
+          ) -
+            returnedUSD -
+            Number(sale.casheaFinancedUSD ?? 0),
+        ),
+      );
+
+      if (sale.clientId) {
+        await this.addToClientBalance(tx, sale.clientId, -outstandingUSD);
+      }
+      await this.addToClientBalance(tx, nextClientId, outstandingUSD);
+
+      await tx.saleReturn.updateMany({
+        where: { saleId: sale.id },
+        data: { clientId: nextClientId },
+      });
+
+      return tx.sale.update({
+        where: { id: sale.id },
+        data: { clientId: nextClientId },
+        include: { client: true },
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
   // Append items to an existing sale
   // ------------------------------------------------------------------
 

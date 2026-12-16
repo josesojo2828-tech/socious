@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -24,6 +25,7 @@ import {
   CreateSaleDto,
   ListSalesQueryDto,
   SalesReportQueryDto,
+  UpdateSaleClientDto,
   WaiveSaleDto,
 } from "./dto/sale.dto";
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
@@ -190,6 +192,16 @@ export class SaleController {
   ) {
     const scope = await this.resolveScope(request);
     return this.saleService.waive(scope, id, body, request.user?.id);
+  }
+
+  @Patch(":id/client")
+  async updateClient(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: UpdateSaleClientDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.saleService.updateClient(scope, id, body.clientId);
   }
 
   @Post(":id/items")

@@ -258,6 +258,13 @@ export class CancelSaleDto {
   reason: string;
 }
 
+export class UpdateSaleClientDto {
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString({ message: "El cliente es obligatorio." })
+  @IsNotEmpty({ message: "El cliente es obligatorio." })
+  clientId: string;
+}
+
 export class ListSalesQueryDto {
   @IsOptional()
   @IsString()

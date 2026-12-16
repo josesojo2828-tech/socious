@@ -59,7 +59,8 @@ const makeTx = () => ({
   productComponent: {
     findMany: jest.fn().mockResolvedValue([]),
   },
-  client: { update: jest.fn() },
+  client: { update: jest.fn(), findFirst: jest.fn() },
+  saleReturn: { updateMany: jest.fn() },
   order: { updateMany: jest.fn() },
 });
 
@@ -2075,6 +2076,75 @@ describe("SaleService", () => {
         previousStock: 0,
         newStock: -1,
       });
+    });
+  });
+
+  describe("updateClient", () => {
+    const openSale = (overrides: Record<string, unknown> = {}) => ({
+      id: "s-1",
+      saleNumber: "VTA-00001",
+      organizationId: ORG_A,
+      status: "COMPLETED",
+      clientId: "client-old",
+      totalUSD: "100.00",
+      waivedUSD: "0",
+      casheaFinancedUSD: null,
+      payments: [{ paymentMethod: "CASH", amountUSD: "30.00" }],
+      returns: [{ totalUSD: "10.00" }],
+      ...overrides,
+    });
+
+    it("moves only the outstanding balance and relinks returns", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(openSale());
+      tx.client.findFirst.mockResolvedValue({ id: "client-new" });
+
+      const updated = await service.updateClient(
+        { organizationId: ORG_A },
+        "s-1",
+        "client-new",
+      );
+
+      expect(updated.clientId).toBe("client-new");
+      // 100 total - 30 paid - 10 returned = 60 outstanding moved.
+      expect(tx.client.update).toHaveBeenCalledWith({
+        where: { id: "client-old" },
+        data: { currentBalanceUSD: { increment: -60 } },
+      });
+      expect(tx.client.update).toHaveBeenCalledWith({
+        where: { id: "client-new" },
+        data: { currentBalanceUSD: { increment: 60 } },
+      });
+      expect(tx.saleReturn.updateMany).toHaveBeenCalledWith({
+        where: { saleId: "s-1" },
+        data: { clientId: "client-new" },
+      });
+    });
+
+    it("does not create debt when the sale is already settled", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(
+        openSale({
+          payments: [{ paymentMethod: "CASH", amountUSD: "100.00" }],
+          returns: [],
+        }),
+      );
+      tx.client.findFirst.mockResolvedValue({ id: "client-new" });
+
+      await service.updateClient({ organizationId: ORG_A }, "s-1", "client-new");
+
+      expect(tx.client.update).not.toHaveBeenCalled();
+    });
+
+    it("rejects a client from another organization", async () => {
+      const { service, tx } = makeService();
+      tx.sale.findFirst.mockResolvedValue(openSale());
+      tx.client.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.updateClient({ organizationId: ORG_A }, "s-1", "client-x"),
+      ).rejects.toThrow("Cliente no encontrado.");
+      expect(tx.sale.update).not.toHaveBeenCalled();
     });
   });
 
