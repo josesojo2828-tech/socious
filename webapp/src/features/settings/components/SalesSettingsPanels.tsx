@@ -59,6 +59,7 @@ export function PaymentMethodsPanel() {
     { code: string; label: string; currency: string }[]
   >([]);
   const [disabledCodes, setDisabledCodes] = useState<string[]>([]);
+  const [primaryCode, setPrimaryCode] = useState<string>("PAGO_MOVIL");
   const [methodDetails, setMethodDetails] = useState<Record<string, string>>({});
 
   const fetchList = useCallback(async () => {
@@ -77,6 +78,7 @@ export function PaymentMethodsPanel() {
       // Cashea se gestiona exclusivamente desde su pestaña dedicada (Cashea BNPL)
       setBuiltins(allBuiltins.filter((m) => m.code !== "CASHEA"));
       setDisabledCodes(currentSettings?.payments?.disabledCodes ?? []);
+      setPrimaryCode(currentSettings?.payments?.primaryCode ?? "PAGO_MOVIL");
       setMethodDetails(currentSettings?.payments?.details ?? {});
       setRows(Array.isArray(customs.data) ? customs.data : []);
     } catch (error) {
@@ -96,6 +98,22 @@ export function PaymentMethodsPanel() {
 
   const handleDetailChange = (methodCode: string, text: string) => {
     setMethodDetails((prev) => ({ ...prev, [methodCode]: text }));
+  };
+
+  const setPrimaryMethod = async (methodCode: string) => {
+    if (primaryCode === methodCode) return;
+    const previous = primaryCode;
+    setPrimaryCode(methodCode);
+    try {
+      await updateTenantSettings({ payments: { primaryCode: methodCode } });
+    } catch (error) {
+      setPrimaryCode(previous);
+      addToast({
+        type: "error",
+        title: "Métodos de pago",
+        message: apiMessage(error, "No se pudo guardar el método principal."),
+      });
+    }
   };
 
   const handleDetailSave = async (methodCode: string, text: string) => {
@@ -194,7 +212,7 @@ export function PaymentMethodsPanel() {
       variant="soft"
       icon={<CreditCard className="h-5 w-5" />}
       title="Métodos de pago"
-      description="Los base (efectivo, pago móvil, Zelle, USDT…) siempre están. Creá los tuyos: Pago Móvil Mercantil, Zelle de Ana, etc."
+      description="Los base (efectivo, pago móvil, Zelle, USDT…) siempre están. Marcá uno como principal para el mensaje de cobro y creá los tuyos si hace falta."
     >
       <ul className="mb-6 space-y-3">
         {builtins.map((method) => (
@@ -214,17 +232,37 @@ export function PaymentMethodsPanel() {
                   Moneda: {method.currency}
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <input
-                  type="checkbox"
-                  className="accent-indigo-600"
-                  checked={!disabledCodes.includes(method.code)}
-                  onChange={(event) =>
-                    void toggleBuiltin(method.code, event.target.checked)
-                  }
-                />
-                Activo en POS
-              </label>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <label
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                    !disabledCodes.includes(method.code)
+                      ? "cursor-pointer text-indigo-600 dark:text-indigo-300"
+                      : "cursor-not-allowed text-slate-400"
+                  }`}
+                  title="Método que se usa por defecto en el mensaje de cobro"
+                >
+                  <input
+                    type="radio"
+                    name="primary-payment-method"
+                    className="accent-indigo-600"
+                    checked={primaryCode === method.code}
+                    disabled={disabledCodes.includes(method.code)}
+                    onChange={() => void setPrimaryMethod(method.code)}
+                  />
+                  Principal
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <input
+                    type="checkbox"
+                    className="accent-indigo-600"
+                    checked={!disabledCodes.includes(method.code)}
+                    onChange={(event) =>
+                      void toggleBuiltin(method.code, event.target.checked)
+                    }
+                  />
+                  Activo en POS
+                </label>
+              </div>
             </div>
 
             <div className="mt-2.5">
@@ -316,7 +354,25 @@ export function PaymentMethodsPanel() {
                   </p>
                   <p className="text-xs text-slate-400">Moneda: {method.currency}</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <label
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      method.active
+                        ? "cursor-pointer text-indigo-600 dark:text-indigo-300"
+                        : "cursor-not-allowed text-slate-400"
+                    }`}
+                    title="Método que se usa por defecto en el mensaje de cobro"
+                  >
+                    <input
+                      type="radio"
+                      name="primary-payment-method"
+                      className="accent-indigo-600"
+                      checked={primaryCode === method.code}
+                      disabled={!method.active}
+                      onChange={() => void setPrimaryMethod(method.code)}
+                    />
+                    Principal
+                  </label>
                   <Toggle
                     checked={method.active}
                     onChange={() => void toggle(method)}

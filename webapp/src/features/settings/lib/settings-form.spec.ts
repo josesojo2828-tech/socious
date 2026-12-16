@@ -49,6 +49,7 @@ const base: TenantSettings = {
     disabledCodes: [],
     instructions: "",
     collectionMessage: "Hola {{cliente}}",
+    primaryCode: "PAGO_MOVIL",
   },
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },

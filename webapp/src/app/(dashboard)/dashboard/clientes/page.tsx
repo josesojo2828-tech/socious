@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Copy, Loader2, Plus, Search } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
@@ -13,6 +13,7 @@ import {
   portfolioSummary,
 } from "@/features/clients/lib/client-form";
 import { buildListParams } from "@/features/clients/lib/client-list";
+import { useCollectionMessage } from "@/features/clients/hooks/useCollectionMessage";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
@@ -39,6 +40,7 @@ const TONE_CLASS: Record<string, string> = {
 /** Client CRM list (S1 + S3): Maison table, page-scoped summary, search. */
 export default function ClientsPage() {
   const { addToast } = useToastStore();
+  const { ready: collectionReady, copyMessage } = useCollectionMessage();
 
   const [rows, setRows] = useState<Client[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -88,6 +90,21 @@ export default function ClientsPage() {
       cancelled = true;
     };
   }, [addToast, page, query]);
+
+  const handleCopyCollection = async (client: Client) => {
+    if (!collectionReady) return;
+    const ok = await copyMessage(
+      client.name,
+      Number(client.currentBalanceUSD),
+    );
+    addToast({
+      type: ok ? "success" : "error",
+      title: "Mensaje de cobro",
+      message: ok
+        ? "Mensaje copiado al portapapeles."
+        : "No se pudo copiar el mensaje.",
+    });
+  };
 
   // Summary strip aggregates, computed only from the rows on this page.
   const summary = portfolioSummary(rows);
@@ -158,6 +175,7 @@ export default function ClientsPage() {
                 <th scope="col" className="px-3.5 py-2.5.5 font-medium">Correo</th>
                 <th scope="col" className="px-3.5 py-2.5.5 font-medium">Teléfono</th>
                 <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">Cobro</th>
               </tr>
             </thead>
             <tbody className="text-sm">
@@ -194,13 +212,34 @@ export default function ClientsPage() {
                     >
                       {state.label}
                     </td>
+                    <td className="px-3.5 py-2.5 text-right">
+                      <button
+                        type="button"
+                        disabled={
+                          !collectionReady ||
+                          Number(client.currentBalanceUSD) <= 0
+                        }
+                        title={
+                          Number(client.currentBalanceUSD) <= 0
+                            ? "Sin saldo pendiente"
+                            : "Copiar mensaje de cobro"
+                        }
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void handleCopyCollection(client);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                      >
+                        <Copy className="h-3.5 w-3.5" /> Copiar
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
               {rows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                   >
                     {query.trim()

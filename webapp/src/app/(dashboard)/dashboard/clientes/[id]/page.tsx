@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
+  Copy,
   Loader2,
   Pencil,
   Trash2,
@@ -22,6 +23,7 @@ import { balanceState } from "@/features/clients/lib/client-form";
 import { clientSections } from "@/features/clients/lib/client-detail";
 import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
 import { ClientPurchasesCard } from "@/features/clients/components/ClientPurchasesCard";
+import { useCollectionMessage } from "@/features/clients/hooks/useCollectionMessage";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
@@ -53,6 +55,7 @@ export default function ClientDetailPage() {
   const router = useRouter();
   const clientId = params?.id as string | undefined;
   const { addToast } = useToastStore();
+  const { ready: collectionReady, copyMessage } = useCollectionMessage();
 
   const [client, setClient] = useState<Client | null>(null);
   const [balance, setBalance] = useState<ClientBalance | null>(null);
@@ -88,6 +91,21 @@ export default function ClientDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const handleCopyCollection = async (): Promise<void> => {
+    if (!client || !collectionReady) return;
+    const amountUSD = Number(
+      balance?.currentBalanceUSD ?? client.currentBalanceUSD,
+    );
+    const ok = await copyMessage(client.name, amountUSD);
+    addToast({
+      type: ok ? "success" : "error",
+      title: "Mensaje de cobro",
+      message: ok
+        ? "Mensaje copiado al portapapeles."
+        : "No se pudo copiar el mensaje.",
+    });
+  };
 
   const handleDelete = async (): Promise<void> => {
     if (!client) return;
@@ -175,6 +193,26 @@ export default function ClientDetailPage() {
         back={{ href: "/dashboard/clientes", label: "Volver a clientes" }}
         actions={
           <>
+            <button
+              type="button"
+              disabled={
+                !collectionReady ||
+                Number(
+                  balance?.currentBalanceUSD ?? client.currentBalanceUSD,
+                ) <= 0
+              }
+              title={
+                Number(
+                  balance?.currentBalanceUSD ?? client.currentBalanceUSD,
+                ) <= 0
+                  ? "Sin saldo pendiente"
+                  : "Copiar mensaje de cobro"
+              }
+              className={BTN_GHOST + " h-11 px-4 text-sm disabled:opacity-40"}
+              onClick={() => void handleCopyCollection()}
+            >
+              <Copy className="h-4 w-4" /> Copiar cobro
+            </button>
             <button
               type="button"
               className={CTA_NAVY + " h-11 px-4 text-sm"}

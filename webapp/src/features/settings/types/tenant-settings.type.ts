@@ -57,6 +57,8 @@ export interface TenantSettings {
     details?: Record<string, string>;
     /** Plantilla del mensaje de cobro ({{cliente}}, {{monto}}, {{metodo_pago}}). */
     collectionMessage: string;
+    /** Código del método de pago que se muestra como principal en el cobro. */
+    primaryCode: string;
   };
   /**
    * Purchase-screen switches (S14 #2): `onlySupplierProducts` filters the

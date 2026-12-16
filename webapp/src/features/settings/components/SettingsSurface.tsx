@@ -1072,7 +1072,7 @@ export function SettingsSurface({
               className="lg:col-span-2"
               icon={<MessageCircle className="h-5 w-5" />}
               title="Mensaje de cobro"
-              description="Plantilla para los recordatorios de cobro. Tocá una variable para insertarla donde está el cursor. Se guarda al salir del campo."
+              description="Plantilla para los recordatorios de cobro. Tocá una variable para insertarla donde está el cursor. El método de pago sale del marcado como principal en Métodos de pago. Se guarda al salir del campo."
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
