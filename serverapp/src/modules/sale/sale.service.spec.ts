@@ -2179,6 +2179,40 @@ describe("SaleService", () => {
     });
   });
 
+  describe("list response contract", () => {
+    it("decorates each sale with the canonical balance fields", async () => {
+      const { service, prisma } = makeService();
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          id: "s-1",
+          saleNumber: "VTA-00024",
+          totalUSD: "17.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [{ amountUSD: "5.98", paymentMethod: "PAGO_MOVIL" }],
+          returns: [{ totalUSD: "5.00" }],
+        },
+      ]);
+      prisma.sale.count.mockResolvedValue(1);
+
+      const page = await service.list(
+        { organizationId: ORG_A },
+        { page: 1, limit: 10 },
+      );
+
+      expect(page.list[0]).toMatchObject({
+        totalOriginalUSD: 17,
+        returnedUSD: 5,
+        netTotalUSD: 12,
+        paidUSD: 5.98,
+        outstandingUSD: 6.02,
+      });
+      expect(
+        prisma.sale.findMany.mock.calls[0][0].where.AND[0],
+      ).toEqual({ organizationId: ORG_A, deletedAt: null });
+    });
+  });
+
   describe("cancel reason", () => {
     const saleForCancel = () => ({
       id: "s-1",

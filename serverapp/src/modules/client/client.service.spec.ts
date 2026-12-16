@@ -135,6 +135,51 @@ describe("ClientService", () => {
     });
   });
 
+  describe("list balance decoration", () => {
+    it("returns the canonical balance on each client row within the workspace", async () => {
+      const { service, prisma } = makeService();
+      prisma.client.findMany.mockResolvedValue([
+        {
+          id: "c-1",
+          name: "Dorka Torres",
+          creditLimitUSD: "0",
+          currentBalanceUSD: "999.00", // stale cache must be overridden
+        },
+      ]);
+      prisma.client.count.mockResolvedValue(1);
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "17.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [{ amountUSD: "5.98", paymentMethod: "PAGO_MOVIL" }],
+          returns: [{ totalUSD: "5.00" }],
+        },
+      ]);
+
+      const page = await service.list(
+        { organizationId: ORG_A },
+        { page: 1, limit: 10 },
+      );
+
+      expect(page.list[0]).toMatchObject({
+        id: "c-1",
+        totalOriginalUSD: 17,
+        returnedUSD: 5,
+        totalUSD: 12,
+        paidUSD: 5.98,
+        currentBalanceUSD: 6.02,
+        outstandingUSD: 6.02,
+      });
+      expect(prisma.sale.findMany.mock.calls[0][0].where).toMatchObject({
+        organizationId: ORG_A,
+        status: "COMPLETED",
+        deletedAt: null,
+      });
+    });
+  });
+
   describe("balance", () => {
     const clientRow = (creditLimitUSD = "100.00") => ({
       id: "c-1",
