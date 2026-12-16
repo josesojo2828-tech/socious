@@ -3,6 +3,7 @@ import {
   agingTotal,
   buildListParams,
   buildReturnPayload,
+  itemReturnBreakdown,
   monthLabel,
   paymentStatusLabel,
   returnableQuantity,
@@ -113,6 +114,45 @@ describe("sales-list (S6/S13)", () => {
 
     it("treats missing quantities as zero", () => {
       expect(returnableQuantity(line({ quantity: undefined as never }), {})).toBe(0);
+    });
+  });
+
+  describe("itemReturnBreakdown", () => {
+    it("moves a fully returned line out of the remaining amount", () => {
+      const result = itemReturnBreakdown(
+        { ...line({ id: "li-2", quantity: "1.00", totalUSD: "5.00" }) },
+        [{ totalUSD: "5.00", items: [{ saleItemId: "li-2", quantity: "1" }] }],
+      );
+
+      expect(result).toEqual({
+        returnedQty: 1,
+        remainingQty: 0,
+        returnedUSD: 5,
+        remainingUSD: 0,
+      });
+    });
+
+    it("prorates a partial return against the line total", () => {
+      const result = itemReturnBreakdown(
+        line({ id: "li-1", quantity: "2.00", totalUSD: "10.00" }),
+        [{ totalUSD: "5.00", items: [{ saleItemId: "li-1", quantity: "1" }] }],
+      );
+
+      expect(result).toEqual({
+        returnedQty: 1,
+        remainingQty: 1,
+        returnedUSD: 5,
+        remainingUSD: 5,
+      });
+    });
+
+    it("leaves untouched lines as they are", () => {
+      expect(itemReturnBreakdown(line(), [])).toEqual({
+        returnedQty: 0,
+        remainingQty: 10,
+        returnedUSD: 0,
+        remainingUSD: 20,
+      });
     });
   });
 

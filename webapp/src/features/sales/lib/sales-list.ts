@@ -1,4 +1,9 @@
-import type { SalesReport, SaleItem, Sale } from "../types/sale.type";
+import type {
+  SalesReport,
+  SaleItem,
+  Sale,
+  SaleReturnRef,
+} from "../types/sale.type";
 
 /**
  * Pure helpers for the sales screen (S6): list params, report labels and the
@@ -92,6 +97,41 @@ export function buildReturnPayload(selections: ReturnSelection[], reason?: strin
     items,
     ...(reason?.trim() ? { reason: reason.trim() } : {}),
   };
+}
+
+export interface SaleItemReturnBreakdown {
+  returnedQty: number;
+  remainingQty: number;
+  returnedUSD: number;
+  remainingUSD: number;
+}
+
+/**
+ * Splits a sale line into what is still part of the sale and what has already
+ * been returned. The returned amount is the proportional share of the line
+ * total, so discounts and taxes stay consistent with the document total.
+ */
+export function itemReturnBreakdown(
+  item: SaleItem,
+  returns: SaleReturnRef[] = [],
+): SaleItemReturnBreakdown {
+  const soldQty = Math.max(0, Number(item.quantity) || 0);
+  const returnedRaw = returns.reduce(
+    (sum, saleReturn) =>
+      sum +
+      (saleReturn.items ?? [])
+        .filter((line) => line.saleItemId === item.id)
+        .reduce((lineSum, line) => lineSum + Number(line.quantity || 0), 0),
+    0,
+  );
+  const returnedQty = Math.min(soldQty, Math.max(0, returnedRaw));
+  const remainingQty = Math.max(0, soldQty - returnedQty);
+  const lineTotal = Number(item.totalUSD) || 0;
+  const returnedUSD =
+    soldQty > 0 ? Math.round(lineTotal * (returnedQty / soldQty) * 100) / 100 : 0;
+  const remainingUSD = Math.round((lineTotal - returnedUSD) * 100) / 100;
+
+  return { returnedQty, remainingQty, returnedUSD, remainingUSD };
 }
 
 export function paymentStatusLabel(

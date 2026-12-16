@@ -33,6 +33,7 @@ import { PaymentMethodEndpoints } from "@/features/payment-method/services/payme
 import type { Sale } from "@/features/sales/types/sale.type";
 import {
   buildReturnPayload,
+  itemReturnBreakdown,
   paymentStatusLabel,
   returnableQuantity,
 } from "@/features/sales/lib/sales-list";
@@ -76,6 +77,10 @@ const INLINE_INPUT =
 function apiMessage(error: unknown, fallback: string): string {
   const maybe = error as { response?: { data?: { message?: string } } };
   return maybe?.response?.data?.message || fallback;
+}
+
+function formatQty(value: number): string {
+  return value.toLocaleString("es-VE", { maximumFractionDigits: 2 });
 }
 
 const PRODUCT_PAGE_SIZE = 100;
@@ -590,6 +595,24 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
     );
   }
 
+  const itemBreakdowns = (sale.items ?? []).map((item) => ({
+    item,
+    ...itemReturnBreakdown(item, sale.returns ?? []),
+  }));
+  const activeItems = itemBreakdowns.filter((row) => row.remainingQty > 0);
+  const returnedItems = itemBreakdowns.filter((row) => row.returnedQty > 0);
+  const returnedTotalUSD =
+    Math.round(
+      (sale.returns ?? []).reduce(
+        (sum, ref) => sum + Number(ref.totalUSD || 0),
+        0,
+      ) * 100,
+    ) / 100;
+  const netTotalUSD = Math.max(
+    0,
+    Math.round((Number(sale.totalUSD) - returnedTotalUSD) * 100) / 100,
+  );
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
       <InternalLink
@@ -650,52 +673,49 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
           ) : null}
 
           <div className="space-y-1 mb-4">
-            {(sale.items ?? []).map((item) => {
-              const returnedUSD = (sale.returns ?? []).reduce(
-                (sum, ref) =>
-                  sum +
-                  (ref.items ?? [])
-                    .filter((line) => line.saleItemId === item.id)
-                    .reduce(
-                      (lineSum, line) => lineSum + Number(line.quantity),
-                      0,
-                    ) *
-                  Number(item.unitPriceUSD),
-                0,
-              );
-              const returnedQty = (sale.returns ?? []).reduce(
-                (sum, ref) =>
-                  sum +
-                  (ref.items ?? [])
-                    .filter((line) => line.saleItemId === item.id)
-                    .reduce((lineSum, line) => lineSum + Number(line.quantity), 0),
-                0,
-              );
-              return (
-                <SectionRow
-                  key={item.id}
-                  label={`${item.quantity}${item.product?.unit ? ` ${item.product.unit}` : ""} × ${item.productName}${item.lot?.code ? ` (${item.lot.code})` : ""}`}
-                  hint={
-                    returnedQty > 0
-                      ? `$${Number(item.unitPriceUSD).toFixed(2)} · devuelto ${returnedQty} ($${returnedUSD.toFixed(2)})`
-                      : `$${Number(item.unitPriceUSD).toFixed(2)}`
-                  }
-                >
-                  <span
-                    className={
-                      returnedQty > 0
-                        ? "text-sm font-medium font-mono tabular-nums text-red-600 dark:text-red-400"
-                        : "text-sm font-medium font-mono tabular-nums"
-                    }
+            {activeItems.map(({ item, returnedQty, remainingQty, remainingUSD }) => (
+              <SectionRow
+                key={item.id}
+                label={`${formatQty(remainingQty)}${item.product?.unit ? ` ${item.product.unit}` : ""} × ${item.productName}${item.lot?.code ? ` (${item.lot.code})` : ""}`}
+                hint={
+                  returnedQty > 0
+                    ? `$${Number(item.unitPriceUSD).toFixed(2)} · ${formatQty(returnedQty)} devuelto(s)`
+                    : `$${Number(item.unitPriceUSD).toFixed(2)}`
+                }
+              >
+                <span className="text-sm font-medium font-mono tabular-nums">
+                  ${remainingUSD.toFixed(2)}
+                </span>
+              </SectionRow>
+            ))}
+            {activeItems.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                Todos los productos de esta venta fueron devueltos.
+              </p>
+            ) : null}
+
+            {returnedItems.length > 0 ? (
+              <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3">
+                <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+                  <RotateCcw className="h-3.5 w-3.5" /> Devueltos
+                </p>
+                {returnedItems.map(({ item, returnedQty, returnedUSD }) => (
+                  <SectionRow
+                    key={`returned-${item.id}`}
+                    label={`${formatQty(returnedQty)}${item.product?.unit ? ` ${item.product.unit}` : ""} × ${item.productName}`}
+                    hint="Devuelto"
                   >
-                    ${Number(item.totalUSD).toFixed(2)}
-                  </span>
-                </SectionRow>
-              );
-            })}
+                    <span className="text-sm font-medium font-mono tabular-nums text-amber-700 dark:text-amber-300">
+                      -${returnedUSD.toFixed(2)}
+                    </span>
+                  </SectionRow>
+                ))}
+              </div>
+            ) : null}
+
             <div className="border-t border-[#150f2b]/12 pt-2 dark:border-white/10">
               <SectionRow
-                label="Total"
+                label={returnedTotalUSD > 0 ? "Total neto" : "Total"}
                 hint={[
                   currencies.showBCV
                     ? `BCV ${Number(sale.rateBcv).toFixed(2)}`
@@ -707,9 +727,17 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                   .filter(Boolean)
                   .join(" · ")}
               >
-                <span className="text-base font-semibold font-mono tabular-nums">
-                  ${Number(sale.totalUSD).toFixed(2)}
-                </span>
+                <div className="text-right">
+                  <span className="text-base font-semibold font-mono tabular-nums">
+                    ${netTotalUSD.toFixed(2)}
+                  </span>
+                  {returnedTotalUSD > 0 ? (
+                    <p className="mt-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                      Original ${Number(sale.totalUSD).toFixed(2)} · devuelto
+                      -${returnedTotalUSD.toFixed(2)}
+                    </p>
+                  ) : null}
+                </div>
               </SectionRow>
             </div>
           </div>
