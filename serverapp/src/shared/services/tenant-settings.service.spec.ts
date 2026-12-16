@@ -267,6 +267,27 @@ describe("TenantSettingsService", () => {
       expect(saved.payments.collectionMessage).toHaveLength(1000);
     });
 
+    it("usa Pago Móvil como método principal por defecto y permite cambiarlo", async () => {
+      const { service } = makeService();
+      const initial = await service.get(ORG);
+      expect(initial.payments.primaryCode).toBe("PAGO_MOVIL");
+
+      const saved = await service.update(ORG, {
+        payments: { primaryCode: "  ZELLE  " },
+      });
+      expect(saved.payments.primaryCode).toBe("ZELLE");
+    });
+
+    it("rechaza un primaryCode vacío o que no es texto", async () => {
+      const { service } = makeService();
+      await expect(
+        service.update(ORG, { payments: { primaryCode: "   " } }),
+      ).rejects.toThrow(/texto/);
+      await expect(
+        service.update(ORG, { payments: { primaryCode: 42 } } as any),
+      ).rejects.toThrow(/texto/);
+    });
+
     it("persiste los datos específicos por método de pago (details)", async () => {
       const { service } = makeService();
       const saved = await service.update(ORG, {

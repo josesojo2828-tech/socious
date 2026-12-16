@@ -192,6 +192,14 @@ export class PaymentsSettingsDto {
     message: "payments.collectionMessage no puede superar 1000 caracteres.",
   })
   collectionMessage?: string;
+
+  /** Código del método de pago principal (ej. PAGO_MOVIL). */
+  @IsOptional()
+  @IsString({ message: "payments.primaryCode debe ser un texto." })
+  @MaxLength(60, {
+    message: "payments.primaryCode no puede superar 60 caracteres.",
+  })
+  primaryCode?: string;
 }
 
 export class PurchasesSettingsDto {

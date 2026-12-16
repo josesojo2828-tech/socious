@@ -59,6 +59,8 @@ export interface TenantSettings {
     details: Record<string, string>;
     /** Plantilla del mensaje de cobro ({{cliente}}, {{monto}}, {{metodo_pago}}). */
     collectionMessage: string;
+    /** Código del método de pago que se muestra como principal en el cobro. */
+    primaryCode: string;
   };
   /**
    * Purchase-screen switches (S14 #2): `onlySupplierProducts` filters the
@@ -203,6 +205,7 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
     details: {},
     collectionMessage:
       "Hola {{cliente}}, te recordamos que tienes un pago pendiente de {{monto}} por {{metodo_pago}}. Si ya realizaste el pago, ignora este mensaje.",
+    primaryCode: "PAGO_MOVIL",
   },
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },
@@ -471,6 +474,10 @@ export function normalizeTenantSettings(raw: unknown): TenantSettings {
         typeof payments.collectionMessage === "string"
           ? payments.collectionMessage.slice(0, 1000)
           : defaults.payments.collectionMessage,
+      primaryCode:
+        typeof payments.primaryCode === "string" && payments.primaryCode.trim()
+          ? payments.primaryCode.trim().slice(0, 60)
+          : defaults.payments.primaryCode,
     },
     purchases: {
       onlySupplierProducts: asBool(

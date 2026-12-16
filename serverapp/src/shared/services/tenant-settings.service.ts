@@ -445,6 +445,7 @@ export class TenantSettingsService {
         "instructions",
         "details",
         "collectionMessage",
+        "primaryCode",
       ]);
       const paymentsPatch: Partial<TenantSettings["payments"]> = {};
       if (payments.disabledCodes !== undefined) {
@@ -495,6 +496,17 @@ export class TenantSettingsService {
           0,
           1000,
         );
+      }
+      if (payments.primaryCode !== undefined) {
+        if (
+          typeof payments.primaryCode !== "string" ||
+          !payments.primaryCode.trim()
+        ) {
+          throw new BadRequestException(
+            "payments.primaryCode debe ser un texto.",
+          );
+        }
+        paymentsPatch.primaryCode = payments.primaryCode.trim().slice(0, 60);
       }
       if (Object.keys(paymentsPatch).length > 0) {
         result.payments = {
@@ -675,6 +687,7 @@ export function mergeTenantSettings(
       collectionMessage:
         patch.payments?.collectionMessage ??
         base.payments.collectionMessage,
+      primaryCode: patch.payments?.primaryCode ?? base.payments.primaryCode,
     },
     purchases: { ...base.purchases, ...(patch.purchases ?? {}) },
     inventory: { ...base.inventory, ...(patch.inventory ?? {}) },
