@@ -27,7 +27,7 @@ import {
   INPUT,
   LABEL_SM,
 } from "@/shared/lib/maison-style";
-import { formatDateVE, formatMoneyUSD } from "@/shared/lib/format";
+import { formatDateVE, formatMoneyUSD, formatMoneyVES } from "@/shared/lib/format";
 
 type Currency = "USD" | "VES" | "USDT";
 
@@ -316,6 +316,11 @@ export function ClientAbonoCard({
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
           {formatMoneyUSD(totalOpen)} · {openSales.length} venta(s)
+          {rates && rates.rateBcv > 0 ? (
+            <span className="mt-0.5 block text-right normal-case tracking-normal text-[#261a66]/70 dark:text-slate-300">
+              ≈ {formatMoneyVES(totalOpen * rates.rateBcv)}
+            </span>
+          ) : null}
         </span>
       </div>
 

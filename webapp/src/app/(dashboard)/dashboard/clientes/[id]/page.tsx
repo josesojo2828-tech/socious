@@ -17,6 +17,7 @@ import {
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
+import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import type { Client, ClientBalance } from "@/features/clients/types/client.type";
 import { balanceState } from "@/features/clients/lib/client-form";
 import { clientSections } from "@/features/clients/lib/client-detail";
@@ -24,6 +25,7 @@ import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
 import { ClientPurchasesCard } from "@/features/clients/components/ClientPurchasesCard";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
+import { formatMoneyVES } from "@/shared/lib/format";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -60,6 +62,7 @@ export default function ClientDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
   const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
+  const [rateBcv, setRateBcv] = useState<number | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!clientId) return;
@@ -88,6 +91,20 @@ export default function ClientDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    void apiClient
+      .get<{ rateBcv: number | string }>(ExchangeEndpoints.latest)
+      .then(({ data }) => {
+        const rate = Number(data?.rateBcv);
+        if (alive && Number.isFinite(rate) && rate > 0) setRateBcv(rate);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const handleDelete = async (): Promise<void> => {
     if (!client) return;
@@ -149,6 +166,16 @@ export default function ClientDetailPage() {
     Number(client.currentBalanceUSD),
     Number(client.creditLimitUSD),
   );
+  const currentBalanceUSD = Number(
+    balance?.currentBalanceUSD ?? client.currentBalanceUSD,
+  );
+  const creditLimitUSD = Number(
+    balance?.creditLimitUSD ?? client.creditLimitUSD,
+  );
+  const availableCreditUSD = Number(balance?.availableCreditUSD ?? 0);
+  const totalBilledUSD = Number(balance?.totalUSD ?? 0);
+  const toBs = (amountUSD: number): string | null =>
+    rateBcv && rateBcv > 0 ? formatMoneyVES(amountUSD * rateBcv) : null;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
@@ -218,8 +245,15 @@ export default function ClientDetailPage() {
             {state.label}
           </span>
         </div>
-        <div className="font-mono text-4xl sm:text-5xl leading-none tabular-nums relative">
-          ${Number(balance?.currentBalanceUSD ?? client.currentBalanceUSD).toFixed(2)}
+        <div className="relative">
+          <div className="font-mono text-4xl sm:text-5xl leading-none tabular-nums">
+            ${currentBalanceUSD.toFixed(2)}
+          </div>
+          {toBs(currentBalanceUSD) ? (
+            <p className="mt-2 font-mono text-base tabular-nums text-[#e5e8ef]/75">
+              ≈ {toBs(currentBalanceUSD)}
+            </p>
+          ) : null}
         </div>
         <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-4 relative text-sm">
           <div>
@@ -227,24 +261,39 @@ export default function ClientDetailPage() {
               Límite de crédito
             </p>
             <p className="font-mono tabular-nums mt-0.5">
-              ${Number(balance?.creditLimitUSD ?? client.creditLimitUSD).toFixed(2)}
+              ${creditLimitUSD.toFixed(2)}
             </p>
+            {toBs(creditLimitUSD) ? (
+              <p className="font-mono text-[11px] tabular-nums text-[#e5e8ef]/55">
+                {toBs(creditLimitUSD)}
+              </p>
+            ) : null}
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5e8ef]/50">
               Crédito disponible
             </p>
             <p className="font-mono tabular-nums mt-0.5">
-              ${Number(balance?.availableCreditUSD ?? 0).toFixed(2)}
+              ${availableCreditUSD.toFixed(2)}
             </p>
+            {toBs(availableCreditUSD) ? (
+              <p className="font-mono text-[11px] tabular-nums text-[#e5e8ef]/55">
+                {toBs(availableCreditUSD)}
+              </p>
+            ) : null}
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5e8ef]/50">
               Total facturado
             </p>
             <p className="font-mono tabular-nums mt-0.5">
-              ${Number(balance?.totalUSD ?? 0).toFixed(2)}
+              ${totalBilledUSD.toFixed(2)}
             </p>
+            {toBs(totalBilledUSD) ? (
+              <p className="font-mono text-[11px] tabular-nums text-[#e5e8ef]/55">
+                {toBs(totalBilledUSD)}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>
