@@ -5,13 +5,17 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "nestjs-prisma";
-import type { Prisma } from "@prisma/client";
+import { PurchaseStatus, type Prisma } from "@prisma/client";
 import { round2 } from "src/shared/utils/money";
 import {
   CreateSupplierDto,
   ListSuppliersQueryDto,
   UpdateSupplierDto,
 } from "./dto/supplier.dto";
+import {
+  summarizeSupplierBalances,
+  type SupplierBalanceSummary,
+} from "../purchase/purchase-balance";
 import { CreateSupplierLocationDto, UpdateSupplierLocationDto } from "./dto/supplier-location.dto";
 
 const DEFAULT_LIMIT = 10;
@@ -70,8 +74,13 @@ export class SupplierService {
       this.prisma.supplier.count({ where }),
     ]);
 
+    const summaries = await this.getSupplierSummaries(
+      scope.organizationId,
+      list.map((supplier) => supplier.id),
+    );
+
     return {
-      list,
+      list: list.map((supplier) => this.withBalance(supplier, summaries.get(supplier.id))),
       total,
       totalRecords: total,
       totalPages: Math.ceil(total / limit),
@@ -88,7 +97,45 @@ export class SupplierService {
     });
 
     if (!supplier) throw new NotFoundException("Proveedor no encontrado.");
-    return supplier;
+    const summaries = await this.getSupplierSummaries(scope.organizationId, [id]);
+    return this.withBalance(supplier, summaries.get(id));
+  }
+
+  private async getSupplierSummaries(
+    organizationId: string | null,
+    supplierIds: string[],
+  ): Promise<Map<string, SupplierBalanceSummary>> {
+    if (supplierIds.length === 0) return new Map();
+    const purchases = await this.prisma.purchase.findMany({
+      where: {
+        organizationId,
+        supplierId: { in: supplierIds },
+        deletedAt: null,
+        status: { not: PurchaseStatus.CANCELLED },
+      },
+      select: {
+        supplierId: true,
+        totalUSD: true,
+        payments: { select: { amountUSD: true } },
+      },
+    });
+    return summarizeSupplierBalances(purchases);
+  }
+
+  private withBalance<
+    T extends { id: string; currentBalanceUSD?: unknown },
+  >(supplier: T, summary?: SupplierBalanceSummary) {
+    const balance = summary ?? {
+      totalUSD: 0,
+      paidUSD: 0,
+      currentBalanceUSD: 0,
+      outstandingUSD: 0,
+    };
+    return {
+      ...supplier,
+      ...balance,
+      currentBalanceUSD: balance.currentBalanceUSD,
+    };
   }
 
   async create(scope: SupplierScope, data: CreateSupplierDto) {
@@ -159,31 +206,27 @@ export class SupplierService {
     return { id, deleted: true };
   }
 
-  /** Amount owed to the supplier: purchased minus paid. */
+  /** Amount owed to the supplier: purchased minus paid, same formula as list. */
   async getBalance(scope: SupplierScope, id: string) {
-    await this.getOne(scope, id);
-
-    const dueAgg = await this.prisma.purchase.aggregate({
-      _sum: { totalUSD: true },
-      where: {
-        supplierId: id,
-        organizationId: scope.organizationId,
-        deletedAt: null,
-      },
+    const supplier = await this.prisma.supplier.findFirst({
+      where: { id, ...this.scopeWhere(scope.organizationId) },
     });
-    const paidAgg = await this.prisma.purchasePayment.aggregate({
-      _sum: { amountUSD: true },
-      where: { purchase: { supplierId: id, organizationId: scope.organizationId } },
-    });
+    if (!supplier) throw new NotFoundException("Proveedor no encontrado.");
 
-    const totalUSD = Number(dueAgg._sum.totalUSD ?? 0);
-    const paidUSD = Number(paidAgg._sum.amountUSD ?? 0);
+    const summaries = await this.getSupplierSummaries(scope.organizationId, [id]);
+    const summary = summaries.get(id) ?? {
+      totalUSD: 0,
+      paidUSD: 0,
+      currentBalanceUSD: 0,
+      outstandingUSD: 0,
+    };
 
     return {
       supplierId: id,
-      totalUSD,
-      paidUSD,
-      currentBalanceUSD: round2(Math.max(0, totalUSD - paidUSD)),
+      totalUSD: round2(summary.totalUSD),
+      paidUSD: round2(summary.paidUSD),
+      currentBalanceUSD: round2(summary.currentBalanceUSD),
+      outstandingUSD: round2(summary.outstandingUSD),
     };
   }
 

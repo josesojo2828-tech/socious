@@ -31,6 +31,7 @@ import {
   PurchasePaymentInputDto,
   PurchasesReportQueryDto,
 } from "./dto/purchase.dto";
+import { computePurchaseBalance } from "./purchase-balance";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -438,11 +439,13 @@ export class PurchaseService {
       });
 
       if (purchase.supplierId) {
-        await this.addToSupplierBalance(
-          tx,
-          purchase.supplierId,
-          remainingBalance(Number(purchase.totalUSD), Number(paidAgg._sum.amountUSD ?? 0)),
+        const stillOwed = remainingBalance(
+          Number(purchase.totalUSD),
+          Number(paidAgg._sum.amountUSD ?? 0),
         );
+        if (stillOwed > 0) {
+          await this.addToSupplierBalance(tx, purchase.supplierId, -stillOwed);
+        }
       }
 
       return tx.purchase.update({
@@ -505,7 +508,10 @@ export class PurchaseService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      list,
+      list: list.map((purchase) => ({
+        ...purchase,
+        ...computePurchaseBalance(purchase),
+      })),
       total,
       totalRecords: total,
       totalPages,
@@ -527,7 +533,7 @@ export class PurchaseService {
     });
 
     if (!purchase) throw new NotFoundException("Compra no encontrada.");
-    return purchase;
+    return { ...purchase, ...computePurchaseBalance(purchase) };
   }
 
   /**
@@ -657,10 +663,12 @@ export class PurchaseService {
     };
 
     const openItems = unpaid.map((row) => {
-      const totalUSD = Number(row.totalUSD);
-      const balanceUSD = round2(
-        Math.max(0, totalUSD - (paidByPurchase.get(row.id) ?? 0)),
-      );
+      const balance = computePurchaseBalance({
+        totalUSD: row.totalUSD,
+        payments: [{ amountUSD: paidByPurchase.get(row.id) ?? 0 }],
+      });
+      const totalUSD = balance.totalUSD;
+      const balanceUSD = balance.outstandingUSD;
 
       // No due date is an OPEN ACCOUNT: it is not overdue, it simply has no
       // agreed term yet, so it gets its own bucket and reports 0 days overdue.
@@ -686,6 +694,10 @@ export class PurchaseService {
         issueDate: row.issueDate,
         dueDate: row.dueDate,
         totalUSD,
+        totalOriginalUSD: balance.totalOriginalUSD,
+        netTotalUSD: balance.totalUSD,
+        paidUSD: balance.paidUSD,
+        outstandingUSD: balance.outstandingUSD,
         balanceUSD,
         daysOverdue,
         isOpen,

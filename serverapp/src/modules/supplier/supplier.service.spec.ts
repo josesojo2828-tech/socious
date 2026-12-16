@@ -17,10 +17,7 @@ const makePrisma = () => ({
   },
   purchase: {
     count: jest.fn().mockResolvedValue(0),
-    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
-  },
-  purchasePayment: {
-    aggregate: jest.fn().mockResolvedValue({ _sum: { amountUSD: 0 } }),
+    findMany: jest.fn().mockResolvedValue([]),
   },
 });
 
@@ -64,19 +61,31 @@ describe("SupplierService", () => {
   it("reports the payable balance as purchased minus paid", async () => {
     const { service, prisma } = makeService();
     prisma.supplier.findFirst.mockResolvedValue({ id: "s-1", taxId: null });
-    prisma.purchase.aggregate.mockResolvedValue({
-      _sum: { totalUSD: "150.00" },
-    });
-    prisma.purchasePayment.aggregate.mockResolvedValue({
-      _sum: { amountUSD: "60.00" },
-    });
+    prisma.purchase.findMany.mockResolvedValue([
+      {
+        supplierId: "s-1",
+        totalUSD: "150.00",
+        payments: [{ amountUSD: "60.00" }],
+      },
+      {
+        supplierId: "s-1",
+        totalUSD: "50.00",
+        payments: [{ amountUSD: "50.00" }],
+      },
+    ]);
 
     const balance = await service.getBalance({ organizationId: ORG_A }, "s-1");
 
     expect(balance).toMatchObject({
-      totalUSD: 150,
-      paidUSD: 60,
+      totalUSD: 200,
+      paidUSD: 110,
       currentBalanceUSD: 90,
+    });
+    expect(prisma.purchase.findMany.mock.calls[0][0].where).toMatchObject({
+      organizationId: ORG_A,
+      supplierId: { in: ["s-1"] },
+      deletedAt: null,
+      status: { not: "CANCELLED" },
     });
   });
 
