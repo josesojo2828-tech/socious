@@ -57,6 +57,8 @@ export interface TenantSettings {
     disabledCodes: string[];
     instructions: string;
     details: Record<string, string>;
+    /** Plantilla del mensaje de cobro ({{cliente}}, {{monto}}, {{metodo_pago}}). */
+    collectionMessage: string;
   };
   /**
    * Purchase-screen switches (S14 #2): `onlySupplierProducts` filters the
@@ -195,7 +197,13 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
     defaultInstallments: 3,
     settlementDayOfWeek: 2, // Martes
   },
-  payments: { disabledCodes: [], instructions: "", details: {} },
+  payments: {
+    disabledCodes: [],
+    instructions: "",
+    details: {},
+    collectionMessage:
+      "Hola {{cliente}}, te recordamos que tienes un pago pendiente de {{monto}} por {{metodo_pago}}. Si ya realizaste el pago, ignora este mensaje.",
+  },
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },
   storefront: { whatsapp: "" },
@@ -459,6 +467,10 @@ export function normalizeTenantSettings(raw: unknown): TenantSettings {
               .map(([k, v]) => [k, (v as string).slice(0, 1000)]),
           )
         : defaults.payments.details,
+      collectionMessage:
+        typeof payments.collectionMessage === "string"
+          ? payments.collectionMessage.slice(0, 1000)
+          : defaults.payments.collectionMessage,
     },
     purchases: {
       onlySupplierProducts: asBool(

@@ -234,6 +234,39 @@ describe("TenantSettingsService", () => {
       expect(saved.payments.instructions).toHaveLength(2000);
     });
 
+    it("trae un mensaje de cobro por defecto con las tres variables", async () => {
+      const { service } = makeService();
+      const settings = await service.get(ORG);
+      expect(settings.payments.collectionMessage).toContain("{{cliente}}");
+      expect(settings.payments.collectionMessage).toContain("{{monto}}");
+      expect(settings.payments.collectionMessage).toContain("{{metodo_pago}}");
+    });
+
+    it("persiste el mensaje de cobro editado y conserva las instrucciones", async () => {
+      const { service } = makeService();
+      await service.update(ORG, {
+        payments: { instructions: "Pago Móvil 0414" },
+      });
+      const saved = await service.update(ORG, {
+        payments: { collectionMessage: "Hola {{cliente}}: deben {{monto}}" },
+      });
+      expect(saved.payments.collectionMessage).toBe(
+        "Hola {{cliente}}: deben {{monto}}",
+      );
+      expect(saved.payments.instructions).toBe("Pago Móvil 0414");
+    });
+
+    it("rechaza collectionMessage que no es texto y lo corta a 1000", async () => {
+      const { service } = makeService();
+      await expect(
+        service.update(ORG, { payments: { collectionMessage: 42 } } as any),
+      ).rejects.toThrow(/texto/);
+      const saved = await service.update(ORG, {
+        payments: { collectionMessage: "x".repeat(1500) },
+      });
+      expect(saved.payments.collectionMessage).toHaveLength(1000);
+    });
+
     it("persiste los datos específicos por método de pago (details)", async () => {
       const { service } = makeService();
       const saved = await service.update(ORG, {

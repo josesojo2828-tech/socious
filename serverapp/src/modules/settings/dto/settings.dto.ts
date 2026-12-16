@@ -181,6 +181,17 @@ export class PaymentsSettingsDto {
   @IsOptional()
   @IsObject({ message: "payments.details debe ser un objeto." })
   details?: Record<string, string>;
+
+  /**
+   * Plantilla del mensaje de cobro. Variables soportadas: {{cliente}},
+   * {{monto}} (USD y Bs) y {{metodo_pago}}.
+   */
+  @IsOptional()
+  @IsString({ message: "payments.collectionMessage debe ser un texto." })
+  @MaxLength(1000, {
+    message: "payments.collectionMessage no puede superar 1000 caracteres.",
+  })
+  collectionMessage?: string;
 }
 
 export class PurchasesSettingsDto {

@@ -444,6 +444,7 @@ export class TenantSettingsService {
         "disabledCodes",
         "instructions",
         "details",
+        "collectionMessage",
       ]);
       const paymentsPatch: Partial<TenantSettings["payments"]> = {};
       if (payments.disabledCodes !== undefined) {
@@ -483,6 +484,17 @@ export class TenantSettingsService {
           cleanDetails[key] = val.slice(0, 1000);
         }
         paymentsPatch.details = cleanDetails;
+      }
+      if (payments.collectionMessage !== undefined) {
+        if (typeof payments.collectionMessage !== "string") {
+          throw new BadRequestException(
+            "payments.collectionMessage debe ser un texto.",
+          );
+        }
+        paymentsPatch.collectionMessage = payments.collectionMessage.slice(
+          0,
+          1000,
+        );
       }
       if (Object.keys(paymentsPatch).length > 0) {
         result.payments = {
@@ -660,6 +672,9 @@ export function mergeTenantSettings(
         ...(base.payments.details ?? {}),
         ...(patch.payments?.details ?? {}),
       },
+      collectionMessage:
+        patch.payments?.collectionMessage ??
+        base.payments.collectionMessage,
     },
     purchases: { ...base.purchases, ...(patch.purchases ?? {}) },
     inventory: { ...base.inventory, ...(patch.inventory ?? {}) },
