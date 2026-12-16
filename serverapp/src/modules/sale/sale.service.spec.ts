@@ -60,7 +60,10 @@ const makeTx = () => ({
     findMany: jest.fn().mockResolvedValue([]),
   },
   client: { update: jest.fn(), findFirst: jest.fn() },
-  saleReturn: { updateMany: jest.fn() },
+  saleReturn: {
+    updateMany: jest.fn(),
+    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
+  },
   order: { updateMany: jest.fn() },
 });
 
@@ -1913,11 +1916,11 @@ describe("SaleService", () => {
         paymentMethod: { not: "CASHEA" },
       });
       expect(tx.client.update.mock.calls[0][0].data).toEqual({
-        currentBalanceUSD: { increment: 30 },
+        currentBalanceUSD: { increment: -30 },
       });
     });
 
-    it("cancelling a normal sale restores what the client still owed", async () => {
+    it("cancelling a normal sale removes what the client still owed", async () => {
       const { service, tx } = makeService();
       tx.sale.findFirst.mockResolvedValue({
         id: "s-1",
@@ -1936,7 +1939,7 @@ describe("SaleService", () => {
       await service.cancel({ organizationId: ORG_A }, "s-1", "motivo de prueba");
 
       expect(tx.client.update.mock.calls[0][0].data).toEqual({
-        currentBalanceUSD: { increment: 60 },
+        currentBalanceUSD: { increment: -60 },
       });
     });
   });

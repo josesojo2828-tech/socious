@@ -394,10 +394,22 @@ export class SaleService {
       const paidBefore = round2(
         existing.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
-      const remaining = remainingBalance(
-        Number(sale.totalUSD),
-        paidBefore,
-        Number(sale.waivedUSD ?? 0),
+      const returnedAgg = await tx.saleReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { saleId: sale.id, deletedAt: null },
+      });
+      const returnedBefore = round2(
+        Number(returnedAgg._sum.totalUSD ?? 0),
+      );
+      const remaining = Math.max(
+        0,
+        round2(
+          remainingBalance(
+            Number(sale.totalUSD),
+            paidBefore,
+            Number(sale.waivedUSD ?? 0),
+          ) - returnedBefore,
+        ),
       );
       const incoming = buildPaymentAmounts(
         Number(data.amountOriginal),
@@ -497,10 +509,17 @@ export class SaleService {
         payments.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
       const waivedBefore = round2(Number(sale.waivedUSD ?? 0));
-      const remaining = remainingBalance(
-        Number(sale.totalUSD),
-        paidUSD,
-        waivedBefore,
+      const returnedAgg = await tx.saleReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { saleId: sale.id, deletedAt: null },
+      });
+      const returnedUSD = round2(Number(returnedAgg._sum.totalUSD ?? 0));
+      const remaining = Math.max(
+        0,
+        round2(
+          remainingBalance(Number(sale.totalUSD), paidUSD, waivedBefore) -
+            returnedUSD,
+        ),
       );
       if (remaining <= 0) {
         throw new ConflictException(
@@ -696,6 +715,12 @@ export class SaleService {
           )
           .reduce((sum, payment) => sum + Number(payment.amountUSD), 0),
       );
+      const returnedAgg = await tx.saleReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { saleId: sale.id, deletedAt: null },
+      });
+      const returnedUSD = round2(Number(returnedAgg._sum.totalUSD ?? 0));
+      const waivedUSD = Number(sale.waivedUSD ?? 0);
       const paymentStatus = derivePaymentStatus(totals.totalUSD, paidUSD);
 
       if (sale.clientId) {
@@ -705,11 +730,19 @@ export class SaleService {
         const financed = Number(sale.casheaFinancedUSD ?? 0);
         const owedBefore = Math.max(
           0,
-          remainingBalance(Number(sale.totalUSD), clientPaidUSD) - financed,
+          remainingBalance(
+            Number(sale.totalUSD),
+            clientPaidUSD,
+            waivedUSD,
+          ) -
+            financed -
+            returnedUSD,
         );
         const owedAfter = Math.max(
           0,
-          remainingBalance(totals.totalUSD, clientPaidUSD) - financed,
+          remainingBalance(totals.totalUSD, clientPaidUSD, waivedUSD) -
+            financed -
+            returnedUSD,
         );
         await this.addToClientBalance(
           tx,
@@ -972,6 +1005,10 @@ export class SaleService {
           dueDate: true,
           totalUSD: true,
           client: { select: { id: true, name: true } },
+          returns: {
+            where: { deletedAt: null },
+            select: { totalUSD: true },
+          },
         },
         orderBy: { issueDate: "asc" },
         take: OPEN_ITEMS_CAP,
@@ -1028,42 +1065,59 @@ export class SaleService {
       open: 0,
     };
 
-    const openItems = unpaid.map((sale) => {
-      const totalUSD = Number(sale.totalUSD);
-      const balanceUSD = round2(
-        Math.max(0, totalUSD - (paidBySale.get(sale.id) ?? 0)),
-      );
+    const openItems = unpaid
+      .map((sale) => {
+        const totalUSD = Number(sale.totalUSD);
+        const returnedUSD = round2(
+          (sale.returns ?? []).reduce(
+            (sum, saleReturn) => sum + Number(saleReturn.totalUSD ?? 0),
+            0,
+          ),
+        );
+        const balanceUSD = round2(
+          Math.max(
+            0,
+            totalUSD - (paidBySale.get(sale.id) ?? 0) - returnedUSD,
+          ),
+        );
+        if (balanceUSD <= 0.005) return null;
 
-      // No due date is an OPEN ACCOUNT: it is not overdue, it simply has no
-      // agreed term yet, so it gets its own bucket and reports 0 days overdue.
-      const isOpen = sale.dueDate == null;
-      let daysOverdue = 0;
+        // No due date is an OPEN ACCOUNT: it is not overdue, it simply has no
+        // agreed term yet, so it gets its own bucket and reports 0 days overdue.
+        const isOpen = sale.dueDate == null;
+        let daysOverdue = 0;
 
-      if (isOpen) {
-        aging.open = round2(aging.open + balanceUSD);
-      } else {
-        const due = new Date(sale.dueDate as Date);
-        const days = Math.floor((today.getTime() - due.getTime()) / 86_400_000);
-        daysOverdue = Math.max(0, days);
+        if (isOpen) {
+          aging.open = round2(aging.open + balanceUSD);
+        } else {
+          const due = new Date(sale.dueDate as Date);
+          const days = Math.floor((today.getTime() - due.getTime()) / 86_400_000);
+          daysOverdue = Math.max(0, days);
 
-        if (days <= 0) aging.current = round2(aging.current + balanceUSD);
-        else if (days <= 30) aging.days1_30 = round2(aging.days1_30 + balanceUSD);
-        else if (days <= 60) aging.days31_60 = round2(aging.days31_60 + balanceUSD);
-        else aging.over60 = round2(aging.over60 + balanceUSD);
-      }
+          if (days <= 0) aging.current = round2(aging.current + balanceUSD);
+          else if (days <= 30) aging.days1_30 = round2(aging.days1_30 + balanceUSD);
+          else if (days <= 60) aging.days31_60 = round2(aging.days31_60 + balanceUSD);
+          else aging.over60 = round2(aging.over60 + balanceUSD);
+        }
 
-      return {
-        id: sale.id,
-        saleNumber: sale.saleNumber,
-        issueDate: sale.issueDate,
-        dueDate: sale.dueDate,
-        totalUSD,
-        balanceUSD,
-        daysOverdue,
-        isOpen,
-        client: sale.client,
-      };
-    });
+        return {
+          id: sale.id,
+          saleNumber: sale.saleNumber,
+          issueDate: sale.issueDate,
+          dueDate: sale.dueDate,
+          totalUSD,
+          balanceUSD,
+          daysOverdue,
+          isOpen,
+          client: sale.client,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    const adjustedOpenItemsTotal =
+      openItemsTotal > unpaid.length
+        ? openItemsTotal - (unpaid.length - openItems.length)
+        : openItems.length;
 
     return {
       issued: {
@@ -1080,8 +1134,8 @@ export class SaleService {
         .map(([month, value]) => ({ month, ...value })),
       aging,
       openItems,
-      openItemsTotal,
-      truncated: openItemsTotal > openItems.length,
+      openItemsTotal: adjustedOpenItemsTotal,
+      truncated: adjustedOpenItemsTotal > openItems.length,
     };
   }
 
@@ -1121,6 +1175,14 @@ export class SaleService {
         },
       });
       const clientPaidUSD = Number(paidAgg._sum.amountUSD ?? 0);
+
+      const cancelledReturnAgg = await tx.saleReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { saleId: sale.id, deletedAt: null },
+      });
+      const cancelledReturnedUSD = round2(
+        Number(cancelledReturnAgg._sum.totalUSD ?? 0),
+      );
 
       for (const item of sale.items) {
         if (!item.productId) continue;
@@ -1217,19 +1279,24 @@ export class SaleService {
       }
 
       if (sale.clientId) {
-        // The outstanding balance goes back up by what the CLIENT still owed:
-        // on a Cashea sale the financed part was never the client's debt.
-        await this.addToClientBalance(
-          tx,
-          sale.clientId,
-          round2(
-            Math.max(
-              0,
-              remainingBalance(Number(sale.totalUSD), clientPaidUSD) -
-                Number(sale.casheaFinancedUSD ?? 0),
-            ),
+        // Cancelling removes what the CLIENT still owed on this sale: on a
+        // Cashea sale the financed part was never the client's debt, and
+        // returns/waivers were already reversed from the ledger.
+        const stillOwed = round2(
+          Math.max(
+            0,
+            remainingBalance(
+              Number(sale.totalUSD),
+              clientPaidUSD,
+              Number(sale.waivedUSD ?? 0),
+            ) -
+              cancelledReturnedUSD -
+              Number(sale.casheaFinancedUSD ?? 0),
           ),
         );
+        if (stillOwed > 0) {
+          await this.addToClientBalance(tx, sale.clientId, -stillOwed);
+        }
       }
 
       const cancelled = await tx.sale.update({

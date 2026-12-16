@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "nestjs-prisma";
-import type { Prisma } from "@prisma/client";
+import { SaleStatus, type Prisma } from "@prisma/client";
 import { round2 } from "src/shared/utils/money";
 import { CASHEA_PAYMENT_METHOD } from "src/shared/constants/payment-methods";
 import {
@@ -163,42 +163,49 @@ export class ClientService {
   async getBalance(scope: ClientScope, id: string) {
     const client = await this.getOne(scope, id);
 
+    // Only completed sales count: a cancelled sale was already reversed from
+    // the client's ledger and must never keep charging the client.
+    const saleWhere = {
+      clientId: id,
+      organizationId: scope.organizationId,
+      deletedAt: null,
+      status: SaleStatus.COMPLETED,
+    };
+
     // What the CLIENT paid: a CASHEA settlement is Cashea paying the merchant,
     // never the client, so it must not reduce the client's debt.
     const paidAgg = await this.prisma.salePayment.aggregate({
       _sum: { amountUSD: true },
       where: {
         paymentMethod: { not: CASHEA_PAYMENT_METHOD },
-        sale: { clientId: id, organizationId: scope.organizationId },
+        sale: saleWhere,
       },
     });
 
     // On a Cashea sale the financed part is owed by Cashea, not by the client.
     const casheaAgg = await this.prisma.sale.aggregate({
       _sum: { casheaFinancedUSD: true },
-      where: {
-        clientId: id,
-        organizationId: scope.organizationId,
-        deletedAt: null,
-      },
+      where: saleWhere,
     });
 
     const dueAgg = await this.prisma.sale.aggregate({
       _sum: { totalUSD: true },
-      where: {
-        clientId: id,
-        organizationId: scope.organizationId,
-        deletedAt: null,
-      },
+      where: saleWhere,
     });
 
     // Forgiveness (exoneración) settles debt without being a collection.
     const waivedAgg = await this.prisma.sale.aggregate({
       _sum: { waivedUSD: true },
+      where: saleWhere,
+    });
+
+    // Returned goods reduce the client's debt; returns live on their own table
+    // so they must be subtracted from the sale total.
+    const returnedAgg = await this.prisma.saleReturn.aggregate({
+      _sum: { totalUSD: true },
       where: {
-        clientId: id,
-        organizationId: scope.organizationId,
         deletedAt: null,
+        sale: saleWhere,
       },
     });
 
@@ -206,8 +213,12 @@ export class ClientService {
     const financedUSD = Number(casheaAgg._sum.casheaFinancedUSD ?? 0);
     const paidUSD = Number(paidAgg._sum.amountUSD ?? 0);
     const waivedUSD = Number(waivedAgg._sum.waivedUSD ?? 0);
+    const returnedUSD = Number(returnedAgg._sum.totalUSD ?? 0);
     const currentBalanceUSD = round2(
-      Math.max(0, totalUSD - financedUSD - paidUSD - waivedUSD),
+      Math.max(
+        0,
+        totalUSD - financedUSD - paidUSD - waivedUSD - returnedUSD,
+      ),
     );
     const creditLimitUSD = Number(client.creditLimitUSD ?? 0);
 
@@ -216,6 +227,7 @@ export class ClientService {
       totalUSD,
       paidUSD,
       waivedUSD: round2(waivedUSD),
+      returnedUSD: round2(returnedUSD),
       casheaFinancedUSD: round2(financedUSD),
       currentBalanceUSD,
       creditLimitUSD,
