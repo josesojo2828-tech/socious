@@ -14,13 +14,7 @@ const makePrisma = () => ({
   },
   sale: {
     count: jest.fn().mockResolvedValue(0),
-    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
-  },
-  salePayment: {
-    aggregate: jest.fn().mockResolvedValue({ _sum: { amountUSD: 0 } }),
-  },
-  saleReturn: {
-    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
+    findMany: jest.fn().mockResolvedValue([]),
   },
 });
 
@@ -142,17 +136,26 @@ describe("ClientService", () => {
   });
 
   describe("balance", () => {
-    it("subtracts collected payments from the invoiced total", async () => {
+    const clientRow = (creditLimitUSD = "100.00") => ({
+      id: "c-1",
+      taxId: null,
+      creditLimitUSD,
+      currentBalanceUSD: "999.00", // stale stored value must never be trusted
+    });
+
+    it("sums completed sales with client payments and returns", async () => {
       const { service, prisma } = makeService();
-      prisma.client.findFirst.mockResolvedValue({
-        id: "c-1",
-        taxId: null,
-        creditLimitUSD: "100.00",
-      });
-      prisma.sale.aggregate.mockResolvedValue({ _sum: { totalUSD: "80.00" } });
-      prisma.salePayment.aggregate.mockResolvedValue({
-        _sum: { amountUSD: "30.00" },
-      });
+      prisma.client.findFirst.mockResolvedValue(clientRow());
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "80.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [{ amountUSD: "30.00", paymentMethod: "PAGO_MOVIL" }],
+          returns: [],
+        },
+      ]);
 
       const balance = await service.getBalance({ organizationId: ORG_A }, "c-1");
 
@@ -163,19 +166,27 @@ describe("ClientService", () => {
         creditLimitUSD: 100,
         availableCreditUSD: 50,
       });
+      expect(prisma.sale.findMany.mock.calls[0][0].where).toEqual({
+        organizationId: ORG_A,
+        clientId: { in: ["c-1"] },
+        deletedAt: null,
+        status: "COMPLETED",
+      });
     });
 
     it("never reports a negative balance or available credit", async () => {
       const { service, prisma } = makeService();
-      prisma.client.findFirst.mockResolvedValue({
-        id: "c-1",
-        taxId: null,
-        creditLimitUSD: "40.00",
-      });
-      prisma.sale.aggregate.mockResolvedValue({ _sum: { totalUSD: "20.00" } });
-      prisma.salePayment.aggregate.mockResolvedValue({
-        _sum: { amountUSD: "90.00" },
-      });
+      prisma.client.findFirst.mockResolvedValue(clientRow("40.00"));
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "20.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [{ amountUSD: "90.00", paymentMethod: "PAGO_MOVIL" }],
+          returns: [],
+        },
+      ]);
 
       const balance = await service.getBalance({ organizationId: ORG_A }, "c-1");
 
@@ -185,18 +196,20 @@ describe("ClientService", () => {
 
     it("does not charge the client for the part Cashea finances", async () => {
       const { service, prisma } = makeService();
-      prisma.client.findFirst.mockResolvedValue({
-        id: "c-1",
-        taxId: null,
-        creditLimitUSD: "100.00",
-      });
-      // Two aggregate calls, in order: cashea-financed sum, then the total.
-      prisma.sale.aggregate
-        .mockResolvedValueOnce({ _sum: { casheaFinancedUSD: "60.00" } })
-        .mockResolvedValueOnce({ _sum: { totalUSD: "100.00" } });
-      prisma.salePayment.aggregate.mockResolvedValue({
-        _sum: { amountUSD: "40.00" },
-      });
+      prisma.client.findFirst.mockResolvedValue(clientRow());
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "100.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: "60.00",
+          payments: [
+            { amountUSD: "40.00", paymentMethod: "PAGO_MOVIL" },
+            { amountUSD: "60.00", paymentMethod: "CASHEA" },
+          ],
+          returns: [],
+        },
+      ]);
 
       const balance = await service.getBalance({ organizationId: ORG_A }, "c-1");
 
@@ -205,48 +218,28 @@ describe("ClientService", () => {
       expect(balance.availableCreditUSD).toBe(100);
     });
 
-    it("counts only client payments, never a CASHEA settlement", async () => {
+    it("subtracts returns and ignores CASHEA settlements in the client paid amount", async () => {
       const { service, prisma } = makeService();
-      prisma.client.findFirst.mockResolvedValue({ id: "c-1", taxId: null });
-
-      await service.getBalance({ organizationId: ORG_A }, "c-1");
-
-      expect(
-        prisma.salePayment.aggregate.mock.calls[0][0].where.paymentMethod,
-      ).toEqual({ not: "CASHEA" });
-    });
-
-    it("subtracts returns and ignores cancelled sales", async () => {
-      const { service, prisma } = makeService();
-      prisma.client.findFirst.mockResolvedValue({
-        id: "c-1",
-        taxId: null,
-        creditLimitUSD: "100.00",
-      });
-      prisma.sale.aggregate
-        .mockResolvedValueOnce({ _sum: { casheaFinancedUSD: 0 } })
-        .mockResolvedValueOnce({ _sum: { totalUSD: "17.00" } })
-        .mockResolvedValueOnce({ _sum: { waivedUSD: 0 } });
-      prisma.salePayment.aggregate.mockResolvedValue({
-        _sum: { amountUSD: "5.98" },
-      });
-      prisma.saleReturn.aggregate.mockResolvedValue({
-        _sum: { totalUSD: "5.00" },
-      });
+      prisma.client.findFirst.mockResolvedValue(clientRow());
+      prisma.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "17.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [
+            { amountUSD: "5.98", paymentMethod: "PAGO_MOVIL" },
+            { amountUSD: "50.00", paymentMethod: "CASHEA" },
+          ],
+          returns: [{ totalUSD: "5.00" }],
+        },
+      ]);
 
       const balance = await service.getBalance({ organizationId: ORG_A }, "c-1");
 
       expect(balance.currentBalanceUSD).toBe(6.02);
       expect(balance.returnedUSD).toBe(5);
-      expect(
-        prisma.salePayment.aggregate.mock.calls[0][0].where.sale.status,
-      ).toBe("COMPLETED");
-      expect(prisma.saleReturn.aggregate.mock.calls[0][0].where.sale).toEqual({
-        clientId: "c-1",
-        organizationId: ORG_A,
-        deletedAt: null,
-        status: "COMPLETED",
-      });
+      expect(balance.paidUSD).toBe(5.98);
     });
   });
 });

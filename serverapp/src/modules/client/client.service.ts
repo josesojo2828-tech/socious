@@ -8,6 +8,11 @@ import { SaleStatus, type Prisma } from "@prisma/client";
 import { round2 } from "src/shared/utils/money";
 import { CASHEA_PAYMENT_METHOD } from "src/shared/constants/payment-methods";
 import {
+  emptyClientBalanceSummary,
+  summarizeClientBalances,
+  type ClientBalanceSummary,
+} from "../sale/sale-balance";
+import {
   CreateClientDto,
   ListClientsQueryDto,
   UpdateClientDto,
@@ -66,9 +71,13 @@ export class ClientService {
     ]);
 
     const totalPages = Math.ceil(total / limit);
+    const summaries = await this.getClientSummaries(
+      scope.organizationId,
+      list.map((client) => client.id),
+    );
 
     return {
-      list,
+      list: list.map((client) => this.withBalance(client, summaries.get(client.id))),
       total,
       totalRecords: total,
       totalPages,
@@ -85,7 +94,8 @@ export class ClientService {
     });
 
     if (!client) throw new NotFoundException("Cliente no encontrado.");
-    return client;
+    const summaries = await this.getClientSummaries(scope.organizationId, [id]);
+    return this.withBalance(client, summaries.get(id));
   }
 
   async create(scope: ClientScope, data: CreateClientDto) {
@@ -116,7 +126,7 @@ export class ClientService {
       await this.assertTaxIdAvailable(scope, data.taxId, id);
     }
 
-    return this.prisma.client.update({
+    const updated = await this.prisma.client.update({
       where: { id },
       data: {
         ...(data.name !== undefined && { name: data.name.trim() }),
@@ -133,6 +143,8 @@ export class ClientService {
         ...(data.isActive !== undefined && { isActive: data.isActive }),
       },
     });
+    const summaries = await this.getClientSummaries(scope.organizationId, [id]);
+    return this.withBalance(updated, summaries.get(id));
   }
 
   /**
@@ -159,79 +171,80 @@ export class ClientService {
     return { id, deleted: true };
   }
 
+  /**
+   * Single source of truth for the client's totals: every completed sale of
+   * the client is summarized with `computeSaleBalance`, so lists, ficha,
+   * receivables and the collection message always match.
+   */
+  private async getClientSummaries(
+    organizationId: string | null,
+    clientIds: string[],
+  ): Promise<Map<string, ClientBalanceSummary>> {
+    if (clientIds.length === 0) return new Map();
+
+    const sales = await this.prisma.sale.findMany({
+      where: {
+        organizationId,
+        clientId: { in: clientIds },
+        deletedAt: null,
+        status: SaleStatus.COMPLETED,
+      },
+      select: {
+        clientId: true,
+        totalUSD: true,
+        waivedUSD: true,
+        casheaFinancedUSD: true,
+        payments: {
+          where: { paymentMethod: { not: CASHEA_PAYMENT_METHOD } },
+          select: { amountUSD: true },
+        },
+        returns: {
+          where: { deletedAt: null },
+          select: { totalUSD: true },
+        },
+      },
+    });
+
+    const grouped = summarizeClientBalances(sales);
+    const result = new Map<string, ClientBalanceSummary>();
+    for (const [clientId, summary] of grouped.entries()) {
+      if (clientId) result.set(clientId, summary);
+    }
+    return result;
+  }
+
+  private withBalance<T extends { id: string; currentBalanceUSD?: unknown }>(
+    client: T,
+    summary?: ClientBalanceSummary,
+  ) {
+    const balance = summary ?? emptyClientBalanceSummary();
+    return {
+      ...client,
+      ...balance,
+      // Legacy field consumed by the UI: always the computed outstanding.
+      currentBalanceUSD: balance.currentBalanceUSD,
+    };
+  }
+
   /** Outstanding balance plus the credit still available. */
   async getBalance(scope: ClientScope, id: string) {
-    const client = await this.getOne(scope, id);
-
-    // Only completed sales count: a cancelled sale was already reversed from
-    // the client's ledger and must never keep charging the client.
-    const saleWhere = {
-      clientId: id,
-      organizationId: scope.organizationId,
-      deletedAt: null,
-      status: SaleStatus.COMPLETED,
-    };
-
-    // What the CLIENT paid: a CASHEA settlement is Cashea paying the merchant,
-    // never the client, so it must not reduce the client's debt.
-    const paidAgg = await this.prisma.salePayment.aggregate({
-      _sum: { amountUSD: true },
-      where: {
-        paymentMethod: { not: CASHEA_PAYMENT_METHOD },
-        sale: saleWhere,
-      },
+    const client = await this.prisma.client.findFirst({
+      where: { id, ...this.scopeWhere(scope.organizationId) },
     });
+    if (!client) throw new NotFoundException("Cliente no encontrado.");
 
-    // On a Cashea sale the financed part is owed by Cashea, not by the client.
-    const casheaAgg = await this.prisma.sale.aggregate({
-      _sum: { casheaFinancedUSD: true },
-      where: saleWhere,
-    });
-
-    const dueAgg = await this.prisma.sale.aggregate({
-      _sum: { totalUSD: true },
-      where: saleWhere,
-    });
-
-    // Forgiveness (exoneración) settles debt without being a collection.
-    const waivedAgg = await this.prisma.sale.aggregate({
-      _sum: { waivedUSD: true },
-      where: saleWhere,
-    });
-
-    // Returned goods reduce the client's debt; returns live on their own table
-    // so they must be subtracted from the sale total.
-    const returnedAgg = await this.prisma.saleReturn.aggregate({
-      _sum: { totalUSD: true },
-      where: {
-        deletedAt: null,
-        sale: saleWhere,
-      },
-    });
-
-    const totalUSD = Number(dueAgg._sum.totalUSD ?? 0);
-    const financedUSD = Number(casheaAgg._sum.casheaFinancedUSD ?? 0);
-    const paidUSD = Number(paidAgg._sum.amountUSD ?? 0);
-    const waivedUSD = Number(waivedAgg._sum.waivedUSD ?? 0);
-    const returnedUSD = Number(returnedAgg._sum.totalUSD ?? 0);
-    const currentBalanceUSD = round2(
-      Math.max(
-        0,
-        totalUSD - financedUSD - paidUSD - waivedUSD - returnedUSD,
-      ),
-    );
+    const summaries = await this.getClientSummaries(scope.organizationId, [id]);
+    const summary = summaries.get(id) ?? emptyClientBalanceSummary();
     const creditLimitUSD = Number(client.creditLimitUSD ?? 0);
 
     return {
       clientId: id,
-      totalUSD,
-      paidUSD,
-      waivedUSD: round2(waivedUSD),
-      returnedUSD: round2(returnedUSD),
-      casheaFinancedUSD: round2(financedUSD),
-      currentBalanceUSD,
+      ...summary,
       creditLimitUSD,
-      availableCreditUSD: Math.max(0, creditLimitUSD - currentBalanceUSD),
+      availableCreditUSD: Math.max(
+        0,
+        round2(creditLimitUSD - summary.currentBalanceUSD),
+      ),
     };
   }
 

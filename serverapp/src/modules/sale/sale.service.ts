@@ -51,6 +51,7 @@ import {
   SalesReportQueryDto,
   WaiveSaleDto,
 } from "./dto/sale.dto";
+import { computeSaleBalance } from "./sale-balance";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -124,6 +125,26 @@ export class SaleService {
 
   private scopeWhere(organizationId: string | null): Prisma.SaleWhereInput {
     return { organizationId, deletedAt: null };
+  }
+
+  /**
+   * Adds the canonical balance fields to a sale response. Every read surface
+   * (list, detail, reports) uses this same computation.
+   */
+  private withSaleBalance<
+    T extends {
+      totalUSD: unknown;
+      waivedUSD?: unknown;
+      casheaFinancedUSD?: unknown;
+      payments?: Array<{ amountUSD: unknown; paymentMethod?: string | null }> | null;
+      returns?: Array<{ totalUSD: unknown }> | null;
+    },
+  >(sale: T) {
+    const balance = computeSaleBalance(sale);
+    return {
+      ...sale,
+      ...balance,
+    };
   }
 
   // ------------------------------------------------------------------
@@ -852,7 +873,7 @@ export class SaleService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      list,
+      list: list.map((sale) => this.withSaleBalance(sale)),
       total,
       totalRecords: total,
       totalPages,
@@ -891,7 +912,7 @@ export class SaleService {
     });
 
     if (!sale) throw new NotFoundException("Venta no encontrada.");
-    return sale;
+    return this.withSaleBalance(sale);
   }
 
   /**
@@ -1004,6 +1025,8 @@ export class SaleService {
           issueDate: true,
           dueDate: true,
           totalUSD: true,
+          waivedUSD: true,
+          casheaFinancedUSD: true,
           client: { select: { id: true, name: true } },
           returns: {
             where: { deletedAt: null },
@@ -1067,19 +1090,19 @@ export class SaleService {
 
     const openItems = unpaid
       .map((sale) => {
-        const totalUSD = Number(sale.totalUSD);
-        const returnedUSD = round2(
-          (sale.returns ?? []).reduce(
-            (sum, saleReturn) => sum + Number(saleReturn.totalUSD ?? 0),
-            0,
-          ),
-        );
-        const balanceUSD = round2(
-          Math.max(
-            0,
-            totalUSD - (paidBySale.get(sale.id) ?? 0) - returnedUSD,
-          ),
-        );
+        const balance = computeSaleBalance({
+          totalUSD: sale.totalUSD,
+          waivedUSD: sale.waivedUSD,
+          casheaFinancedUSD: sale.casheaFinancedUSD,
+          payments: [
+            {
+              amountUSD: paidBySale.get(sale.id) ?? 0,
+              paymentMethod: "CLIENT",
+            },
+          ],
+          returns: sale.returns,
+        });
+        const balanceUSD = balance.outstandingUSD;
         if (balanceUSD <= 0.005) return null;
 
         // No due date is an OPEN ACCOUNT: it is not overdue, it simply has no
@@ -1105,7 +1128,14 @@ export class SaleService {
           saleNumber: sale.saleNumber,
           issueDate: sale.issueDate,
           dueDate: sale.dueDate,
-          totalUSD,
+          totalUSD: balance.totalOriginalUSD,
+          totalOriginalUSD: balance.totalOriginalUSD,
+          returnedUSD: balance.returnedUSD,
+          netTotalUSD: balance.netTotalUSD,
+          paidUSD: balance.paidUSD,
+          waivedUSD: balance.waivedUSD,
+          casheaFinancedUSD: balance.casheaFinancedUSD,
+          outstandingUSD: balance.outstandingUSD,
           balanceUSD,
           daysOverdue,
           isOpen,
