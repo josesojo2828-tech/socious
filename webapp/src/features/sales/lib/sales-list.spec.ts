@@ -7,6 +7,9 @@ import {
   monthLabel,
   paymentStatusLabel,
   returnableQuantity,
+  saleNetTotalUSD,
+  saleOutstandingUSD,
+  saleReturnedUSD,
   type ReturnSelection,
 } from "./sales-list";
 import type { SaleItem } from "../types/sale.type";
@@ -114,6 +117,30 @@ describe("sales-list (S6/S13)", () => {
 
     it("treats missing quantities as zero", () => {
       expect(returnableQuantity(line({ quantity: undefined as never }), {})).toBe(0);
+    });
+  });
+
+  describe("sale totals net of returns", () => {
+    const sale = {
+      totalUSD: "17.00",
+      waivedUSD: "0",
+      casheaFinancedUSD: null,
+      payments: [
+        { amountUSD: "5.98", paymentMethod: "PAGO_MOVIL" } as never,
+      ],
+      returns: [{ totalUSD: "5.00" }],
+    };
+
+    it("sums the returns attached to the sale", () => {
+      expect(saleReturnedUSD(sale.returns)).toBe(5);
+    });
+
+    it("shows the total net of what was returned", () => {
+      expect(saleNetTotalUSD(sale)).toBe(12);
+    });
+
+    it("computes the outstanding balance net of returns and payments", () => {
+      expect(saleOutstandingUSD(sale)).toBe(6.02);
     });
   });
 

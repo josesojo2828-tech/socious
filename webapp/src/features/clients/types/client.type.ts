@@ -20,6 +20,8 @@ export interface ClientBalance {
   paidUSD: number;
   /** Saldo condonado (exoneraciones), no cobrado. */
   waivedUSD?: number;
+  /** Devoluciones que redujeron la deuda del cliente. */
+  returnedUSD?: number;
   currentBalanceUSD: number;
   creditLimitUSD: number;
   availableCreditUSD: number;

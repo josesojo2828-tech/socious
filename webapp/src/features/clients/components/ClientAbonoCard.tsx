@@ -158,13 +158,22 @@ export function ClientAbonoCard({
             0,
           ),
         );
+        const returnedUSD = round2(
+          (sale.returns ?? []).reduce(
+            (sum, saleReturn) => sum + Number(saleReturn.totalUSD || 0),
+            0,
+          ),
+        );
         return {
           ...sale,
           paidUSD,
           remainingUSD: Math.max(
             0,
             round2(
-              Number(sale.totalUSD) - paidUSD - Number(sale.waivedUSD ?? 0),
+              Number(sale.totalUSD) -
+                paidUSD -
+                Number(sale.waivedUSD ?? 0) -
+                returnedUSD,
             ),
           ),
         };

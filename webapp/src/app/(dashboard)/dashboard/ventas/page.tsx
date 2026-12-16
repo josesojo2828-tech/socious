@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
+  Copy,
   LayoutGrid,
   Loader2,
   Package,
@@ -43,9 +44,13 @@ import {
   buildListParams,
   monthLabel,
   paymentStatusLabel,
+  saleNetTotalUSD,
+  saleOutstandingUSD,
+  saleReturnedUSD,
 } from "@/features/sales/lib/sales-list";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
+import { useCollectionMessage } from "@/features/settings/hooks/useCollectionMessage";
 import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
@@ -166,6 +171,7 @@ export default function SalesPage() {
   const { addToast } = useToastStore();
   const { openModal, closeModal } = useModalStore();
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
+  const { ready: collectionReady, copyMessage } = useCollectionMessage();
 
   const [rows, setRows] = useState<Sale[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -342,6 +348,29 @@ export default function SalesPage() {
     () => (report ? agingTotal(report.aging) : 0),
     [report],
   );
+
+  const handleCopyCollection = async (sale: Sale) => {
+    if (!collectionReady) return;
+    if (!sale.client?.name) {
+      addToast({
+        type: "warning",
+        title: "Mensaje de cobro",
+        message: "La venta no tiene cliente.",
+      });
+      return;
+    }
+    const outstandingUSD = saleOutstandingUSD(sale);
+    if (outstandingUSD <= 0) return;
+
+    const ok = await copyMessage(sale.client.name, outstandingUSD);
+    addToast({
+      type: ok ? "success" : "error",
+      title: "Mensaje de cobro",
+      message: ok
+        ? "Mensaje copiado al portapapeles."
+        : "No se pudo copiar el mensaje.",
+    });
+  };
 
   if (loading) {
     return (
@@ -683,48 +712,80 @@ export default function SalesPage() {
                   <th scope="col" className="px-4 py-3.5 text-left font-medium">Cliente</th>
                   <th scope="col" className="px-4 py-3.5 text-left font-medium">Productos</th>
                   <th scope="col" className="px-4 py-3.5 text-right font-medium">Total USD</th>
-                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Cobro</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Estado</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Mensaje</th>
                   <th scope="col" className="px-4 py-3.5" />
                 </tr>
               </thead>
               <tbody>
-                {rows.map((sale) => (
-                  <tr key={sale.id} className={TABLE_ROW}>
-                    <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
-                      {sale.saleNumber}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums text-slate-500 dark:text-slate-400">
-                      {new Date(sale.issueDate).toLocaleDateString("es-VE")}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-[15px] text-[#0f0a26] dark:text-slate-100">
-                      <span className="inline-flex items-center gap-2">
-                        <User className="h-4 w-4 shrink-0 text-slate-400" />
-                        {sale.client?.name ?? "Sin cliente"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <ProductsCell items={sale.items} />
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-right font-mono text-[15px] tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
-                      ${Number(sale.totalUSD).toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-right">
-                      {statusBadges(sale)}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-right">
-                      <button
-                        type="button"
-                        onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
-                        className="rounded-lg border border-[#261a66]/15 px-3 py-1.5 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
-                      >
-                        Ver
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {rows.map((sale) => {
+                  const returnedUSD = saleReturnedUSD(sale.returns);
+                  const netTotalUSD = saleNetTotalUSD(sale);
+                  const outstandingUSD = saleOutstandingUSD(sale);
+                  const canCopy =
+                    collectionReady &&
+                    Boolean(sale.client) &&
+                    outstandingUSD > 0;
+                  return (
+                    <tr key={sale.id} className={TABLE_ROW}>
+                      <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
+                        {sale.saleNumber}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums text-slate-500 dark:text-slate-400">
+                        {new Date(sale.issueDate).toLocaleDateString("es-VE")}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-[15px] text-[#0f0a26] dark:text-slate-100">
+                        <span className="inline-flex items-center gap-2">
+                          <User className="h-4 w-4 shrink-0 text-slate-400" />
+                          {sale.client?.name ?? "Sin cliente"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <ProductsCell items={sale.items} />
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right font-mono text-[15px] tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
+                        <span className="block">${netTotalUSD.toFixed(2)}</span>
+                        {returnedUSD > 0 ? (
+                          <span className="block text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                            Devuelto -${returnedUSD.toFixed(2)}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right">
+                        {statusBadges(sale)}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right">
+                        <button
+                          type="button"
+                          disabled={!canCopy}
+                          title={
+                            !sale.client
+                              ? "La venta no tiene cliente"
+                              : outstandingUSD <= 0
+                                ? "Sin saldo pendiente"
+                                : "Copiar mensaje de cobro"
+                          }
+                          onClick={() => void handleCopyCollection(sale)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        >
+                          <Copy className="h-3.5 w-3.5" /> Copiar
+                        </button>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right">
+                        <button
+                          type="button"
+                          onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
+                          className="rounded-lg border border-[#261a66]/15 px-3 py-1.5 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        >
+                          Ver
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-[15px] text-slate-500 dark:text-slate-400">
+                    <td colSpan={8} className="px-4 py-12 text-center text-[15px] text-slate-500 dark:text-slate-400">
                       Sin ventas para esos filtros.
                     </td>
                   </tr>
@@ -742,12 +803,26 @@ export default function SalesPage() {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {rows.map((sale) => {
                   const items = sale.items ?? [];
+                  const returnedUSD = saleReturnedUSD(sale.returns);
+                  const netTotalUSD = saleNetTotalUSD(sale);
+                  const outstandingUSD = saleOutstandingUSD(sale);
+                  const canCopy =
+                    collectionReady &&
+                    Boolean(sale.client) &&
+                    outstandingUSD > 0;
                   return (
-                    <button
+                    <div
                       key={sale.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
-                      className="group flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-[0_16px_36px_-28px_rgba(15,23,42,0.4)] transition-all hover:-translate-y-0.5 hover:border-secondary/25 hover:shadow-[0_20px_40px_-26px_rgba(38,26,102,0.35)] dark:border-white/10 dark:bg-slate-900/70"
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          router.push(`/dashboard/ventas/${sale.id}`);
+                        }
+                      }}
+                      className="group flex min-w-0 cursor-pointer flex-col rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-[0_16px_36px_-28px_rgba(15,23,42,0.4)] transition-all hover:-translate-y-0.5 hover:border-secondary/25 hover:shadow-[0_20px_40px_-26px_rgba(38,26,102,0.35)] dark:border-white/10 dark:bg-slate-900/70"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -796,15 +871,42 @@ export default function SalesPage() {
                         )}
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10">
-                        <span className="font-mono text-xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
-                          ${Number(sale.totalUSD).toFixed(2)}
-                        </span>
-                        <span className="text-xs font-semibold text-secondary transition-transform group-hover:translate-x-0.5 dark:text-slate-200">
-                          Ver detalle →
-                        </span>
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-white/10">
+                        <div className="min-w-0">
+                          <span className="block font-mono text-xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
+                            ${netTotalUSD.toFixed(2)}
+                          </span>
+                          {returnedUSD > 0 ? (
+                            <span className="block text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                              Devuelto -${returnedUSD.toFixed(2)}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={!canCopy}
+                            title={
+                              !sale.client
+                                ? "La venta no tiene cliente"
+                                : outstandingUSD <= 0
+                                  ? "Sin saldo pendiente"
+                                  : "Copiar mensaje de cobro"
+                            }
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void handleCopyCollection(sale);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                          >
+                            <Copy className="h-3.5 w-3.5" /> Copiar
+                          </button>
+                          <span className="text-xs font-semibold text-secondary transition-transform group-hover:translate-x-0.5 dark:text-slate-200">
+                            Ver →
+                          </span>
+                        </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

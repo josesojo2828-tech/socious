@@ -177,13 +177,21 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
     (sum, payment) => sum + Number(payment.amountUSD),
     0,
   );
+  const returnedTotalUSD =
+    Math.round(
+      (sale?.returns ?? []).reduce(
+        (sum, ref) => sum + Number(ref.totalUSD || 0),
+        0,
+      ) * 100,
+    ) / 100;
   const remainingUSD = sale
     ? Math.max(
         0,
         Math.round(
           (Number(sale.totalUSD) -
             paidUSD -
-            Number(sale.waivedUSD ?? 0)) *
+            Number(sale.waivedUSD ?? 0) -
+            returnedTotalUSD) *
             100,
         ) / 100,
       )
@@ -691,13 +699,6 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
   }));
   const activeItems = itemBreakdowns.filter((row) => row.remainingQty > 0);
   const returnedItems = itemBreakdowns.filter((row) => row.returnedQty > 0);
-  const returnedTotalUSD =
-    Math.round(
-      (sale.returns ?? []).reduce(
-        (sum, ref) => sum + Number(ref.totalUSD || 0),
-        0,
-      ) * 100,
-    ) / 100;
   const netTotalUSD = Math.max(
     0,
     Math.round((Number(sale.totalUSD) - returnedTotalUSD) * 100) / 100,
