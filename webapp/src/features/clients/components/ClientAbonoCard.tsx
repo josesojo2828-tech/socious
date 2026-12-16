@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+// Canonical balance fields come from the sales API (see server sale-balance).
 import { Banknote, Loader2, PlusCircle } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { EmptyState } from "@/shared/components/molecules/EmptyState";
@@ -16,7 +17,6 @@ import { todayISO } from "@/features/cash/lib/cash-form";
 import {
   allocateAbonoFifo,
   depositToUSD,
-  round2,
   toOriginalCurrency,
   totalOpenUSD,
 } from "@/features/clients/lib/client-abono";
@@ -151,33 +151,12 @@ export function ClientAbonoCard({
 
   const openSales = useMemo<OpenSale[]>(() => {
     return sales
-      .map((sale) => {
-        const paidUSD = round2(
-          (sale.payments ?? []).reduce(
-            (sum, payment) => sum + Number(payment.amountUSD),
-            0,
-          ),
-        );
-        const returnedUSD = round2(
-          (sale.returns ?? []).reduce(
-            (sum, saleReturn) => sum + Number(saleReturn.totalUSD || 0),
-            0,
-          ),
-        );
-        return {
-          ...sale,
-          paidUSD,
-          remainingUSD: Math.max(
-            0,
-            round2(
-              Number(sale.totalUSD) -
-                paidUSD -
-                Number(sale.waivedUSD ?? 0) -
-                returnedUSD,
-            ),
-          ),
-        };
-      })
+      .map((sale) => ({
+        ...sale,
+        // Canonical fields served by the backend; never recalculated here.
+        paidUSD: Number(sale.paidUSD ?? 0),
+        remainingUSD: Math.max(0, Number(sale.outstandingUSD ?? 0)),
+      }))
       .filter((sale) => sale.remainingUSD > 0.005)
       .sort(
         (a, b) =>
@@ -347,8 +326,9 @@ export function ClientAbonoCard({
                         {sale.saleNumber}
                       </p>
                       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {formatDateVE(sale.issueDate)} · {t("common.ux.receivables.total")}{" "}
-                        {formatMoneyUSD(Number(sale.totalUSD))}
+                        {formatDateVE(sale.issueDate)} ·{" "}
+                        {formatMoneyUSD(Number(sale.paidUSD))} /{" "}
+                        {formatMoneyUSD(Number(sale.netTotalUSD ?? sale.totalUSD))}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -358,7 +338,8 @@ export function ClientAbonoCard({
                         </p>
                         {sale.paidUSD > 0 ? (
                           <p className="font-mono text-[10px] text-slate-400">
-                            {t("common.ux.receivables.paid")} {formatMoneyUSD(sale.paidUSD)}
+                            {t("common.ux.receivables.paid")} {formatMoneyUSD(sale.paidUSD)} /{" "}
+                            {formatMoneyUSD(Number(sale.netTotalUSD ?? sale.totalUSD))}
                           </p>
                         ) : null}
                       </div>

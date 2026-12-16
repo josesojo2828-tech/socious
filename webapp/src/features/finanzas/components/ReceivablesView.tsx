@@ -1,20 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Banknote, ExternalLink, Loader2, X } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
+import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import {
   BRASS_DOT,
   CARD,
   CARD_HEADER,
+  CTA_BRASS,
   EYEBROW,
   PAGE_TITLE,
   TABLE_HEAD,
   TABLE_ROW,
 } from "@/shared/lib/maison-style";
+import { formatMoneyUSD, formatMoneyVES } from "@/shared/lib/format";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
+import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
+import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { todayISO } from "@/features/cash/lib/cash-form";
 import type { SalesReport } from "@/features/sales/types/sale.type";
+
+type OpenItem = SalesReport["openItems"][number];
 
 const BUCKETS: { key: keyof SalesReport["aging"]; label: string }[] = [
   { key: "current", label: "Corriente" },
@@ -24,14 +34,317 @@ const BUCKETS: { key: keyof SalesReport["aging"]; label: string }[] = [
   { key: "open", label: "Sin vencimiento" },
 ];
 
+interface PaymentOption {
+  code: string;
+  label: string;
+  currency: "USD" | "VES" | "USDT";
+}
+
+function apiMessage(error: unknown, fallback: string): string {
+  const maybe = error as { response?: { data?: { message?: string } } };
+  return maybe?.response?.data?.message || fallback;
+}
+
+function itemFigures(item: OpenItem) {
+  const total = Number(item.netTotalUSD ?? item.totalUSD ?? 0);
+  const paid = Number(
+    item.paidUSD ??
+      Math.max(0, Number(item.totalUSD ?? 0) - Number(item.balanceUSD ?? 0)),
+  );
+  const outstanding = Number(item.outstandingUSD ?? item.balanceUSD ?? 0);
+  return { total, paid, outstanding };
+}
+
+/** Ficha de cobro de una venta abierta, con formulario para registrar abono. */
+function ReceivableSaleModal({
+  item,
+  onClose,
+  onPaid,
+}: {
+  item: OpenItem;
+  onClose: () => void;
+  onPaid: () => void;
+}) {
+  const { addToast } = useToastStore();
+  const [methods, setMethods] = useState<PaymentOption[]>([]);
+  const [methodCode, setMethodCode] = useState<string>("");
+  const [currency, setCurrency] = useState<"USD" | "VES" | "USDT">("USD");
+  const [amount, setAmount] = useState<string>("");
+  const [payDate, setPayDate] = useState<string>(() => todayISO());
+  const [rates, setRates] = useState<{ rateBcv: number; rateUsdt: number } | null>(
+    null,
+  );
+  const [busy, setBusy] = useState<boolean>(false);
+
+  const { total, paid, outstanding } = itemFigures(item);
+  const bsOutstanding = formatBsEquivalent(outstanding, rates?.rateBcv ?? null);
+
+  useEffect(() => {
+    let alive = true;
+    void apiClient
+      .get<PaymentOption[]>(PaymentMethodEndpoints.options)
+      .then(({ data }) => {
+        if (!alive) return;
+        setMethods(data ?? []);
+        if (data?.[0]) {
+          setMethodCode(data[0].code);
+          setCurrency(data[0].currency);
+        }
+      })
+      .catch(() => undefined);
+    void apiClient
+      .get<{ rateBcv: number | string; rateUsdt: number | string }>(
+        ExchangeEndpoints.latest,
+      )
+      .then(({ data }) => {
+        if (!alive) return;
+        const rateBcv = Number(data?.rateBcv) || 0;
+        const rateUsdt = Number(data?.rateUsdt) || 0;
+        if (rateBcv > 0) setRates({ rateBcv, rateUsdt: rateUsdt || 1 });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const amountNumber = Number(amount) || 0;
+  const amountUSD =
+    currency === "USD"
+      ? amountNumber
+      : currency === "VES"
+        ? rates && rates.rateBcv > 0
+          ? amountNumber / rates.rateBcv
+          : 0
+        : rates && rates.rateBcv > 0
+          ? (amountNumber * rates.rateUsdt) / rates.rateBcv
+          : 0;
+  const missingRate = currency !== "USD" && !rates;
+  const overpay = amountNumber > 0 && amountUSD > outstanding + 0.01;
+  const canSubmit =
+    !busy &&
+    amountNumber > 0 &&
+    Boolean(methodCode) &&
+    !missingRate &&
+    !overpay &&
+    amountUSD > 0.005;
+
+  const submit = async () => {
+    if (!canSubmit) return;
+    setBusy(true);
+    try {
+      await apiClient.post(SaleEndpoints.payments(item.id), {
+        amountOriginal: amountNumber,
+        currency,
+        paymentMethod: methodCode,
+        paidAt: new Date(`${payDate}T12:00:00`).toISOString(),
+      });
+      addToast({
+        type: "success",
+        title: "Cobro",
+        message: `Abono registrado en ${item.saleNumber}.`,
+      });
+      onPaid();
+    } catch (error) {
+      addToast({
+        type: "error",
+        title: "Cobro",
+        message: apiMessage(error, "No se pudo registrar el abono."),
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="receivable-sale-title"
+    >
+      <div className={`max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl p-5 ${CARD}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Ficha de cobro
+            </p>
+            <h2
+              id="receivable-sale-title"
+              className="font-semibold text-[19px] tracking-tight text-[#0f0a26] dark:text-slate-100"
+            >
+              {item.saleNumber}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {item.client?.name ?? "Sin cliente"} ·{" "}
+              {new Date(item.issueDate).toLocaleDateString("es-VE")}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Cerrar"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-slate-950/30 sm:grid-cols-3">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Pagado / Total
+            </p>
+            <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
+              {formatMoneyUSD(paid)} / {formatMoneyUSD(total)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Saldo pendiente
+            </p>
+            <p className="mt-1 font-mono text-base font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+              {formatMoneyUSD(outstanding)}
+            </p>
+            {bsOutstanding ? (
+              <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                ≈ {bsOutstanding}
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Estado
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#0f0a26] dark:text-slate-100">
+              {item.isOpen
+                ? "Sin vencimiento"
+                : item.daysOverdue > 0
+                  ? `${item.daysOverdue} día(s) vencido(s)`
+                  : "Al día"}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+          <Link
+            href={`/dashboard/ventas/${item.id}`}
+            className="inline-flex items-center gap-1.5 text-secondary hover:underline dark:text-slate-200"
+          >
+            <ExternalLink className="h-3.5 w-3.5" /> Ver venta
+          </Link>
+          {item.client?.id ? (
+            <Link
+              href={`/dashboard/clientes/${item.client.id}`}
+              className="inline-flex items-center gap-1.5 text-secondary hover:underline dark:text-slate-200"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Ver cliente
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="mt-5 space-y-3 rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Monto ({currency})
+              </span>
+              <DecimalInput
+                mode="money"
+                allowEmpty
+                value={amount}
+                onValueChange={setAmount}
+                placeholder="0.00"
+                className="w-full rounded-xl border border-[#261a66]/15 bg-white/70 px-3 py-2 font-mono text-sm text-[#0f0a26] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Método de pago
+              </span>
+              <select
+                value={methodCode}
+                onChange={(event) => {
+                  const code = event.target.value;
+                  setMethodCode(code);
+                  const option = methods.find((method) => method.code === code);
+                  if (option) setCurrency(option.currency);
+                }}
+                className="w-full rounded-xl border border-[#261a66]/15 bg-white/70 px-3 py-2 text-sm text-[#0f0a26] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100"
+              >
+                {methods.length === 0 ? (
+                  <option value="">Cargando…</option>
+                ) : (
+                  methods.map((option) => (
+                    <option key={option.code} value={option.code}>
+                      {option.label} ({option.currency})
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Fecha del abono
+              </span>
+              <input
+                type="date"
+                value={payDate}
+                onChange={(event) => setPayDate(event.target.value)}
+                className="w-full rounded-xl border border-[#261a66]/15 bg-white/70 px-3 py-2 text-sm text-[#0f0a26] dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100"
+              />
+            </label>
+            <div className="flex items-end">
+              <button
+                type="button"
+                disabled={!canSubmit}
+                onClick={() => void submit()}
+                className={`h-10 w-full px-4 py-2 text-sm disabled:opacity-50 ${CTA_BRASS}`}
+              >
+                {busy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Banknote className="h-4 w-4" />
+                )}
+                Registrar abono
+              </button>
+            </div>
+          </div>
+
+          {rates ? (
+            <p className="text-[11px] text-slate-400">
+              Tasa BCV {formatMoneyVES(rates.rateBcv)} · USDT{" "}
+              {rates.rateUsdt.toFixed(2)}
+            </p>
+          ) : null}
+          {missingRate ? (
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              Falta la tasa para cobrar en {currency}; usá USD o reintentá.
+            </p>
+          ) : null}
+          {overpay ? (
+            <p className="text-xs text-red-600 dark:text-red-400">
+              El abono supera el saldo pendiente ({formatMoneyUSD(outstanding)}).
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Receivables: who owes you, how old the debt is (fed by /api/sales/report). */
 export function ReceivablesView() {
   const { addToast } = useToastStore();
+  const rateBcv = useBcvRate();
   const [report, setReport] = useState<SalesReport | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [reloadToken, setReloadToken] = useState<number>(0);
+  const [selected, setSelected] = useState<OpenItem | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
 
     void apiClient
       .get<SalesReport>(SaleEndpoints.report)
@@ -54,7 +367,7 @@ export function ReceivablesView() {
     return () => {
       cancelled = true;
     };
-  }, [addToast]);
+  }, [addToast, reloadToken]);
 
   if (loading) {
     return (
@@ -121,6 +434,11 @@ export function ReceivablesView() {
               <p className="mt-1 font-mono text-2xl tabular-nums font-semibold text-[#c24a10] dark:text-[#ffb594]">
                 ${total.toFixed(2)}
               </p>
+              {formatBsEquivalent(total, rateBcv) ? (
+                <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                  ≈ {formatBsEquivalent(total, rateBcv)}
+                </p>
+              ) : null}
             </div>
             {BUCKETS.map((bucket) => (
               <div
@@ -162,51 +480,88 @@ export function ReceivablesView() {
                 <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Cliente</th>
                 <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Fecha</th>
                 <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
+                  Pagado / Total
+                </th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Saldo USD
                 </th>
                 <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                   Días vencidos
                 </th>
+                <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
+                  Acción
+                </th>
               </tr>
             </thead>
             <tbody>
-              {report.openItems.map((item) => (
-                <tr key={item.id} className={TABLE_ROW}>
-                  <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
-                    {item.saleNumber}
-                  </td>
-                  <td className="px-3.5 py-2.5.5 text-slate-500 dark:text-slate-400">
-                    {item.client?.name ?? "—"}
-                  </td>
-                  <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                    {new Date(item.issueDate).toLocaleDateString("es-VE")}
-                  </td>
-                  <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
-                    ${(item.balanceUSD ?? item.totalUSD).toFixed(2)}
-                  </td>
-                  <td
-                    className={`px-4 py-2.5 text-right font-mono tabular-nums ${
-                      item.isOpen
-                        ? "text-slate-400 dark:text-slate-500"
-                        : item.daysOverdue > 60
-                          ? "font-semibold text-red-600 dark:text-red-400"
-                          : item.daysOverdue > 0
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-slate-400 dark:text-slate-500"
-                    }`}
+              {report.openItems.map((item) => {
+                const figures = itemFigures(item);
+                const bs = formatBsEquivalent(figures.outstanding, rateBcv);
+                return (
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelected(item)}
+                    className={`${TABLE_ROW} cursor-pointer`}
                   >
-                    {item.isOpen
-                      ? "Sin vencimiento"
-                      : item.daysOverdue > 0
-                        ? item.daysOverdue
-                        : "al día"}
-                  </td>
-                </tr>
-              ))}
+                    <td className="px-3.5 py-2.5.5 font-medium text-[#0f0a26] dark:text-slate-100">
+                      {item.saleNumber}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 text-slate-500 dark:text-slate-400">
+                      {item.client?.name ?? "—"}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                      {new Date(item.issueDate).toLocaleDateString("es-VE")}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      {formatMoneyUSD(figures.paid)} /{" "}
+                      {formatMoneyUSD(figures.total)}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                      <span className="block">
+                        {formatMoneyUSD(figures.outstanding)}
+                      </span>
+                      {bs ? (
+                        <span className="block text-[10px] text-slate-400">
+                          ≈ {bs}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td
+                      className={`px-4 py-2.5 text-right font-mono tabular-nums ${
+                        item.isOpen
+                          ? "text-slate-400 dark:text-slate-500"
+                          : item.daysOverdue > 60
+                            ? "font-semibold text-red-600 dark:text-red-400"
+                            : item.daysOverdue > 0
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
+                      {item.isOpen
+                        ? "Sin vencimiento"
+                        : item.daysOverdue > 0
+                          ? item.daysOverdue
+                          : "al día"}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 text-right">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelected(item);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                      >
+                        <Banknote className="h-3.5 w-3.5" /> Abonar
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
               {report.openItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={7}
                     className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400"
                   >
                     No hay cuentas por cobrar: todo cobrado.
@@ -217,6 +572,17 @@ export function ReceivablesView() {
           </table>
         </div>
       </div>
+
+      {selected ? (
+        <ReceivableSaleModal
+          item={selected}
+          onClose={() => setSelected(null)}
+          onPaid={() => {
+            setSelected(null);
+            setReloadToken((token) => token + 1);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

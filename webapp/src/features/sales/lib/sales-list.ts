@@ -103,55 +103,25 @@ function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** Sum of all return documents attached to a sale. */
-export function saleReturnedUSD(returns?: SaleReturnRef[]): number {
-  return roundMoney(
-    (returns ?? []).reduce(
-      (sum, saleReturn) => sum + Number(saleReturn.totalUSD || 0),
-      0,
-    ),
-  );
-}
-
-/** Sale total net of returns: what the sale actually represents today. */
-export function saleNetTotalUSD(
-  sale: Pick<Sale, "totalUSD" | "returns">,
-): number {
-  return Math.max(
-    0,
-    roundMoney(Number(sale.totalUSD || 0) - saleReturnedUSD(sale.returns)),
-  );
-}
-
 /**
- * What the client still owes on this sale after client payments, waivers,
- * returns and any Cashea-financed part (which Cashea pays, not the client).
+ * Canonical balance fields served by the backend (`sale-balance.ts`).
+ * The frontend only reads them: it never recalculates totals from payments,
+ * waivers or returns on its own.
  */
-export function saleOutstandingUSD(
-  sale: Pick<
-    Sale,
-    | "totalUSD"
-    | "returns"
-    | "payments"
-    | "waivedUSD"
-    | "casheaFinancedUSD"
-  >,
-): number {
-  const clientPaid = roundMoney(
-    (sale.payments ?? [])
-      .filter((payment) => payment.paymentMethod !== "CASHEA")
-      .reduce((sum, payment) => sum + Number(payment.amountUSD || 0), 0),
-  );
-  return Math.max(
-    0,
-    roundMoney(
-      Number(sale.totalUSD || 0) -
-        saleReturnedUSD(sale.returns) -
-        clientPaid -
-        Number(sale.waivedUSD ?? 0) -
-        Number(sale.casheaFinancedUSD ?? 0),
-    ),
-  );
+export function saleReturnedUSD(sale: Pick<Sale, "returnedUSD">): number {
+  return roundMoney(Number(sale.returnedUSD ?? 0));
+}
+
+export function saleNetTotalUSD(sale: Pick<Sale, "netTotalUSD">): number {
+  return roundMoney(Number(sale.netTotalUSD ?? 0));
+}
+
+export function salePaidUSD(sale: Pick<Sale, "paidUSD">): number {
+  return roundMoney(Number(sale.paidUSD ?? 0));
+}
+
+export function saleOutstandingUSD(sale: Pick<Sale, "outstandingUSD">): number {
+  return roundMoney(Math.max(0, Number(sale.outstandingUSD ?? 0)));
 }
 
 export interface SaleItemReturnBreakdown {

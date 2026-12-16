@@ -49,6 +49,7 @@ import {
 import { todayISO } from "@/features/cash/lib/cash-form";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 
 interface Paged<T> {
   list: T[];
@@ -115,6 +116,7 @@ async function fetchCatalogProducts(): Promise<Product[]> {
  */
 export function SaleDetailView({ saleId }: { saleId?: string }) {
   const { addToast } = useToastStore();
+  const rateBcv = useBcvRate();
 
   const [sale, setSale] = useState<Sale | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -172,30 +174,10 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
     showBCV: boolean;
   }>({ showUSD: true, showVES: true, showUSDT: true, showBCV: true });
 
-  /** What has been collected and what is still owed, in USD. */
-  const paidUSD = (sale?.payments ?? []).reduce(
-    (sum, payment) => sum + Number(payment.amountUSD),
-    0,
-  );
-  const returnedTotalUSD =
-    Math.round(
-      (sale?.returns ?? []).reduce(
-        (sum, ref) => sum + Number(ref.totalUSD || 0),
-        0,
-      ) * 100,
-    ) / 100;
-  const remainingUSD = sale
-    ? Math.max(
-        0,
-        Math.round(
-          (Number(sale.totalUSD) -
-            paidUSD -
-            Number(sale.waivedUSD ?? 0) -
-            returnedTotalUSD) *
-            100,
-        ) / 100,
-      )
-    : 0;
+  /** Canonical figures served by the backend sale balance (never local math). */
+  const paidUSD = Number(sale?.paidUSD ?? 0);
+  const returnedTotalUSD = Number(sale?.returnedUSD ?? 0);
+  const remainingUSD = Number(sale?.outstandingUSD ?? 0);
 
   useEffect(() => {
     let alive = true;
@@ -699,10 +681,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
   }));
   const activeItems = itemBreakdowns.filter((row) => row.remainingQty > 0);
   const returnedItems = itemBreakdowns.filter((row) => row.returnedQty > 0);
-  const netTotalUSD = Math.max(
-    0,
-    Math.round((Number(sale.totalUSD) - returnedTotalUSD) * 100) / 100,
-  );
+  const netTotalUSD = Number(sale.netTotalUSD ?? 0);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
@@ -745,7 +724,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
             {sale.client?.phone ? (
               <a
                 href={`https://wa.me/${sale.client.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                  `Hola ${sale.client.name}, te comparto el resumen de ${sale.saleNumber}: total $${Number(sale.totalUSD).toFixed(2)}, abonado $${paidUSD.toFixed(2)}, resta $${remainingUSD.toFixed(2)}.`,
+                  `Hola ${sale.client.name}, te comparto el resumen de ${sale.saleNumber}: total $${netTotalUSD.toFixed(2)}, abonado $${paidUSD.toFixed(2)}, resta $${remainingUSD.toFixed(2)}.`,
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -836,6 +815,11 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
                   <span className="text-base font-semibold font-mono tabular-nums">
                     ${netTotalUSD.toFixed(2)}
                   </span>
+                  {formatBsEquivalent(netTotalUSD, rateBcv) ? (
+                    <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                      ≈ {formatBsEquivalent(netTotalUSD, rateBcv)}
+                    </p>
+                  ) : null}
                   {returnedTotalUSD > 0 ? (
                     <p className="mt-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
                       Original ${Number(sale.totalUSD).toFixed(2)} · devuelto

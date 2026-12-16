@@ -66,6 +66,12 @@ export interface Sale {
   items?: SaleItem[];
   payments?: SalePayment[];
   returns?: SaleReturnRef[];
+  /** Canonical balance breakdown calculated by the backend. */
+  totalOriginalUSD?: number;
+  returnedUSD?: number;
+  netTotalUSD?: number;
+  paidUSD?: number;
+  outstandingUSD?: number;
 }
 
 export interface SalePaymentInput {
@@ -164,7 +170,12 @@ export interface SalesReport {
     dueDate?: string | null;
     /** Invoiced total (display only). */
     totalUSD: number;
-    /** What is actually still owed: totalUSD minus collected payments. */
+    totalOriginalUSD?: number;
+    returnedUSD?: number;
+    netTotalUSD?: number;
+    paidUSD?: number;
+    outstandingUSD?: number;
+    /** What is actually still owed: net total minus collected payments. */
     balanceUSD: number;
     daysOverdue: number;
     /** True when the sale has no due date (open account). */

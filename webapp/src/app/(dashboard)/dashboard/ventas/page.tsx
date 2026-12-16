@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -46,11 +47,13 @@ import {
   paymentStatusLabel,
   saleNetTotalUSD,
   saleOutstandingUSD,
+  salePaidUSD,
   saleReturnedUSD,
 } from "@/features/sales/lib/sales-list";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import { useCollectionMessage } from "@/features/settings/hooks/useCollectionMessage";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { QueryStatsRow } from "@/shared/components/organisms/QueryBar/QueryBar";
 
 interface Paged<T> {
@@ -172,6 +175,7 @@ export default function SalesPage() {
   const { openModal, closeModal } = useModalStore();
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
   const { ready: collectionReady, copyMessage } = useCollectionMessage();
+  const rateBcv = useBcvRate();
 
   const [rows, setRows] = useState<Sale[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -711,7 +715,7 @@ export default function SalesPage() {
                   <th scope="col" className="px-4 py-3.5 text-left font-medium">Fecha</th>
                   <th scope="col" className="px-4 py-3.5 text-left font-medium">Cliente</th>
                   <th scope="col" className="px-4 py-3.5 text-left font-medium">Productos</th>
-                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Total USD</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium">Pagado / Total</th>
                   <th scope="col" className="px-4 py-3.5 text-right font-medium">Estado</th>
                   <th scope="col" className="px-4 py-3.5 text-right font-medium">Mensaje</th>
                   <th scope="col" className="px-4 py-3.5" />
@@ -719,15 +723,21 @@ export default function SalesPage() {
               </thead>
               <tbody>
                 {rows.map((sale) => {
-                  const returnedUSD = saleReturnedUSD(sale.returns);
+                  const returnedUSD = saleReturnedUSD(sale);
                   const netTotalUSD = saleNetTotalUSD(sale);
+                  const paidUSD = salePaidUSD(sale);
                   const outstandingUSD = saleOutstandingUSD(sale);
+                  const bsTotal = formatBsEquivalent(netTotalUSD, rateBcv);
                   const canCopy =
                     collectionReady &&
                     Boolean(sale.client) &&
                     outstandingUSD > 0;
                   return (
-                    <tr key={sale.id} className={TABLE_ROW}>
+                    <tr
+                      key={sale.id}
+                      onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
+                      className={`${TABLE_ROW} cursor-pointer`}
+                    >
                       <td className="px-4 py-3.5 align-middle font-mono text-sm tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
                         {sale.saleNumber}
                       </td>
@@ -735,16 +745,34 @@ export default function SalesPage() {
                         {new Date(sale.issueDate).toLocaleDateString("es-VE")}
                       </td>
                       <td className="px-4 py-3.5 align-middle text-[15px] text-[#0f0a26] dark:text-slate-100">
-                        <span className="inline-flex items-center gap-2">
-                          <User className="h-4 w-4 shrink-0 text-slate-400" />
-                          {sale.client?.name ?? "Sin cliente"}
-                        </span>
+                        {sale.client ? (
+                          <Link
+                            href={`/dashboard/clientes/${sale.client.id}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="inline-flex items-center gap-2 hover:text-secondary hover:underline"
+                          >
+                            <User className="h-4 w-4 shrink-0 text-slate-400" />
+                            {sale.client.name}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 text-slate-400">
+                            <User className="h-4 w-4 shrink-0" />
+                            Sin cliente
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 align-middle">
                         <ProductsCell items={sale.items} />
                       </td>
                       <td className="px-4 py-3.5 align-middle text-right font-mono text-[15px] tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
-                        <span className="block">${netTotalUSD.toFixed(2)}</span>
+                        <span className="block">
+                          ${paidUSD.toFixed(2)} / ${netTotalUSD.toFixed(2)}
+                        </span>
+                        {bsTotal ? (
+                          <span className="block text-[11px] font-normal text-slate-400">
+                            ≈ {bsTotal}
+                          </span>
+                        ) : null}
                         {returnedUSD > 0 ? (
                           <span className="block text-[11px] font-medium text-amber-600 dark:text-amber-400">
                             Devuelto -${returnedUSD.toFixed(2)}
@@ -765,7 +793,10 @@ export default function SalesPage() {
                                 ? "Sin saldo pendiente"
                                 : "Copiar mensaje de cobro"
                           }
-                          onClick={() => void handleCopyCollection(sale)}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void handleCopyCollection(sale);
+                          }}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                         >
                           <Copy className="h-3.5 w-3.5" /> Copiar
@@ -774,7 +805,10 @@ export default function SalesPage() {
                       <td className="px-4 py-3.5 align-middle text-right">
                         <button
                           type="button"
-                          onClick={() => router.push(`/dashboard/ventas/${sale.id}`)}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            router.push(`/dashboard/ventas/${sale.id}`);
+                          }}
                           className="rounded-lg border border-[#261a66]/15 px-3 py-1.5 text-sm font-medium text-[#261a66]/80 hover:bg-[#261a66]/[0.05] transition-colors dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
                         >
                           Ver
@@ -803,9 +837,11 @@ export default function SalesPage() {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {rows.map((sale) => {
                   const items = sale.items ?? [];
-                  const returnedUSD = saleReturnedUSD(sale.returns);
+                  const returnedUSD = saleReturnedUSD(sale);
                   const netTotalUSD = saleNetTotalUSD(sale);
+                  const paidUSD = salePaidUSD(sale);
                   const outstandingUSD = saleOutstandingUSD(sale);
+                  const bsTotal = formatBsEquivalent(netTotalUSD, rateBcv);
                   const canCopy =
                     collectionReady &&
                     Boolean(sale.client) &&
@@ -838,7 +874,17 @@ export default function SalesPage() {
 
                       <div className="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <User className="h-4 w-4 shrink-0 text-slate-400" />
-                        <span className="truncate">{sale.client?.name ?? "Sin cliente"}</span>
+                        {sale.client ? (
+                          <Link
+                            href={`/dashboard/clientes/${sale.client.id}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="truncate hover:text-secondary hover:underline"
+                          >
+                            {sale.client.name}
+                          </Link>
+                        ) : (
+                          <span className="truncate">Sin cliente</span>
+                        )}
                       </div>
 
                       <div className="mt-3 flex-1 rounded-xl bg-slate-50/80 p-3 dark:bg-slate-950/30">
@@ -873,9 +919,17 @@ export default function SalesPage() {
 
                       <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-white/10">
                         <div className="min-w-0">
-                          <span className="block font-mono text-xl font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
-                            ${netTotalUSD.toFixed(2)}
+                          <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                            Pagado / Total
                           </span>
+                          <span className="block font-mono text-lg font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
+                            ${paidUSD.toFixed(2)} / ${netTotalUSD.toFixed(2)}
+                          </span>
+                          {bsTotal ? (
+                            <span className="block text-[10px] text-slate-400">
+                              ≈ {bsTotal}
+                            </span>
+                          ) : null}
                           {returnedUSD > 0 ? (
                             <span className="block text-[10px] font-medium text-amber-600 dark:text-amber-400">
                               Devuelto -${returnedUSD.toFixed(2)}

@@ -9,6 +9,7 @@ import {
   returnableQuantity,
   saleNetTotalUSD,
   saleOutstandingUSD,
+  salePaidUSD,
   saleReturnedUSD,
   type ReturnSelection,
 } from "./sales-list";
@@ -120,27 +121,25 @@ describe("sales-list (S6/S13)", () => {
     });
   });
 
-  describe("sale totals net of returns", () => {
+  describe("canonical sale balance fields", () => {
     const sale = {
-      totalUSD: "17.00",
-      waivedUSD: "0",
-      casheaFinancedUSD: null,
-      payments: [
-        { amountUSD: "5.98", paymentMethod: "PAGO_MOVIL" } as never,
-      ],
-      returns: [{ totalUSD: "5.00" }],
+      returnedUSD: 5,
+      netTotalUSD: 12,
+      paidUSD: 5.98,
+      outstandingUSD: 6.02,
     };
 
-    it("sums the returns attached to the sale", () => {
-      expect(saleReturnedUSD(sale.returns)).toBe(5);
+    it("reads the returned amount from the API", () => {
+      expect(saleReturnedUSD(sale)).toBe(5);
     });
 
-    it("shows the total net of what was returned", () => {
+    it("reads the net total from the API", () => {
       expect(saleNetTotalUSD(sale)).toBe(12);
     });
 
-    it("computes the outstanding balance net of returns and payments", () => {
+    it("reads the outstanding balance from the API", () => {
       expect(saleOutstandingUSD(sale)).toBe(6.02);
+      expect(salePaidUSD(sale)).toBe(5.98);
     });
   });
 

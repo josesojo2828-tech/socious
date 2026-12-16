@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Banknote, Loader2, Plus, Search, X } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
@@ -13,6 +13,8 @@ import {
   portfolioSummary,
 } from "@/features/clients/lib/client-form";
 import { buildListParams } from "@/features/clients/lib/client-list";
+import { ClientAbonoCard } from "@/features/clients/components/ClientAbonoCard";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
@@ -39,8 +41,11 @@ const TONE_CLASS: Record<string, string> = {
 /** Client CRM list (S1 + S3): Maison table, page-scoped summary, search. */
 export default function ClientsPage() {
   const { addToast } = useToastStore();
+  const rateBcv = useBcvRate();
 
   const [rows, setRows] = useState<Client[]>([]);
+  const [abonoClient, setAbonoClient] = useState<Client | null>(null);
+  const [reloadToken, setReloadToken] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   /** Real pagination: the backend pages with `page`+`limit:25`. */
   const [page, setPage] = useState<number>(1);
@@ -87,7 +92,7 @@ export default function ClientsPage() {
     return () => {
       cancelled = true;
     };
-  }, [addToast, page, query]);
+  }, [addToast, page, query, reloadToken]);
 
   // Summary strip aggregates, computed only from the rows on this page.
   const summary = portfolioSummary(rows);
@@ -155,19 +160,34 @@ export default function ClientsPage() {
             <thead>
               <tr className={TABLE_HEAD}>
                 <th scope="col" className="px-3.5 py-2.5.5 font-medium">Cliente</th>
-                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Correo</th>
-                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Teléfono</th>
-                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">Saldo</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium">Contacto</th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                  Pagado / Total
+                </th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                  Saldo
+                </th>
+                <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                  Acción
+                </th>
               </tr>
             </thead>
             <tbody className="text-sm">
               {rows.map((client) => {
+                const currentBalanceUSD = Number(client.currentBalanceUSD);
                 const state = balanceState(
-                  Number(client.currentBalanceUSD),
+                  currentBalanceUSD,
                   Number(client.creditLimitUSD),
                 );
+                const paidUSD = Number(client.paidUSD ?? 0);
+                const totalUSD = Number(client.totalUSD ?? 0);
+                const bsTotal = formatBsEquivalent(totalUSD, rateBcv);
+                const bsBalance = formatBsEquivalent(
+                  currentBalanceUSD,
+                  rateBcv,
+                );
                 return (
-                  <tr key={client.id} className={`${TABLE_ROW} cursor-pointer`}>
+                  <tr key={client.id} className={TABLE_ROW}>
                     <td className="px-3.5 py-2.5">
                       <Link
                         href={`/dashboard/clientes/${client.id}`}
@@ -182,17 +202,50 @@ export default function ClientsPage() {
                         </p>
                       </Link>
                     </td>
-                    <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 truncate max-w-[220px]">
-                      {client.email ?? "—"}
+                    <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                      <p className="max-w-[190px] truncate">{client.email ?? "—"}</p>
+                      <p className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                        {client.phone ?? "—"}
+                      </p>
                     </td>
-                    <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                      {client.phone ?? "—"}
+                    <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      <span className="block">
+                        ${paidUSD.toFixed(2)} / ${totalUSD.toFixed(2)}
+                      </span>
+                      {bsTotal ? (
+                        <span className="block text-[10px] text-slate-400">
+                          ≈ {bsTotal}
+                        </span>
+                      ) : null}
                     </td>
                     <td
                       className={`px-5 py-3 text-right font-mono text-xs tabular-nums ${TONE_CLASS[state.tone]}`}
                       title={state.label}
                     >
-                      {state.label}
+                      <span className="block text-sm font-semibold">
+                        ${currentBalanceUSD.toFixed(2)}
+                      </span>
+                      {bsBalance ? (
+                        <span className="block text-[10px] font-normal text-slate-400">
+                          ≈ {bsBalance}
+                        </span>
+                      ) : null}
+                      <span className="block text-[10px]">{state.label}</span>
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right">
+                      <button
+                        type="button"
+                        disabled={currentBalanceUSD <= 0}
+                        title={
+                          currentBalanceUSD <= 0
+                            ? "Sin saldo pendiente"
+                            : "Registrar abono"
+                        }
+                        onClick={() => setAbonoClient(client)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                      >
+                        <Banknote className="h-3.5 w-3.5" /> Abonar
+                      </button>
                     </td>
                   </tr>
                 );
@@ -200,7 +253,7 @@ export default function ClientsPage() {
               {rows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                   >
                     {query.trim()
@@ -219,6 +272,48 @@ export default function ClientsPage() {
           onPageChange={setPage}
         />
       </div>
+
+      {abonoClient ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="client-abono-modal-title"
+        >
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-base-200 shadow-2xl">
+            <div className={`flex items-center justify-between gap-3 px-5 py-4 ${CARD_HEADER}`}>
+              <div className="min-w-0">
+                <h2
+                  id="client-abono-modal-title"
+                  className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100"
+                >
+                  Abonar a {abonoClient.name}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Se reparte FIFO entre sus ventas abiertas.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                onClick={() => setAbonoClient(null)}
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-base-300 hover:text-base-900 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-3">
+              <ClientAbonoCard
+                clientId={abonoClient.id}
+                onPaid={() => {
+                  setAbonoClient(null);
+                  setReloadToken((token) => token + 1);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
