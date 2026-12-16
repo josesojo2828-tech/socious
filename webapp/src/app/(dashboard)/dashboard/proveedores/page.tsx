@@ -10,6 +10,7 @@ import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { TablePagination } from "@/shared/components/molecules/TablePagination";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { formatMoneyUSD } from "@/shared/lib/format";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import {
   BRASS_DOT,
   CARD,
@@ -42,6 +43,7 @@ export default function SuppliersPage() {
   const router = useRouter();
   const { addToast } = useToastStore();
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
+  const rateBcv = useBcvRate();
 
   const [rows, setRows] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -159,6 +161,11 @@ export default function SuppliersPage() {
           <p className="mt-2 font-mono text-2xl tabular-nums text-amber-600 dark:text-amber-400">
             {formatMoneyUSD(totalPending)}
           </p>
+          {formatBsEquivalent(totalPending, rateBcv) ? (
+            <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+              ≈ {formatBsEquivalent(totalPending, rateBcv)}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -191,12 +198,19 @@ export default function SuppliersPage() {
                 <th scope="col" className="px-3.5 py-2.5 font-medium">Contacto</th>
                 <th scope="col" className="px-3.5 py-2.5 font-medium">Correo</th>
                 <th scope="col" className="px-3.5 py-2.5 font-medium">Teléfono</th>
+                <th scope="col" className="px-3.5 py-2.5 font-medium text-right">
+                  Pagado / Total
+                </th>
                 <th scope="col" className="px-3.5 py-2.5 font-medium text-right">Saldo</th>
               </tr>
             </thead>
             <tbody className="text-sm">
               {rows.map((supplier) => {
                 const pending = Number(supplier.currentBalanceUSD ?? 0);
+                const paid = Number(supplier.paidUSD ?? 0);
+                const totalUSD = Number(supplier.totalUSD ?? 0);
+                const bsTotal = formatBsEquivalent(totalUSD, rateBcv);
+                const bsPending = formatBsEquivalent(pending, rateBcv);
                 return (
                   <tr
                     key={supplier.id}
@@ -228,6 +242,16 @@ export default function SuppliersPage() {
                     <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                       {supplier.phone ?? "—"}
                     </td>
+                    <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      <span className="block">
+                        {formatMoneyUSD(paid)} / {formatMoneyUSD(totalUSD)}
+                      </span>
+                      {bsTotal ? (
+                        <span className="block text-[10px] text-slate-400">
+                          ≈ {bsTotal}
+                        </span>
+                      ) : null}
+                    </td>
                     <td
                       className={`px-5 py-3 text-right font-mono text-xs tabular-nums font-medium ${
                         pending > 0
@@ -235,7 +259,14 @@ export default function SuppliersPage() {
                           : "text-slate-500 dark:text-slate-400"
                       }`}
                     >
-                      {formatMoneyUSD(pending)}
+                      <span className="block font-semibold">
+                        {formatMoneyUSD(pending)}
+                      </span>
+                      {bsPending ? (
+                        <span className="block text-[10px] font-normal text-slate-400">
+                          ≈ {bsPending}
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 );

@@ -20,7 +20,7 @@ import { formatMoneyUSD, formatMoneyVES } from "@/shared/lib/format";
 import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
-import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { todayISO } from "@/features/cash/lib/cash-form";
 import type { SalesReport } from "@/features/sales/types/sale.type";
 
@@ -82,7 +82,7 @@ function ReceivableSaleModal({
   useEffect(() => {
     let alive = true;
     void apiClient
-      .get<PaymentOption[]>(PaymentMethodEndpoints.options)
+      .get<PaymentOption[]>(TenantPaymentMethodEndpoints.posOptions)
       .then(({ data }) => {
         if (!alive) return;
         setMethods(data ?? []);

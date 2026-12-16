@@ -27,6 +27,7 @@ import type { TabEntry } from "@/shared/components/organisms/Tabs/Tabs.types";
 import { ConfirmDialog } from "@/shared/components/molecules/ConfirmDialog";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import { formatMoneyUSD } from "@/shared/lib/format";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import {
   BRASS_DOT,
   BTN_GHOST,
@@ -108,6 +109,7 @@ export default function SupplierDetailPage() {
 
   const [supplier, setSupplier] = useState<Supplier | null>(null);
   const [balance, setBalance] = useState<SupplierBalance | null>(null);
+  const rateBcv = useBcvRate();
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
@@ -497,27 +499,44 @@ export default function SupplierDetailPage() {
                 <div className="px-5 py-3 space-y-2 text-sm">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-slate-500 dark:text-slate-400">
-                      Total comprado
+                      Pagado / Total
                     </span>
-                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                    <span className="text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                      {formatMoneyUSD(Number(balance.paidUSD))} /{" "}
                       {formatMoneyUSD(Number(balance.totalUSD))}
                     </span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-slate-500 dark:text-slate-400">
-                      Pagado
-                    </span>
-                    <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
-                      {formatMoneyUSD(Number(balance.paidUSD))}
-                    </span>
-                  </div>
+                  {formatBsEquivalent(Number(balance.totalUSD), rateBcv) ? (
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        Total en Bs
+                      </span>
+                      <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                        ≈ {formatBsEquivalent(Number(balance.totalUSD), rateBcv)}
+                      </span>
+                    </div>
+                  ) : null}
                   <div className="flex items-baseline justify-between gap-3 border-t border-[#261a66]/10 dark:border-white/10 pt-2">
                     <span className="font-medium text-[#0f0a26] dark:text-slate-100">
                       Pendiente
                     </span>
-                    <span className="font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
-                      {formatMoneyUSD(Number(balance.currentBalanceUSD))}
-                    </span>
+                    <div className="text-right">
+                      <span className="block font-mono tabular-nums text-base font-semibold text-amber-600 dark:text-amber-400">
+                        {formatMoneyUSD(Number(balance.currentBalanceUSD))}
+                      </span>
+                      {formatBsEquivalent(
+                        Number(balance.currentBalanceUSD),
+                        rateBcv,
+                      ) ? (
+                        <span className="block font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                          ≈{" "}
+                          {formatBsEquivalent(
+                            Number(balance.currentBalanceUSD),
+                            rateBcv,
+                          )}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -879,7 +898,7 @@ export default function SupplierDetailPage() {
                         Fecha
                       </th>
                       <th scope="col" className="px-3.5 py-2.5 text-right font-medium">
-                        Total USD
+                        Pagado / Total
                       </th>
                       <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Estado
@@ -904,7 +923,22 @@ export default function SupplierDetailPage() {
                           )}
                         </td>
                         <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
-                          {formatMoneyUSD(Number(purchase.totalUSD))}
+                          <span className="block">
+                            {formatMoneyUSD(Number(purchase.paidUSD ?? 0))} /{" "}
+                            {formatMoneyUSD(Number(purchase.totalUSD))}
+                          </span>
+                          {formatBsEquivalent(
+                            Number(purchase.totalUSD),
+                            rateBcv,
+                          ) ? (
+                            <span className="block text-[10px] text-slate-400">
+                              ≈{" "}
+                              {formatBsEquivalent(
+                                Number(purchase.totalUSD),
+                                rateBcv,
+                              )}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span

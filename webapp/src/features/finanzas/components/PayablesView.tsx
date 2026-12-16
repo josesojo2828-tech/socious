@@ -21,7 +21,7 @@ import { formatMoneyUSD, formatMoneyVES } from "@/shared/lib/format";
 import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
-import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { todayISO } from "@/features/cash/lib/cash-form";
 import type { PurchasesReport } from "@/features/purchases/types/purchase.type";
 import { monthLabel } from "@/features/sales/lib/sales-list";
@@ -48,9 +48,12 @@ function apiMessage(error: unknown, fallback: string): string {
 }
 
 function itemFigures(item: OpenItem) {
-  const total = Number(item.totalUSD ?? 0);
-  const outstanding = Number(item.balanceUSD ?? 0);
-  return { total, paid: Math.max(0, total - outstanding), outstanding };
+  const total = Number(item.netTotalUSD ?? item.totalUSD ?? 0);
+  const outstanding = Number(item.outstandingUSD ?? item.balanceUSD ?? 0);
+  const paid = Number(
+    item.paidUSD ?? Math.max(0, Number(item.totalUSD ?? 0) - outstanding),
+  );
+  return { total, paid, outstanding };
 }
 
 /** Ficha de pago de una compra abierta, con formulario para pagar al proveedor. */
@@ -80,7 +83,7 @@ function PayablePurchaseModal({
   useEffect(() => {
     let alive = true;
     void apiClient
-      .get<PaymentOption[]>(PaymentMethodEndpoints.options)
+      .get<PaymentOption[]>(TenantPaymentMethodEndpoints.posOptions)
       .then(({ data }) => {
         if (!alive) return;
         setMethods(data ?? []);

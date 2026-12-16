@@ -12,6 +12,7 @@ import type { Product } from "@/features/products/types/product.type";
 import { publicFileUrl } from "@/features/products/lib/product-images";
 import { CARD, CARD_HEADER } from "@/shared/lib/maison-style";
 import { formatDateVE, formatMoneyUSD } from "@/shared/lib/format";
+import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { EmptyState } from "@/shared/components/molecules/EmptyState";
 import { SkeletonRows } from "@/shared/components/atoms/Skeleton";
 
@@ -73,6 +74,7 @@ function productCover(product: Product): string | null {
 export function ClientPurchasesCard({ clientId }: { clientId: string }) {
   const { addToast } = useToastStore();
   const { t } = useTranslation();
+  const rateBcv = useBcvRate();
   const [sales, setSales] = useState<Sale[]>([]);
   const [covers, setCovers] = useState<Map<string, string>>(new Map());
   const [loading, setLoading] = useState<boolean>(true);
@@ -164,6 +166,9 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
             const paymentStatusClass =
               paymentStatus?.className ??
               "border-slate-500/30 bg-slate-500/10 text-slate-500";
+            const paidUSD = Number(sale.paidUSD ?? 0);
+            const netTotalUSD = Number(sale.netTotalUSD ?? sale.totalUSD ?? 0);
+            const bsTotal = formatBsEquivalent(netTotalUSD, rateBcv);
             return (
               <div key={sale.id} className="px-5 py-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,6 +179,9 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                       {formatDateVE(sale.issueDate)} · {sale.items?.length ?? 0}{" "}
                       {t("common.ux.purchases.lines")}
+                    </p>
+                    <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
+                      Pagado / Total
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -187,9 +195,17 @@ export function ClientPurchasesCard({ clientId }: { clientId: string }) {
                     >
                       {paymentStatusLabel}
                     </span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
-                      {formatMoneyUSD(Number(sale.totalUSD))}
-                    </span>
+                    <div className="text-right">
+                      <span className="block font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
+                        {formatMoneyUSD(paidUSD)} /{" "}
+                        {formatMoneyUSD(netTotalUSD)}
+                      </span>
+                      {bsTotal ? (
+                        <span className="block text-[10px] text-slate-400">
+                          ≈ {bsTotal}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 

@@ -40,6 +40,10 @@ export interface Purchase {
   supplier: { id: string; name: string } | null;
   items: PurchaseItem[];
   payments: PurchasePayment[];
+  /** Canonical payable fields computed by the backend. */
+  paidUSD?: number;
+  outstandingUSD?: number;
+  totalOriginalUSD?: number;
 }
 
 /** Body POST /api/purchases — numbers, ISO dates, at least one item. */
@@ -102,6 +106,10 @@ export interface PurchasesReport {
     dueDate?: string | null;
     /** Purchased total (display only). */
     totalUSD: number;
+    totalOriginalUSD?: number;
+    netTotalUSD?: number;
+    paidUSD?: number;
+    outstandingUSD?: number;
     /** What is actually still owed: totalUSD minus payments made. */
     balanceUSD: number;
     daysOverdue: number;

@@ -31,7 +31,7 @@ import {
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import type { Product } from "@/features/products/types/product.type";
-import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import {
@@ -213,7 +213,7 @@ export function SaleDetailView({ saleId }: { saleId?: string }) {
 
   useEffect(() => {
     void apiClient
-      .get<PaymentOption[]>(PaymentMethodEndpoints.options)
+      .get<PaymentOption[]>(TenantPaymentMethodEndpoints.posOptions)
       .then(({ data }) => {
         setMethods(data);
         if (data[0]) {

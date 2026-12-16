@@ -11,7 +11,7 @@ import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
-import { PaymentMethodEndpoints } from "@/features/payment-method/services/payment-method.endpoints";
+import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { todayISO } from "@/features/cash/lib/cash-form";
 import {
@@ -116,7 +116,7 @@ export function ClientAbonoCard({
   useEffect(() => {
     let alive = true;
     void apiClient
-      .get<PaymentOption[]>(PaymentMethodEndpoints.options)
+      .get<PaymentOption[]>(TenantPaymentMethodEndpoints.posOptions)
       .then(({ data }) => {
         if (!alive) return;
         setMethods(data ?? []);

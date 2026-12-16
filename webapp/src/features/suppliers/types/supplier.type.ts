@@ -11,6 +11,10 @@ export interface Supplier {
   notes?: string | null;
   isActive: boolean;
   currentBalanceUSD?: string | number;
+  /** Canonical supplier ledger served by the backend. */
+  totalUSD?: number;
+  paidUSD?: number;
+  outstandingUSD?: number;
   organizationId?: string | null;
 }
 
@@ -20,6 +24,7 @@ export interface SupplierBalance {
   totalUSD: number;
   paidUSD: number;
   currentBalanceUSD: number;
+  outstandingUSD?: number;
 }
 
 /** A map-picked point of the supplier (CRM S3). */

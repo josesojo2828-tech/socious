@@ -161,7 +161,7 @@ export default function ClientDetailPage() {
     );
   }
 
-  const sections = clientSections(client, balance);
+  const sections = clientSections(client, balance, rateBcv);
   const state = balanceState(
     Number(client.currentBalanceUSD),
     Number(client.creditLimitUSD),
