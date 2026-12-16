@@ -55,6 +55,8 @@ export interface TenantSettings {
     disabledCodes: string[];
     instructions: string;
     details?: Record<string, string>;
+    /** Plantilla del mensaje de cobro ({{cliente}}, {{monto}}, {{metodo_pago}}). */
+    collectionMessage: string;
   };
   /**
    * Purchase-screen switches (S14 #2): `onlySupplierProducts` filters the

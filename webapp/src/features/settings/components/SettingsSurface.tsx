@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -22,6 +22,7 @@ import {
   BadgeDollarSign,
   Beef,
   CreditCard,
+  MessageCircle,
   RotateCcw,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
@@ -73,6 +74,13 @@ import {
 import { CasheaSettingsPanel } from "./CasheaSettingsPanel";
 import { OrganizationDashboardView } from "@/features/organization/components/OrganizationDashboardView";
 import { PLAN_ORDER, type Plan } from "@/features/plans/types/plan.type";
+import {
+  COLLECTION_MESSAGE_MAX_LENGTH,
+  COLLECTION_MESSAGE_PREVIEW_DATA,
+  COLLECTION_MESSAGE_VARIABLES,
+  DEFAULT_COLLECTION_MESSAGE,
+  renderCollectionMessage,
+} from "@/features/settings/lib/collection-message";
 import {
   applySettingsPatch,
   patchAgency,
@@ -186,6 +194,10 @@ export function SettingsSurface({
   }, []);
   const [whatsappInput, setWhatsappInput] = useState<string>("");
   const [paymentsInstructions, setPaymentsInstructions] = useState<string>("");
+  const [collectionMessage, setCollectionMessage] = useState<string>(
+    DEFAULT_COLLECTION_MESSAGE,
+  );
+  const collectionMessageRef = useRef<HTMLTextAreaElement>(null);
   /** Flag mayorista (S1): solo el admin lo escribe, va por su propio endpoint. */
   const [isWholesaler, setIsWholesaler] = useState<boolean>(false);
   const [wholesalerBusy, setWholesalerBusy] = useState<boolean>(false);
@@ -202,6 +214,9 @@ export function SettingsSurface({
   useEffect(() => {
     if (settings) {
       setPaymentsInstructions(settings.payments?.instructions ?? "");
+      setCollectionMessage(
+        settings.payments?.collectionMessage ?? DEFAULT_COLLECTION_MESSAGE,
+      );
       setIsWholesaler(Boolean(settings.wholesaler));
       setIsMeatProcessing(Boolean(settings.meatProcessing ?? settings.isMeatProcessing));
     }
@@ -390,6 +405,25 @@ export function SettingsSurface({
     } finally {
       setWholesalerBusy(false);
     }
+  };
+
+  const insertCollectionVariable = (token: string): void => {
+    const el = collectionMessageRef.current;
+    const current = collectionMessage;
+    const start = el?.selectionStart ?? current.length;
+    const end = el?.selectionEnd ?? current.length;
+    const next = (
+      current.slice(0, start) +
+      token +
+      current.slice(end)
+    ).slice(0, COLLECTION_MESSAGE_MAX_LENGTH);
+    setCollectionMessage(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const cursor = Math.min(start + token.length, next.length);
+      el.setSelectionRange(cursor, cursor);
+    });
   };
 
   const toggleMeatProcessing = async (next: boolean): Promise<void> => {
@@ -1033,6 +1067,79 @@ export function SettingsSurface({
             </section>
           ) : null}
           <PaymentMethodsPanel />
+          {settings ? (
+            <SectionPanel
+              className="lg:col-span-2"
+              icon={<MessageCircle className="h-5 w-5" />}
+              title="Mensaje de cobro"
+              description="Plantilla para los recordatorios de cobro. Tocá una variable para insertarla donde está el cursor. Se guarda al salir del campo."
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Variables:
+                  </span>
+                  {COLLECTION_MESSAGE_VARIABLES.map((variable) => (
+                    <button
+                      key={variable.key}
+                      type="button"
+                      title={variable.hint}
+                      onClick={() => insertCollectionVariable(variable.token)}
+                      className="inline-flex items-center rounded-full border border-secondary/20 bg-secondary/[0.05] px-2.5 py-1 font-mono text-[11px] font-semibold text-secondary transition-colors hover:bg-secondary/[0.1] dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                    >
+                      {variable.token}
+                    </button>
+                  ))}
+                </div>
+
+                <textarea
+                  ref={collectionMessageRef}
+                  value={collectionMessage}
+                  onChange={(event) =>
+                    setCollectionMessage(
+                      event.target.value.slice(0, COLLECTION_MESSAGE_MAX_LENGTH),
+                    )
+                  }
+                  onBlur={() => {
+                    if (
+                      collectionMessage !==
+                      (settings.payments.collectionMessage ??
+                        DEFAULT_COLLECTION_MESSAGE)
+                    ) {
+                      void save(() => ({
+                        payments: { collectionMessage },
+                      }));
+                    }
+                  }}
+                  rows={4}
+                  maxLength={COLLECTION_MESSAGE_MAX_LENGTH}
+                  placeholder={DEFAULT_COLLECTION_MESSAGE}
+                  className="w-full rounded-xl border border-[#261a66]/12 bg-white px-3 py-2 text-sm text-[#0f0a26] focus:outline-none focus:ring-2 focus:ring-[#ef5f18]/40 dark:border-white/10 dark:bg-slate-950 dark:text-slate-100"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                  <span>
+                    El monto se muestra en dólares y bolívares usando la tasa BCV.
+                  </span>
+                  <span className="font-mono">
+                    {collectionMessage.length}/{COLLECTION_MESSAGE_MAX_LENGTH}
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-slate-950/30">
+                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                    Vista previa
+                  </p>
+                  <p className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">
+                    {renderCollectionMessage(
+                      collectionMessage,
+                      COLLECTION_MESSAGE_PREVIEW_DATA,
+                    )}
+                  </p>
+                </div>
+              </div>
+            </SectionPanel>
+          ) : null}
         </div>
       ) : null}
 

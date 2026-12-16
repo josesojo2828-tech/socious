@@ -45,7 +45,11 @@ const base: TenantSettings = {
     orderReceived: true,
     saleCreated: false,
   },
-  payments: { disabledCodes: [], instructions: "" },
+  payments: {
+    disabledCodes: [],
+    instructions: "",
+    collectionMessage: "Hola {{cliente}}",
+  },
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },
   storefront: { whatsapp: "" },
