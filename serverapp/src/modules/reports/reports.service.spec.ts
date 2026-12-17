@@ -26,8 +26,22 @@ describe("ReportsService — finance report", () => {
           },
         ],
         items: [
-          { id: "i1", quantity: "1.00", unitCostUSD: "6.00" },
-          { id: "i2", quantity: "1.00", unitCostUSD: "4.00" },
+          {
+            id: "i1",
+            productId: "p1",
+            productName: "Collar",
+            quantity: "1.00",
+            unitCostUSD: "6.00",
+            totalUSD: "6.00",
+          },
+          {
+            id: "i2",
+            productId: "p2",
+            productName: "Dijes",
+            quantity: "1.00",
+            unitCostUSD: "4.00",
+            totalUSD: "4.00",
+          },
         ],
       },
     ]);
@@ -55,6 +69,18 @@ describe("ReportsService — finance report", () => {
       grossMarginPct: 60,
       inventoryCostUSD: 14,
       suppliersPayableUSD: 150,
+      soldProducts: [
+        {
+          productId: "p2",
+          productName: "Dijes",
+          quantitySold: 1,
+          returnedQuantity: 0,
+          revenueUSD: 4,
+          costUSD: 4,
+          profitUSD: 0,
+          marginPct: 0,
+        },
+      ],
     });
     expect(prisma.sale.findMany.mock.calls[0][0].where).toMatchObject({
       organizationId: ORG,

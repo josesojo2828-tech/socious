@@ -61,7 +61,14 @@ export class ReportsService {
             },
           },
           items: {
-            select: { id: true, quantity: true, unitCostUSD: true },
+            select: {
+              id: true,
+              productId: true,
+              productName: true,
+              quantity: true,
+              unitCostUSD: true,
+              totalUSD: true,
+            },
           },
         },
       }),
@@ -95,6 +102,17 @@ export class ReportsService {
 
     let netSalesUSD = 0;
     let cogsUSD = 0;
+    const productAcc = new Map<
+      string,
+      {
+        productId: string | null;
+        productName: string;
+        quantitySold: number;
+        returnedQuantity: number;
+        revenueUSD: number;
+        costUSD: number;
+      }
+    >();
 
     for (const sale of sales) {
       const balance = computeSaleBalance({
@@ -122,11 +140,48 @@ export class ReportsService {
           Math.max(0, returnedByItem.get(item.id) ?? 0),
         );
         const netQty = Math.max(0, sold - returned);
-        cogsUSD = round2(
-          cogsUSD + netQty * Number(item.unitCostUSD ?? 0),
+        const lineCost = round2(netQty * Number(item.unitCostUSD ?? 0));
+        cogsUSD = round2(cogsUSD + lineCost);
+
+        if (netQty <= 0) continue;
+
+        // Prorate the line total (discount/tax included) to the units that
+        // were not returned.
+        const lineRevenue = round2(
+          sold > 0 ? (Number(item.totalUSD ?? 0) * netQty) / sold : 0,
         );
+        const key = item.productId
+          ? `${item.productId}:${item.productName}`
+          : `name:${item.productName}`;
+        const acc = productAcc.get(key) ?? {
+          productId: item.productId ?? null,
+          productName: item.productName,
+          quantitySold: 0,
+          returnedQuantity: 0,
+          revenueUSD: 0,
+          costUSD: 0,
+        };
+        acc.quantitySold = round2(acc.quantitySold + netQty);
+        acc.returnedQuantity = round2(acc.returnedQuantity + returned);
+        acc.revenueUSD = round2(acc.revenueUSD + lineRevenue);
+        acc.costUSD = round2(acc.costUSD + lineCost);
+        productAcc.set(key, acc);
       }
     }
+
+    const soldProducts = [...productAcc.values()]
+      .map((row) => {
+        const profitUSD = round2(row.revenueUSD - row.costUSD);
+        return {
+          ...row,
+          profitUSD,
+          marginPct:
+            row.revenueUSD > 0
+              ? round2((profitUSD / row.revenueUSD) * 100)
+              : 0,
+        };
+      })
+      .sort((a, b) => b.revenueUSD - a.revenueUSD);
 
     let inventoryCostUSD = 0;
     for (const product of products) {
@@ -172,6 +227,7 @@ export class ReportsService {
       grossMarginPct,
       inventoryCostUSD: round2(inventoryCostUSD),
       suppliersPayableUSD: round2(suppliersPayableUSD),
+      soldProducts,
     };
   }
 }
