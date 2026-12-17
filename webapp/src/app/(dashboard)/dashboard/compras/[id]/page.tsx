@@ -9,6 +9,7 @@ import {
   FileText,
   Loader2,
   Package,
+  RotateCcw,
   Save,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
@@ -33,6 +34,7 @@ import {
 } from "@/shared/lib/maison-style";
 import { formatMoneyUSD } from "@/shared/lib/format";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
+import { PurchaseReturnModal } from "@/features/purchases/components/PurchaseReturnModal";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { isImageInvoiceKey } from "@/features/purchases/lib/purchase-invoice";
 import type {
@@ -68,16 +70,7 @@ function apiMessage(error: unknown, fallback: string): string {
   return maybe?.response?.data?.message || fallback;
 }
 
-/** Outstanding USD of a purchase (total minus payments, rounded to cents). */
-function unpaidUSD(purchase: Purchase): number {
-  const total = Number(purchase.totalUSD);
-  const paid = purchase.payments.reduce(
-    (sum, payment) => sum + Number(payment.amountUSD),
-    0,
-  );
-  return Math.round((total - paid) * 100) / 100;
-}
-
+/** Money collected from the supplier on this purchase. */
 function paidUSD(purchase: Purchase): number {
   return purchase.payments.reduce(
     (sum, payment) => sum + Number(payment.amountUSD),
@@ -130,6 +123,7 @@ export default function PurchaseDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<boolean>(false);
+  const [returnOpen, setReturnOpen] = useState<boolean>(false);
 
   const [payAmount, setPayAmount] = useState<string>("");
   const [payMethod, setPayMethod] = useState<string>("CASH_USD");
@@ -341,9 +335,16 @@ export default function PurchaseDetailPage() {
     );
   }
 
-  const total = Number(purchase.totalUSD);
-  const paid = paidUSD(purchase);
-  const outstanding = unpaidUSD(purchase);
+  const originalTotal = Number(
+    purchase.totalOriginalUSD ?? purchase.totalUSD ?? 0,
+  );
+  const returnedTotal = Number(purchase.returnedUSD ?? 0);
+  const total = Number(purchase.netTotalUSD ?? purchase.totalUSD ?? 0);
+  const paid = Number(purchase.paidUSD ?? paidUSD(purchase));
+  const outstanding = Number(
+    purchase.outstandingUSD ?? Math.max(0, total - paid),
+  );
+  const credit = Number(purchase.creditUSD ?? 0);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
@@ -394,6 +395,15 @@ export default function PurchaseDetailPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2.5"
             >
               <Package className="h-4 w-4" /> Recibir mercancía
+            </button>
+          ) : null}
+          {purchase.status === "RECEIVED" ? (
+            <button
+              type="button"
+              onClick={() => setReturnOpen(true)}
+              className={BTN_GHOST}
+            >
+              <RotateCcw className="h-4 w-4" /> Devolver productos
             </button>
           ) : null}
           {purchase.status === "PENDING" ? (
@@ -508,11 +518,33 @@ export default function PurchaseDetailPage() {
           </div>
           <div className="px-5 py-3 space-y-2 text-sm">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-slate-500 dark:text-slate-400">Total</span>
+              <span className="text-slate-500 dark:text-slate-400">
+                {returnedTotal > 0 ? "Total factura" : "Total"}
+              </span>
               <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
-                {formatMoneyUSD(total)}
+                {formatMoneyUSD(originalTotal)}
               </span>
             </div>
+            {returnedTotal > 0 ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Devuelto
+                </span>
+                <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  -{formatMoneyUSD(returnedTotal)}
+                </span>
+              </div>
+            ) : null}
+            {returnedTotal > 0 ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Neto
+                </span>
+                <span className="font-mono tabular-nums text-[#0f0a26] dark:text-slate-100">
+                  {formatMoneyUSD(total)}
+                </span>
+              </div>
+            ) : null}
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-slate-500 dark:text-slate-400">
                 Pagado
@@ -529,6 +561,16 @@ export default function PurchaseDetailPage() {
                 {formatMoneyUSD(outstanding)}
               </span>
             </div>
+            {credit > 0 ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Saldo a favor
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                  {formatMoneyUSD(credit)}
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
@@ -580,15 +622,75 @@ export default function PurchaseDetailPage() {
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-3 border-t border-[#150f2b]/12 dark:border-white/10 flex items-baseline justify-end gap-3">
-          <span className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
-            Total
-          </span>
-          <span className="font-mono tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
-            {formatMoneyUSD(total)}
-          </span>
+        <div className="px-4 py-3 border-t border-[#150f2b]/12 dark:border-white/10 space-y-1.5">
+          <div className="flex items-baseline justify-end gap-3">
+            <span className="text-sm font-medium text-[#0f0a26] dark:text-slate-100">
+              Total factura
+            </span>
+            <span className="font-mono tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
+              {formatMoneyUSD(originalTotal)}
+            </span>
+          </div>
+          {returnedTotal > 0 ? (
+            <div className="flex items-baseline justify-end gap-3 text-xs">
+              <span className="text-amber-600 dark:text-amber-400">
+                Devuelto -{formatMoneyUSD(returnedTotal)}
+              </span>
+              <span className="text-slate-400">→</span>
+              <span className="font-mono tabular-nums font-semibold text-[#0f0a26] dark:text-slate-100">
+                Neto {formatMoneyUSD(total)}
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
+
+      {/* ===== Devoluciones a proveedor ===== */}
+      {purchase.returns && purchase.returns.length > 0 ? (
+        <div className={`rounded-2xl overflow-hidden ${CARD}`}>
+          <div className={CARD_HEADER}>
+            <h2 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              Devoluciones a proveedor
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              {purchase.returns.length} devolución
+              {purchase.returns.length === 1 ? "" : "es"}
+            </span>
+          </div>
+          <ul className="divide-y divide-[#261a66]/8 dark:divide-white/5">
+            {purchase.returns.map((purchaseReturn) => (
+              <li key={purchaseReturn.id} className="px-5 py-3 text-sm">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-medium text-[#0f0a26] dark:text-slate-100">
+                    {purchaseReturn.returnNumber}
+                    <span className="ml-2 font-normal text-slate-400">
+                      {formatDate(purchaseReturn.issueDate)}
+                    </span>
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-amber-600 dark:text-amber-400">
+                    {formatMoneyUSD(purchaseReturn.totalUSD)}
+                  </span>
+                </div>
+                {purchaseReturn.reason ? (
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {purchaseReturn.reason}
+                  </p>
+                ) : null}
+                {purchaseReturn.items && purchaseReturn.items.length > 0 ? (
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {purchaseReturn.items
+                      .map(
+                        (item) =>
+                          `${item.productName} × ${Number(item.quantity)}`,
+                      )
+                      .join(" · ")}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {/* ===== Registrar pago (drawer logic: only when not CANCELLED) ===== */}
       {purchase.status !== "CANCELLED" ? (
@@ -710,6 +812,17 @@ export default function PurchaseDetailPage() {
           cuenta por pagar del proveedor
         </p>
       </div>
+      {returnOpen ? (
+        <PurchaseReturnModal
+          purchaseId={purchase.id}
+          purchaseNumber={purchase.purchaseNumber}
+          onClose={() => setReturnOpen(false)}
+          onReturned={() => {
+            setReturnOpen(false);
+            void loadDetail({ silent: true });
+          }}
+        />
+      ) : null}
       {dialog}
     </div>
   );

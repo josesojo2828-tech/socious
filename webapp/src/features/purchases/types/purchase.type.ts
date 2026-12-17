@@ -26,6 +26,26 @@ export interface PurchasePayment {
   notes: string | null;
 }
 
+export interface PurchaseReturnItem {
+  id: string;
+  purchaseItemId?: string | null;
+  productId?: string | null;
+  productName: string;
+  quantity: string | number;
+  unitCostUSD: string | number;
+  totalUSD: string | number;
+}
+
+export interface PurchaseReturn {
+  id: string;
+  returnNumber: string;
+  issueDate?: string;
+  reason?: string | null;
+  notes?: string | null;
+  totalUSD: string | number;
+  items?: PurchaseReturnItem[];
+}
+
 export interface Purchase {
   id: string;
   purchaseNumber: string;
@@ -40,10 +60,14 @@ export interface Purchase {
   supplier: { id: string; name: string } | null;
   items: PurchaseItem[];
   payments: PurchasePayment[];
+  returns?: PurchaseReturn[];
   /** Canonical payable fields computed by the backend. */
   paidUSD?: number;
   outstandingUSD?: number;
   totalOriginalUSD?: number;
+  returnedUSD?: number;
+  netTotalUSD?: number;
+  creditUSD?: number;
 }
 
 /** Body POST /api/purchases — numbers, ISO dates, at least one item. */
@@ -107,6 +131,7 @@ export interface PurchasesReport {
     /** Purchased total (display only). */
     totalUSD: number;
     totalOriginalUSD?: number;
+    returnedUSD?: number;
     netTotalUSD?: number;
     paidUSD?: number;
     outstandingUSD?: number;
@@ -115,6 +140,7 @@ export interface PurchasesReport {
     daysOverdue: number;
     /** True when the purchase has no due date (open account). */
     isOpen: boolean;
+    status?: PurchaseStatus;
     supplier: { id: string; name: string } | null;
   }[];
   /** Every open purchase, even those beyond the listing cap. */

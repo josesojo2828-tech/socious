@@ -6,6 +6,7 @@ export const PurchaseEndpoints = {
   detail: (purchaseId: string) => `/api/purchases/${purchaseId}`,
   receive: (purchaseId: string) => `/api/purchases/${purchaseId}/receive`,
   payments: (purchaseId: string) => `/api/purchases/${purchaseId}/payments`,
+  returns: (purchaseId: string) => `/api/purchases/${purchaseId}/returns`,
   cancel: (purchaseId: string) => `/api/purchases/${purchaseId}/cancel`,
   report: "/api/purchases/report",
   /** Signed URL of the attached invoice — private key (S14 #5). */

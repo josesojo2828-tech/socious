@@ -90,7 +90,14 @@ export type RawMaterialRow = Product & {
 export interface StockMovement {
   id: string;
   productId: string;
-  type: "IN" | "OUT" | "ADJUSTMENT" | "SALE" | "PURCHASE" | "RETURN";
+  type:
+    | "IN"
+    | "OUT"
+    | "ADJUSTMENT"
+    | "SALE"
+    | "PURCHASE"
+    | "RETURN"
+    | "PURCHASE_RETURN";
   quantity: string | number;
   previousStock: string | number;
   newStock: string | number;

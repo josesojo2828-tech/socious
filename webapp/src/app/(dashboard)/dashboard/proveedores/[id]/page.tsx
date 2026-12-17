@@ -14,6 +14,7 @@ import {
   Phone,
   Plus,
   Receipt,
+  RotateCcw,
   StickyNote,
   Trash2,
   User,
@@ -43,6 +44,7 @@ import { SupplierLocationsCard } from "@/features/suppliers/components/SupplierL
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import type { Product } from "@/features/products/types/product.type";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
+import { PurchaseReturnModal } from "@/features/purchases/components/PurchaseReturnModal";
 import type {
   CreatePurchasePayload,
   Purchase,
@@ -130,6 +132,19 @@ export default function SupplierDetailPage() {
   const [incomeNotes, setIncomeNotes] = useState<string>("");
   const [receiveNow, setReceiveNow] = useState<boolean>(true);
   const [incomeSaving, setIncomeSaving] = useState<boolean>(false);
+  const [returnTarget, setReturnTarget] = useState<Purchase | null>(null);
+
+  const refreshBalance = useCallback(async () => {
+    if (!supplierId) return;
+    try {
+      const { data: balanceData } = await apiClient.get<SupplierBalance>(
+        SupplierEndpoints.balance(supplierId),
+      );
+      setBalance(balanceData);
+    } catch {
+      // The card keeps the last known balance.
+    }
+  }, [supplierId]);
 
   const bootstrap = useCallback(async () => {
     if (!supplierId) return;
@@ -140,20 +155,13 @@ export default function SupplierDetailPage() {
         SupplierEndpoints.detail(supplierId),
       );
       setSupplier(data);
-      try {
-        const { data: balanceData } = await apiClient.get<SupplierBalance>(
-          SupplierEndpoints.balance(supplierId),
-        );
-        setBalance(balanceData);
-      } catch {
-        setBalance(null);
-      }
+      await refreshBalance();
     } catch (loadError) {
       setError(apiMessage(loadError, "No se pudo cargar el proveedor."));
     } finally {
       setLoading(false);
     }
-  }, [supplierId]);
+  }, [supplierId, refreshBalance]);
 
   const loadProducts = useCallback(async () => {
     if (!supplierId) return;
@@ -506,6 +514,26 @@ export default function SupplierDetailPage() {
                       {formatMoneyUSD(Number(balance.totalUSD))}
                     </span>
                   </div>
+                  {Number(balance.returnedUSD ?? 0) > 0 ? (
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        Devuelto
+                      </span>
+                      <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                        {formatMoneyUSD(Number(balance.returnedUSD))}
+                      </span>
+                    </div>
+                  ) : null}
+                  {Number(balance.creditUSD ?? 0) > 0 ? (
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        Saldo a favor
+                      </span>
+                      <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {formatMoneyUSD(Number(balance.creditUSD))}
+                      </span>
+                    </div>
+                  ) : null}
                   {formatBsEquivalent(Number(balance.totalUSD), rateBcv) ? (
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="text-slate-500 dark:text-slate-400">
@@ -906,6 +934,9 @@ export default function SupplierDetailPage() {
                       <th scope="col" className="px-3.5 py-2.5 text-left font-medium">
                         Pago
                       </th>
+                      <th scope="col" className="px-3.5 py-2.5 text-right font-medium">
+                        Acción
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -939,6 +970,12 @@ export default function SupplierDetailPage() {
                               )}
                             </span>
                           ) : null}
+                          {Number(purchase.returnedUSD ?? 0) > 0 ? (
+                            <span className="block text-[10px] text-amber-600 dark:text-amber-400">
+                              Devuelto{" "}
+                              {formatMoneyUSD(Number(purchase.returnedUSD))}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span
@@ -963,6 +1000,19 @@ export default function SupplierDetailPage() {
                             : purchase.paymentStatus === "PARTIAL"
                               ? "Parcial"
                               : "Sin pagar"}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right">
+                          {purchase.status === "RECEIVED" ? (
+                            <button
+                              type="button"
+                              onClick={() => setReturnTarget(purchase)}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 px-2.5 py-1.5 text-xs font-semibold text-[#261a66]/80 transition-colors hover:bg-[#261a66]/[0.05] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" /> Devolver
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -1026,6 +1076,19 @@ export default function SupplierDetailPage() {
       />
 
       <Tabs items={tabItems} defaultValue="resumen" variant="lifted" />
+
+      {returnTarget ? (
+        <PurchaseReturnModal
+          purchaseId={returnTarget.id}
+          purchaseNumber={returnTarget.purchaseNumber}
+          onClose={() => setReturnTarget(null)}
+          onReturned={() => {
+            setReturnTarget(null);
+            void loadPurchases();
+            void refreshBalance();
+          }}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={confirmDelete}

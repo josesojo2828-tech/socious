@@ -101,6 +101,7 @@ const MOVEMENT_LABELS: Record<StockMovement["type"], string> = {
   SALE: "Venta",
   PURCHASE: "Compra",
   RETURN: "Devolución",
+  PURCHASE_RETURN: "Devolución a proveedor",
 };
 
 function money(amount: string | number): string {

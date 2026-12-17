@@ -32,6 +32,7 @@ const TYPE_LABEL: Record<string, string> = {
   SALE: "Venta",
   PURCHASE: "Compra",
   RETURN: "Devolución",
+  PURCHASE_RETURN: "Devolución a proveedor",
 };
 
 /** Card blanca con icono en latón: el chrome de sección del lenguaje Maison. */

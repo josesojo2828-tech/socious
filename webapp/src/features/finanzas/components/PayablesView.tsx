@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Banknote, ExternalLink, Loader2, X } from "lucide-react";
+import { Banknote, ExternalLink, Loader2, RotateCcw, X } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
@@ -20,6 +20,7 @@ import {
 import { formatMoneyUSD, formatMoneyVES } from "@/shared/lib/format";
 import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
+import { PurchaseReturnModal } from "@/features/purchases/components/PurchaseReturnModal";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { todayISO } from "@/features/cash/lib/cash-form";
@@ -70,11 +71,12 @@ const STATE_TONE: Record<string, string> = {
 
 function itemFigures(item: OpenItem) {
   const total = Number(item.netTotalUSD ?? item.totalUSD ?? 0);
+  const returned = Number(item.returnedUSD ?? 0);
   const outstanding = Number(item.outstandingUSD ?? item.balanceUSD ?? 0);
   const paid = Number(
     item.paidUSD ?? Math.max(0, Number(item.totalUSD ?? 0) - outstanding),
   );
-  return { total, paid, outstanding };
+  return { total, returned, paid, outstanding };
 }
 
 /** Ficha de pago de una compra abierta, con formulario para pagar al proveedor. */
@@ -82,10 +84,12 @@ function PayablePurchaseModal({
   item,
   onClose,
   onPaid,
+  onReturn,
 }: {
   item: OpenItem;
   onClose: () => void;
   onPaid: () => void;
+  onReturn?: () => void;
 }) {
   const { addToast } = useToastStore();
   const [methods, setMethods] = useState<PaymentOption[]>([]);
@@ -98,7 +102,7 @@ function PayablePurchaseModal({
   );
   const [busy, setBusy] = useState<boolean>(false);
 
-  const { total, paid, outstanding } = itemFigures(item);
+  const { total, returned, paid, outstanding } = itemFigures(item);
   const bsOutstanding = formatBsEquivalent(outstanding, rates?.rateBcv ?? null);
 
   useEffect(() => {
@@ -220,6 +224,11 @@ function PayablePurchaseModal({
             <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0f0a26] dark:text-slate-100">
               {formatMoneyUSD(paid)} / {formatMoneyUSD(total)}
             </p>
+            {returned > 0 ? (
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                Devuelto {formatMoneyUSD(returned)}
+              </p>
+            ) : null}
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -248,14 +257,25 @@ function PayablePurchaseModal({
           </div>
         </div>
 
-        {item.supplier?.id ? (
-          <Link
-            href={`/dashboard/proveedores/${item.supplier.id}`}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline dark:text-slate-200"
-          >
-            <ExternalLink className="h-3.5 w-3.5" /> Ver proveedor
-          </Link>
-        ) : null}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          {item.supplier?.id ? (
+            <Link
+              href={`/dashboard/proveedores/${item.supplier.id}`}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline dark:text-slate-200"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Ver proveedor
+            </Link>
+          ) : null}
+          {item.status === "RECEIVED" && onReturn ? (
+            <button
+              type="button"
+              onClick={onReturn}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-300"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Devolver productos
+            </button>
+          ) : null}
+        </div>
 
         <div className="mt-5 space-y-3 rounded-xl border border-slate-200/80 p-4 dark:border-white/10">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -355,6 +375,10 @@ export function PayablesView() {
   const [loading, setLoading] = useState<boolean>(true);
   const [reloadToken, setReloadToken] = useState<number>(0);
   const [selected, setSelected] = useState<OpenItem | null>(null);
+  const [returnTarget, setReturnTarget] = useState<{
+    id: string;
+    purchaseNumber: string;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -644,6 +668,25 @@ export function PayablesView() {
           onClose={() => setSelected(null)}
           onPaid={() => {
             setSelected(null);
+            setReloadToken((token) => token + 1);
+          }}
+          onReturn={() => {
+            setReturnTarget({
+              id: selected.id,
+              purchaseNumber: selected.purchaseNumber,
+            });
+            setSelected(null);
+          }}
+        />
+      ) : null}
+
+      {returnTarget ? (
+        <PurchaseReturnModal
+          purchaseId={returnTarget.id}
+          purchaseNumber={returnTarget.purchaseNumber}
+          onClose={() => setReturnTarget(null)}
+          onReturned={() => {
+            setReturnTarget(null);
             setReloadToken((token) => token + 1);
           }}
         />
