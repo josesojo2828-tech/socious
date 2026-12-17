@@ -75,6 +75,8 @@ interface ResolvedItem {
   productName: string;
   quantity: number;
   unitPriceUSD: number;
+  /** Cost snapshot at sale time (used by finance reports). */
+  unitCostUSD: number;
   discountUSD: number;
   taxRate: number;
   taxUSD: number;
@@ -1384,6 +1386,7 @@ export class SaleService {
       let productName = input.productName?.trim();
       let isService = false;
       let tracksLots = false;
+      let unitCostUSD = 0;
       let productId: string | null = input.productId ?? null;
       let presentationId: string | null = input.presentationId ?? null;
 
@@ -1396,7 +1399,14 @@ export class SaleService {
             name: true,
             stock: true,
             salePriceUSD: true,
-            product: { select: { tracksLots: true, madeToOrder: true } },
+            costPriceUSD: true,
+            product: {
+              select: {
+                tracksLots: true,
+                madeToOrder: true,
+                costPriceUSD: true,
+              },
+            },
           },
         });
         if (!presentation) {
@@ -1422,6 +1432,10 @@ export class SaleService {
         productId = presentation.productId;
         productName = presentation.name;
         tracksLots = presentation.product?.tracksLots ?? false;
+        unitCostUSD =
+          presentation.costPriceUSD != null
+            ? Number(presentation.costPriceUSD)
+            : Number(presentation.product?.costPriceUSD ?? 0);
         // Backend authority: a presentation with its own price dictates it;
         // an inheriting one (null) trusts the client figure as before.
         if (presentation.salePriceUSD != null) {
@@ -1440,6 +1454,7 @@ export class SaleService {
             id: true,
             name: true,
             isService: true,
+            costPriceUSD: true,
             salePriceUSD: true,
             tracksLots: true,
             madeToOrder: true,
@@ -1458,6 +1473,7 @@ export class SaleService {
         tracksLots = product.tracksLots;
         productName = product.name;
         productId = product.id;
+        unitCostUSD = Number(product.costPriceUSD ?? 0);
 
         // Precio de mayoreo resuelto por el servidor (S3): el cliente no lo
         // manda, se deduce de la cantidad. Debajo del mínimo no cambia nada.
@@ -1526,6 +1542,7 @@ export class SaleService {
         productName: productName as string,
         quantity,
         unitPriceUSD,
+        unitCostUSD,
         discountUSD,
         taxRate,
         taxUSD,
@@ -1554,6 +1571,7 @@ export class SaleService {
           productName: item.productName,
           quantity: item.quantity,
           unitPriceUSD: item.unitPriceUSD,
+          unitCostUSD: item.unitCostUSD,
           discountUSD: item.discountUSD,
           taxRate: item.taxRate,
           totalUSD: item.totalUSD,

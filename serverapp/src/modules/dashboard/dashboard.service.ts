@@ -162,6 +162,11 @@ export class DashboardService {
             icon: "package",
             link: "/dashboard/inventario",
           },
+          {
+            title: "Reportes",
+            icon: "bar-chart",
+            link: "/dashboard/reportes",
+          },
         );
       }
 

@@ -77,6 +77,7 @@ import { MeatProcessingModule } from "./modules/meat-processing/meat-processing.
 import { StudioModule } from "./modules/studio/studio.module";
 import { ModuleFrameworkModule } from "./modules/module-framework/module-framework.module";
 
+import { ReportsModule } from "./modules/reports/reports.module";
 import { SystemSettingModule } from "./modules/system-setting/system-setting.module";
 import { CountryModule } from "./modules/country/country.module";
 
@@ -244,6 +245,7 @@ imports: [
     BranchModule,
     StudioModule,
     MeatProcessingModule,
+    ReportsModule,
   ],
   controllers: [AppController, SelectController],
   providers: [
