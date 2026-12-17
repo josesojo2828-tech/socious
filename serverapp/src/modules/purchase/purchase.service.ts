@@ -27,6 +27,7 @@ import type { EventName } from "src/shared/event/event-taxonomy";
 import {
   AddPurchasePaymentDto,
   CreatePurchaseDto,
+  CreatePurchaseReturnDto,
   ListPurchasesQueryDto,
   PurchasePaymentInputDto,
   PurchasesReportQueryDto,
@@ -346,6 +347,239 @@ export class PurchaseService {
     });
   }
 
+  async createReturn(
+    scope: PurchaseScope,
+    purchaseId: string,
+    data: CreatePurchaseReturnDto,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const purchase = await tx.purchase.findFirst({
+        where: { id: purchaseId, ...this.scopeWhere(scope.organizationId) },
+        include: {
+          items: true,
+          payments: { select: { amountUSD: true } },
+        },
+      });
+      if (!purchase) throw new NotFoundException("Compra no encontrada.");
+      if (purchase.status !== PurchaseStatus.RECEIVED) {
+        throw new ConflictException(
+          "Solo se pueden devolver productos de compras recibidas.",
+        );
+      }
+
+      const previousReturns = await tx.purchaseReturnItem.findMany({
+        where: {
+          return: { purchaseId: purchase.id, deletedAt: null },
+        },
+        select: { purchaseItemId: true, quantity: true },
+      });
+      const returnedByItem = new Map<string, number>();
+      for (const row of previousReturns) {
+        if (!row.purchaseItemId) continue;
+        returnedByItem.set(
+          row.purchaseItemId,
+          (returnedByItem.get(row.purchaseItemId) ?? 0) + Number(row.quantity ?? 0),
+        );
+      }
+
+      const resolved: Array<{
+        item: (typeof purchase.items)[number];
+        quantity: number;
+        totalUSD: number;
+      }> = [];
+
+      for (const input of data.items ?? []) {
+        const item = purchase.items.find(
+          (row) => row.id === input.purchaseItemId,
+        );
+        if (!item) {
+          throw new BadRequestException(
+            "Uno de los artículos no pertenece a esta compra.",
+          );
+        }
+        const quantity = round2(Number(input.quantity));
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+          throw new BadRequestException(
+            "La cantidad a devolver debe ser mayor que cero.",
+          );
+        }
+        const already = round2(returnedByItem.get(item.id) ?? 0);
+        const available = round2(Number(item.quantity) - already);
+        if (quantity > available + 0.0001) {
+          throw new BadRequestException(
+            `Solo se pueden devolver hasta ${Math.max(0, available)} unidad(es) de "${item.productName}".`,
+          );
+        }
+        returnedByItem.set(item.id, round2(already + quantity));
+        resolved.push({
+          item,
+          quantity,
+          totalUSD: round2(quantity * Number(item.unitCostUSD)),
+        });
+      }
+
+      if (resolved.length === 0) {
+        throw new BadRequestException(
+          "La devolución necesita al menos un artículo.",
+        );
+      }
+
+      const totalUSD = round2(
+        resolved.reduce((sum, row) => sum + row.totalUSD, 0),
+      );
+      const returnNumber = await this.sequenceService.nextFormatted(
+        "PURCHASE_RETURN",
+        scope.organizationId,
+        "DPV",
+        5,
+        tx as SequenceDb,
+      );
+      const reason = data.reason?.trim() || null;
+
+      const created = await tx.purchaseReturn.create({
+        data: {
+          returnNumber,
+          organizationId: scope.organizationId,
+          purchaseId: purchase.id,
+          supplierId: purchase.supplierId,
+          reason,
+          totalUSD,
+          notes: data.notes?.trim() || null,
+          createdById: scope.createdById ?? null,
+        },
+      });
+
+      for (const row of resolved) {
+        const { item, quantity } = row;
+        await tx.purchaseReturnItem.create({
+          data: {
+            returnId: created.id,
+            purchaseItemId: item.id,
+            productId: item.productId,
+            productName: item.productName,
+            quantity,
+            unitCostUSD: Number(item.unitCostUSD),
+            totalUSD: row.totalUSD,
+          },
+        });
+
+        if (!item.productId) continue;
+        const product = await tx.product.findFirst({
+          where: { id: item.productId },
+        });
+        if (!product || product.isService) continue;
+
+        if (product.tracksLots) {
+          const lots = await tx.productLot.findMany({
+            where: {
+              productId: product.id,
+              presentationId: null,
+              active: true,
+              remainingQuantity: { gt: 0 },
+            },
+            orderBy: { receivedAt: "asc" },
+          });
+          const available = round2(
+            lots.reduce((sum, lot) => sum + Number(lot.remainingQuantity), 0),
+          );
+          if (available + 0.0001 < quantity) {
+            throw new BadRequestException(
+              `Stock insuficiente para devolver "${item.productName}": hay ${available}.`,
+            );
+          }
+          let left = quantity;
+          for (const lot of lots) {
+            if (left <= 0.0001) break;
+            const previousLot = Number(lot.remainingQuantity);
+            const take = round2(Math.min(previousLot, left));
+            if (take <= 0) continue;
+            const nextLot = round2(previousLot - take);
+            await tx.productLot.update({
+              where: { id: lot.id },
+              data: { remainingQuantity: nextLot },
+            });
+            await tx.stockMovement.create({
+              data: {
+                productId: product.id,
+                lotId: lot.id,
+                organizationId: scope.organizationId,
+                createdById: scope.createdById ?? null,
+                type: "PURCHASE_RETURN",
+                quantity: take,
+                unitCostUSD: Number(item.unitCostUSD),
+                previousStock: previousLot,
+                newStock: nextLot,
+                reference: returnNumber,
+                notes: reason,
+              },
+            });
+            left = round2(left - take);
+          }
+          await syncAggregateStock(tx, product.id, null);
+        } else {
+          const previousStock = Number(product.stock ?? 0);
+          if (previousStock + 0.0001 < quantity) {
+            throw new BadRequestException(
+              `Stock insuficiente para devolver "${item.productName}": hay ${round2(previousStock)}.`,
+            );
+          }
+          const nextStock = round2(previousStock - quantity);
+          await tx.stockMovement.create({
+            data: {
+              productId: product.id,
+              organizationId: scope.organizationId,
+              createdById: scope.createdById ?? null,
+              type: "PURCHASE_RETURN",
+              quantity,
+              unitCostUSD: Number(item.unitCostUSD),
+              previousStock,
+              newStock: nextStock,
+              reference: returnNumber,
+              notes: reason,
+            },
+          });
+          await tx.product.update({
+            where: { id: product.id },
+            data: { stock: nextStock },
+          });
+        }
+      }
+
+      const allReturns = await tx.purchaseReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { purchaseId: purchase.id, deletedAt: null },
+      });
+      const netTotalUSD = round2(
+        Math.max(
+          0,
+          Number(purchase.totalUSD) -
+            Number(allReturns._sum.totalUSD ?? totalUSD),
+        ),
+      );
+      const paidUSD = round2(
+        (purchase.payments ?? []).reduce(
+          (sum, payment) => sum + Number(payment.amountUSD ?? 0),
+          0,
+        ),
+      );
+      await tx.purchase.update({
+        where: { id: purchase.id },
+        data: {
+          paymentStatus: derivePaymentStatus(netTotalUSD, paidUSD),
+        },
+      });
+
+      if (purchase.supplierId) {
+        await this.addToSupplierBalance(tx, purchase.supplierId, -totalUSD);
+      }
+
+      return tx.purchaseReturn.findUnique({
+        where: { id: created.id },
+        include: { items: true },
+      });
+    });
+  }
+
   async addPayment(
     scope: PurchaseScope,
     id: string,
@@ -383,10 +617,15 @@ export class PurchaseService {
       const paidUSD = round2(
         payments.reduce((sum, row) => sum + Number(row.amountUSD), 0),
       );
-      const paymentStatus = derivePaymentStatus(
-        Number(purchase.totalUSD),
-        paidUSD,
+      const returnsAgg = await tx.purchaseReturn.aggregate({
+        _sum: { totalUSD: true },
+        where: { purchaseId: purchase.id, deletedAt: null },
+      });
+      const returnedUSD = round2(Number(returnsAgg._sum.totalUSD ?? 0));
+      const netTotalUSD = round2(
+        Math.max(0, Number(purchase.totalUSD) - returnedUSD),
       );
+      const paymentStatus = derivePaymentStatus(netTotalUSD, paidUSD);
 
       await tx.purchase.update({
         where: { id: purchase.id },
@@ -500,6 +739,15 @@ export class PurchaseService {
           supplier: { select: { id: true, name: true } },
           items: true,
           payments: { orderBy: { paidAt: "desc" } },
+          returns: {
+            where: { deletedAt: null },
+            select: {
+              id: true,
+              returnNumber: true,
+              issueDate: true,
+              totalUSD: true,
+            },
+          },
         },
       }),
       this.prisma.purchase.count({ where }),
@@ -529,6 +777,11 @@ export class PurchaseService {
         items: true,
         payments: { orderBy: { paidAt: "desc" } },
         supplier: true,
+        returns: {
+          where: { deletedAt: null },
+          orderBy: { issueDate: "desc" },
+          include: { items: true },
+        },
       },
     });
 
@@ -603,7 +856,12 @@ export class PurchaseService {
           issueDate: true,
           dueDate: true,
           totalUSD: true,
+          status: true,
           supplier: { select: { id: true, name: true } },
+          returns: {
+            where: { deletedAt: null },
+            select: { totalUSD: true },
+          },
         },
         orderBy: { issueDate: "asc" },
         take: OPEN_ITEMS_CAP,
@@ -662,13 +920,16 @@ export class PurchaseService {
       open: 0,
     };
 
-    const openItems = unpaid.map((row) => {
-      const balance = computePurchaseBalance({
-        totalUSD: row.totalUSD,
-        payments: [{ amountUSD: paidByPurchase.get(row.id) ?? 0 }],
-      });
-      const totalUSD = balance.totalUSD;
-      const balanceUSD = balance.outstandingUSD;
+    const openItems = unpaid
+      .map((row) => {
+        const balance = computePurchaseBalance({
+          totalUSD: row.totalUSD,
+          payments: [{ amountUSD: paidByPurchase.get(row.id) ?? 0 }],
+          returns: row.returns,
+        });
+        const totalUSD = balance.netTotalUSD;
+        const balanceUSD = balance.outstandingUSD;
+        if (balanceUSD <= 0.005) return null;
 
       // No due date is an OPEN ACCOUNT: it is not overdue, it simply has no
       // agreed term yet, so it gets its own bucket and reports 0 days overdue.
@@ -688,22 +949,25 @@ export class PurchaseService {
         else aging.over60 = round2(aging.over60 + balanceUSD);
       }
 
-      return {
-        id: row.id,
-        purchaseNumber: row.purchaseNumber,
-        issueDate: row.issueDate,
-        dueDate: row.dueDate,
-        totalUSD,
-        totalOriginalUSD: balance.totalOriginalUSD,
-        netTotalUSD: balance.totalUSD,
-        paidUSD: balance.paidUSD,
-        outstandingUSD: balance.outstandingUSD,
-        balanceUSD,
-        daysOverdue,
-        isOpen,
-        supplier: row.supplier,
-      };
-    });
+        return {
+          id: row.id,
+          purchaseNumber: row.purchaseNumber,
+          issueDate: row.issueDate,
+          dueDate: row.dueDate,
+          totalUSD,
+          totalOriginalUSD: balance.totalOriginalUSD,
+          returnedUSD: balance.returnedUSD,
+          netTotalUSD: balance.netTotalUSD,
+          paidUSD: balance.paidUSD,
+          outstandingUSD: balance.outstandingUSD,
+          balanceUSD,
+          daysOverdue,
+          isOpen,
+          status: row.status,
+          supplier: row.supplier,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     return {
       issued: {

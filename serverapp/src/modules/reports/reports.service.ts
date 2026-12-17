@@ -96,6 +96,10 @@ export class ReportsService {
         select: {
           totalUSD: true,
           payments: { select: { amountUSD: true } },
+          returns: {
+            where: { deletedAt: null },
+            select: { totalUSD: true },
+          },
         },
       }),
     ]);

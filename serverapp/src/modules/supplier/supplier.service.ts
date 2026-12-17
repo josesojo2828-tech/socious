@@ -117,6 +117,10 @@ export class SupplierService {
         supplierId: true,
         totalUSD: true,
         payments: { select: { amountUSD: true } },
+        returns: {
+          where: { deletedAt: null },
+          select: { totalUSD: true },
+        },
       },
     });
     return summarizeSupplierBalances(purchases);
@@ -126,10 +130,13 @@ export class SupplierService {
     T extends { id: string; currentBalanceUSD?: unknown },
   >(supplier: T, summary?: SupplierBalanceSummary) {
     const balance = summary ?? {
+      totalOriginalUSD: 0,
+      returnedUSD: 0,
       totalUSD: 0,
       paidUSD: 0,
       currentBalanceUSD: 0,
       outstandingUSD: 0,
+      creditUSD: 0,
     };
     return {
       ...supplier,
@@ -215,18 +222,24 @@ export class SupplierService {
 
     const summaries = await this.getSupplierSummaries(scope.organizationId, [id]);
     const summary = summaries.get(id) ?? {
+      totalOriginalUSD: 0,
+      returnedUSD: 0,
       totalUSD: 0,
       paidUSD: 0,
       currentBalanceUSD: 0,
       outstandingUSD: 0,
+      creditUSD: 0,
     };
 
     return {
       supplierId: id,
+      totalOriginalUSD: round2(summary.totalOriginalUSD),
+      returnedUSD: round2(summary.returnedUSD),
       totalUSD: round2(summary.totalUSD),
       paidUSD: round2(summary.paidUSD),
       currentBalanceUSD: round2(summary.currentBalanceUSD),
       outstandingUSD: round2(summary.outstandingUSD),
+      creditUSD: round2(summary.creditUSD),
     };
   }
 

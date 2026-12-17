@@ -434,6 +434,14 @@ export class ListStockMovementsQueryDto {
   limit?: number;
 
   @IsOptional()
-  @IsIn(["IN", "OUT", "ADJUSTMENT", "SALE", "PURCHASE", "RETURN"])
+  @IsIn([
+    "IN",
+    "OUT",
+    "ADJUSTMENT",
+    "SALE",
+    "PURCHASE",
+    "RETURN",
+    "PURCHASE_RETURN",
+  ])
   type?: string;
 }

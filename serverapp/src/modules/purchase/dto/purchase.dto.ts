@@ -167,6 +167,34 @@ export class ListPurchasesQueryDto {
   limit?: number;
 }
 
+export class PurchaseReturnItemInputDto {
+  @IsString({ message: "El artículo de compra es obligatorio." })
+  purchaseItemId: string;
+
+  @Type(() => Number)
+  @IsNumber({}, { message: "La cantidad debe ser numérica." })
+  @Min(0.0001, { message: "La cantidad a devolver debe ser mayor que cero." })
+  quantity: number;
+}
+
+export class CreatePurchaseReturnDto {
+  @IsArray({ message: "La devolución necesita una lista de artículos." })
+  @ArrayNotEmpty({ message: "La devolución necesita al menos un artículo." })
+  @ValidateNested({ each: true })
+  @Type(() => PurchaseReturnItemInputDto)
+  items: PurchaseReturnItemInputDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
+}
+
 export class PurchasesReportQueryDto {
   @IsOptional()
   @IsDateString()

@@ -19,6 +19,7 @@ import { PurchaseService, PurchaseScope } from "./purchase.service";
 import {
   AddPurchasePaymentDto,
   CreatePurchaseDto,
+  CreatePurchaseReturnDto,
   ListPurchasesQueryDto,
   PurchasesReportQueryDto,
   SavePurchaseDraftDto,
@@ -209,6 +210,16 @@ export class PurchaseController {
   ) {
     const scope = await this.resolveScope(request);
     return this.purchaseService.addPayment(scope, id, body);
+  }
+
+  @Post(":id/returns")
+  async createReturn(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: CreatePurchaseReturnDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.purchaseService.createReturn(scope, id, body);
   }
 
   @Post(":id/cancel")

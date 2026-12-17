@@ -37,8 +37,25 @@ const makeTx = () => ({
     aggregate: jest.fn().mockResolvedValue({ _sum: { amountUSD: 0 } }),
     groupBy: jest.fn().mockResolvedValue([]),
   },
+  purchaseReturn: {
+    create: jest.fn((args: any) =>
+      Promise.resolve({ id: "pr-1", ...args.data }),
+    ),
+    aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
+    findUnique: jest.fn().mockResolvedValue({ id: "pr-1", items: [] }),
+  },
+  purchaseReturnItem: {
+    create: jest.fn((args: any) =>
+      Promise.resolve({ id: "pri-1", ...args.data }),
+    ),
+    findMany: jest.fn().mockResolvedValue([]),
+  },
   product: {
     findFirst: jest.fn().mockResolvedValue(null),
+    update: jest.fn(),
+  },
+  productLot: {
+    findMany: jest.fn().mockResolvedValue([]),
     update: jest.fn(),
   },
   stockMovement: {
@@ -179,6 +196,45 @@ describe("PurchaseService", () => {
     expect(result.paymentStatus).toBe("PAID");
     expect(tx.supplier.update.mock.calls[0][0].data).toEqual({
       currentBalanceUSD: { increment: -100 },
+    });
+  });
+
+  it("returns products to a received supplier, reduces stock and credit", async () => {
+    const { service, tx } = makeService();
+    tx.purchase.findFirst.mockResolvedValue({
+      ...PURCHASE,
+      status: PurchaseStatus.RECEIVED,
+      payments: [],
+      items: [{ ...PURCHASE.items[0], id: "pi-1" }],
+    });
+    tx.product.findFirst.mockResolvedValue({
+      id: "prod-1",
+      stock: "10.00",
+      isService: false,
+      tracksLots: false,
+    });
+    tx.purchaseReturn.aggregate.mockResolvedValue({
+      _sum: { totalUSD: "3.00" },
+    });
+
+    await service.createReturn({ organizationId: ORG_A, createdById: "u-1" }, "pu-1", {
+      items: [{ purchaseItemId: "pi-1", quantity: 3 }],
+      reason: "Llegó defectuoso",
+    });
+
+    expect(tx.product.update).toHaveBeenCalledWith({
+      where: { id: "prod-1" },
+      data: { stock: 7 },
+    });
+    expect(tx.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+      type: "PURCHASE_RETURN",
+      quantity: 3,
+      previousStock: 10,
+      newStock: 7,
+    });
+    expect(tx.supplier.update).toHaveBeenCalledWith({
+      where: { id: "sup-1" },
+      data: { currentBalanceUSD: { increment: -3 } },
     });
   });
 

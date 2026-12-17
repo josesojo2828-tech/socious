@@ -89,6 +89,30 @@ describe("SupplierService", () => {
     });
   });
 
+  it("discounts supplier returns from the payable balance", async () => {
+    const { service, prisma } = makeService();
+    prisma.supplier.findFirst.mockResolvedValue({ id: "s-1", taxId: null });
+    prisma.purchase.findMany.mockResolvedValue([
+      {
+        supplierId: "s-1",
+        totalUSD: "150.00",
+        payments: [{ amountUSD: "60.00" }],
+        returns: [{ totalUSD: "35.00" }],
+      },
+    ]);
+
+    const balance = await service.getBalance({ organizationId: ORG_A }, "s-1");
+
+    expect(balance).toMatchObject({
+      totalOriginalUSD: 150,
+      returnedUSD: 35,
+      totalUSD: 115,
+      paidUSD: 60,
+      currentBalanceUSD: 55,
+      creditUSD: 0,
+    });
+  });
+
   it("raises NotFound when the supplier belongs to another tenant", async () => {
     const { service } = makeService();
 
