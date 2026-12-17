@@ -16,7 +16,10 @@ import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   BRASS_DOT,
   BTN_GHOST,
+  CARD,
   INPUT,
+  TABLE_HEAD,
+  TABLE_ROW,
 } from "@/shared/lib/maison-style";
 import { formatMoneyUSD } from "@/shared/lib/format";
 import { formatBsEquivalent, useBcvRate } from "@/shared/hooks/useBcvRate";
@@ -25,6 +28,17 @@ import {
   periodPresetRange,
   type PeriodPreset,
 } from "@/features/finanzas/lib/period-range";
+
+interface SoldProductRow {
+  productId: string | null;
+  productName: string;
+  quantitySold: number;
+  returnedQuantity: number;
+  revenueUSD: number;
+  costUSD: number;
+  profitUSD: number;
+  marginPct: number;
+}
 
 interface FinanceReport {
   period: { from: string | null; to: string | null };
@@ -35,6 +49,13 @@ interface FinanceReport {
   grossMarginPct: number;
   inventoryCostUSD: number;
   suppliersPayableUSD: number;
+  soldProducts?: SoldProductRow[];
+}
+
+function quantityLabel(value: number): string {
+  return Number(value || 0).toLocaleString("es-VE", {
+    maximumFractionDigits: 2,
+  });
 }
 
 type ReportPreset = PeriodPreset | "todo";
@@ -298,6 +319,136 @@ export function FinanceReportPage() {
               tone="payable"
               badge="Hoy"
             />
+          </div>
+
+          <div className={`rounded-xl overflow-hidden ${CARD}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-5 py-4">
+              <div>
+                <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+                  Productos vendidos
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Unidades netas, ingresos, costo de proveedor y ganancia por
+                  producto en el período.
+                </p>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                {(report.soldProducts ?? []).length} producto
+                {(report.soldProducts ?? []).length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className={TABLE_HEAD}>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium">
+                      Producto
+                    </th>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                      Vendidos
+                    </th>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                      Ingresos
+                    </th>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                      Proveedor
+                    </th>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                      Ganancia
+                    </th>
+                    <th scope="col" className="px-3.5 py-2.5.5 font-medium text-right">
+                      Margen
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm">
+                  {(report.soldProducts ?? []).map((row) => {
+                    const bsRevenue = formatBsEquivalent(
+                      row.revenueUSD,
+                      rateBcv,
+                    );
+                    const bsCost = formatBsEquivalent(row.costUSD, rateBcv);
+                    const bsProfit = formatBsEquivalent(
+                      row.profitUSD,
+                      rateBcv,
+                    );
+                    return (
+                      <tr
+                        key={`${row.productId ?? "name"}-${row.productName}`}
+                        className={TABLE_ROW}
+                      >
+                        <td className="px-3.5 py-2.5">
+                          <p className="font-medium text-[#0f0a26] dark:text-slate-100">
+                            {row.productName}
+                          </p>
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                          <span className="block font-semibold">
+                            {quantityLabel(row.quantitySold)}
+                          </span>
+                          {row.returnedQuantity > 0 ? (
+                            <span className="block text-[10px] text-amber-600 dark:text-amber-400">
+                              {quantityLabel(row.returnedQuantity)} devuelto
+                              {row.returnedQuantity === 1 ? "" : "s"}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                          <span className="block font-semibold text-[#0f0a26] dark:text-slate-100">
+                            {formatMoneyUSD(row.revenueUSD)}
+                          </span>
+                          {bsRevenue ? (
+                            <span className="block text-[10px] text-slate-400">
+                              ≈ {bsRevenue}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                          <span className="block">
+                            {formatMoneyUSD(row.costUSD)}
+                          </span>
+                          {bsCost ? (
+                            <span className="block text-[10px] text-slate-400">
+                              ≈ {bsCost}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums">
+                          <span
+                            className={`block font-semibold ${
+                              row.profitUSD >= 0
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-red-600 dark:text-red-400"
+                            }`}
+                          >
+                            {formatMoneyUSD(row.profitUSD)}
+                          </span>
+                          {bsProfit ? (
+                            <span className="block text-[10px] text-slate-400">
+                              ≈ {bsProfit}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                          {row.marginPct.toFixed(1)}%
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {(report.soldProducts ?? []).length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+                      >
+                        No hay productos vendidos en este período.
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <p className="rounded-xl border border-slate-200/80 bg-white/70 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:bg-slate-900/50 dark:text-slate-400">
