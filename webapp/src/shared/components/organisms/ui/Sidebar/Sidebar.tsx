@@ -68,6 +68,7 @@ const iconMap: Record<string, LucideIcon> = {
   package: LucideIcons.Package,
   receipt: LucideIcons.Receipt,
   route: LucideIcons.Route,
+  "bar-chart": LucideIcons.BarChart3,
   folder: LucideIcons.Folder,
   "arrows-down-up": LucideIcons.ArrowUpDown,
   truck: LucideIcons.Truck,
