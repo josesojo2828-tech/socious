@@ -774,7 +774,13 @@ export class PurchaseService {
     const purchase = await this.prisma.purchase.findFirst({
       where: { id, ...this.scopeWhere(scope.organizationId) },
       include: {
-        items: true,
+        items: {
+          include: {
+            product: {
+              select: { stock: true, tracksLots: true, isService: true },
+            },
+          },
+        },
         payments: { orderBy: { paidAt: "desc" } },
         supplier: true,
         returns: {

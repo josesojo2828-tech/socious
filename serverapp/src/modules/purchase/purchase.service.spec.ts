@@ -238,6 +238,31 @@ describe("PurchaseService", () => {
     });
   });
 
+  it("refuses to return more units than the physical stock on hand", async () => {
+    const { service, tx } = makeService();
+    tx.purchase.findFirst.mockResolvedValue({
+      ...PURCHASE,
+      status: PurchaseStatus.RECEIVED,
+      payments: [],
+      items: [{ ...PURCHASE.items[0], id: "pi-1" }],
+    });
+    tx.product.findFirst.mockResolvedValue({
+      id: "prod-1",
+      stock: "2.00",
+      isService: false,
+      tracksLots: false,
+    });
+
+    await expect(
+      service.createReturn(
+        { organizationId: ORG_A, createdById: "u-1" },
+        "pu-1",
+        { items: [{ purchaseItemId: "pi-1", quantity: 3 }] },
+      ),
+    ).rejects.toThrow(/Stock insuficiente/);
+    expect(tx.stockMovement.create).not.toHaveBeenCalled();
+  });
+
   it("refuses to cancel a purchase whose stock already moved", async () => {
     const { service, tx } = makeService();
     tx.purchase.findFirst.mockResolvedValue({
