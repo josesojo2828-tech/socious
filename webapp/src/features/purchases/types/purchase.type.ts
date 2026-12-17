@@ -13,6 +13,12 @@ export interface PurchaseItem {
   quantity: string | number;
   unitCostUSD: string | number;
   totalUSD: string | number;
+  /** Current stock snapshot from GET /api/purchases/:id (return form cap). */
+  product?: {
+    stock?: string | number | null;
+    tracksLots?: boolean;
+    isService?: boolean;
+  } | null;
 }
 
 export interface PurchasePayment {
