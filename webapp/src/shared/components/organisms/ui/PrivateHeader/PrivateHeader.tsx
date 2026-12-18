@@ -5,6 +5,8 @@ import { Bell, Menu, ChevronDown, User, LogOut, CheckCheck, Clock, Settings } fr
 import { useAuthStore } from "@/shared/store/auth/useAuthStore";
 import { useSidebarStore } from "@/shared/store/ui/useSidebarStore";
 import { authStorage } from "@/shared/lib/auth.storage";
+import { apiClient } from "@/shared/api/api.client";
+import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { Avatar } from "@/shared/components/atoms/Avatar";
 import { Button } from "@/shared/components/atoms/Button";
 import { Text } from "@/shared/components/atoms/Text";
@@ -38,6 +40,33 @@ export const PrivateHeader = () => {
   // Estados para Dropdowns
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [rates, setRates] = useState<{
+    rateBcv: number;
+    rateUsdt: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void apiClient
+      .get<{ rateBcv: number | string; rateUsdt: number | string }>(
+        ExchangeEndpoints.latest,
+      )
+      .then(({ data }) => {
+        if (!alive) return;
+        const rateBcv = Number(data?.rateBcv);
+        const rateUsdt = Number(data?.rateUsdt);
+        if (rateBcv > 0 || rateUsdt > 0) {
+          setRates({
+            rateBcv: rateBcv > 0 ? rateBcv : 0,
+            rateUsdt: rateUsdt > 0 ? rateUsdt : 0,
+          });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [activeWorkspace?.id]);
 
   // Refs para detectar clics fuera
   const profileRef = useRef<HTMLDivElement>(null);
@@ -101,8 +130,31 @@ export const PrivateHeader = () => {
 
       </div>
 
-      {/* Derecha: Notificaciones y Perfil */}
+      {/* Derecha: Tasas, Notificaciones y Perfil */}
       <div className="flex items-center gap-3 md:gap-6">
+
+        {/* Tasas del día: BCV y USDT */}
+        <div className="hidden md:flex items-center gap-2 rounded-full border border-[#261a66]/10 bg-white/60 px-3 py-1 font-mono text-[11px] tabular-nums text-[#261a66] dark:border-white/10 dark:bg-white/5 dark:text-[#e6e1d5]">
+          <span>
+            <span className="text-[#261a66]/50 dark:text-slate-400">BCV:</span>{" "}
+            {rates?.rateBcv
+              ? rates.rateBcv.toLocaleString("es-VE", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              : "—"}
+          </span>
+          <span aria-hidden className="h-3 w-px bg-[#261a66]/15 dark:bg-white/15" />
+          <span>
+            <span className="text-[#261a66]/50 dark:text-slate-400">USDT:</span>{" "}
+            {rates?.rateUsdt
+              ? rates.rateUsdt.toLocaleString("es-VE", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              : "—"}
+          </span>
+        </div>
 
         <ThemeToggle />
 

@@ -17,13 +17,11 @@ import { apiClient } from "@/shared/api/api.client";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { OrderEndpoints } from "@/features/orders/services/orders.endpoints";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
-import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 import { periodPresetRange } from "@/features/finanzas/lib/period-range";
 import type { TenantSettings } from "@/features/settings/types/tenant-settings.type";
 import { StudioEndpoints } from "@/features/studio/services/studio.endpoints";
-import { buildDailyRateLines, type DailyRateSnapshot } from "../lib/daily-rates";
 import { PageHeader } from "@/shared/components/organisms/PageShell";
 import {
   buildStudioHeat,
@@ -64,6 +62,15 @@ interface PurchasesReportSlice {
 interface SalesReportSlice {
   issued: { count: number; totalUSD: number };
   collectionsByMonth: { month: string; totalUSD: number; count: number }[];
+  recentCollections: {
+    id: string;
+    saleId: string;
+    saleNumber: string;
+    clientName: string | null;
+    amountUSD: number;
+    paymentMethod: string | null;
+    paidAt: string;
+  }[];
   aging: {
     current: number;
     days1_30: number;
@@ -90,6 +97,15 @@ interface FinanceReportSlice {
 
 interface PagedCount {
   total: number;
+}
+
+interface LowStockProduct {
+  id: string;
+  name: string;
+  sku: string;
+  stock: string | number;
+  minStock: string | number;
+  unit: string;
 }
 
 interface OrderRow {
@@ -191,16 +207,15 @@ export default function HomeDashboard() {
   const [monthMarginPct, setMonthMarginPct] = useState(0);
   const [monthSalesNetUSD, setMonthSalesNetUSD] = useState(0);
   const [monthSalesCount, setMonthSalesCount] = useState(0);
-  const [inventoryCostUSD, setInventoryCostUSD] = useState(0);
-  const [lowStockCount, setLowStockCount] = useState(0);
-  const [todayCollectedUSD, setTodayCollectedUSD] = useState(0);
-  const [todayCollectedCount, setTodayCollectedCount] = useState(0);
   const [debtClientsCount, setDebtClientsCount] = useState(0);
   const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
+  const [recentCollections, setRecentCollections] = useState<
+    SalesReportSlice["recentCollections"]
+  >([]);
+  const [lowStockItems, setLowStockItems] = useState<LowStockProduct[]>([]);
   const [heat, setHeat] = useState<WeekHeat | null>(null);
   const [studioHeat, setStudioHeat] = useState<StudioWeekHeat | null>(null);
   const [settings, setSettings] = useState<TenantSettings | null>(null);
-  const [rates, setRates] = useState<DailyRateSnapshot | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -231,7 +246,6 @@ export default function HomeDashboard() {
         apReport,
         pendingRes,
         ordersRes,
-        rateView,
         pendingPurchasesRes,
         financeMonthRes,
         lowStockRes,
@@ -267,9 +281,6 @@ export default function HomeDashboard() {
               .then((r) => r.data)
           : Promise.resolve({ list: [] as OrderRow[] }),
         apiClient
-          .get<DailyRateSnapshot>(ExchangeEndpoints.latest)
-          .catch(() => ({ data: null as DailyRateSnapshot | null })),
-        apiClient
           .get<PagedCount>(PurchaseEndpoints.list, {
             params: { status: "PENDING", limit: 1 },
           })
@@ -282,11 +293,11 @@ export default function HomeDashboard() {
           .then((r) => r.data)
           .catch(() => null),
         apiClient
-          .get<PagedCount>(ProductEndpoints.list, {
-            params: { lowStock: true, limit: 1 },
+          .get<{ list: LowStockProduct[]; total: number }>(ProductEndpoints.list, {
+            params: { lowStock: true, limit: 5 },
           })
           .then((r) => r.data)
-          .catch(() => ({ total: 0 })),
+          .catch(() => ({ list: [] as LowStockProduct[], total: 0 })),
       ]);
 
       // Heat: hasta500 ventas de las últimas4 semanas (5 páginas de100).
@@ -378,18 +389,8 @@ export default function HomeDashboard() {
       setMonthMarginPct(Number(financeMonthRes?.grossMarginPct ?? 0));
       setMonthSalesNetUSD(Number(financeMonthRes?.netSalesUSD ?? 0));
       setMonthSalesCount(Number(financeMonthRes?.salesCount ?? 0));
-      setInventoryCostUSD(Number(financeMonthRes?.inventoryCostUSD ?? 0));
-      setLowStockCount(Number(lowStockRes.total ?? 0));
-
-      const collectedToday = (todayReport.collectionsByMonth ?? []).reduce(
-        (acc, row) => ({
-          totalUSD: acc.totalUSD + Number(row.totalUSD ?? 0),
-          count: acc.count + Number(row.count ?? 0),
-        }),
-        { totalUSD: 0, count: 0 },
-      );
-      setTodayCollectedUSD(collectedToday.totalUSD);
-      setTodayCollectedCount(collectedToday.count);
+      setRecentCollections(todayReport.recentCollections ?? []);
+      setLowStockItems(lowStockRes.list ?? []);
       setDebtClientsCount(
         new Set(
           arReport.openItems
@@ -400,7 +401,6 @@ export default function HomeDashboard() {
 
       setHeat(buildWeekHeat(saleRows, 4));
       setSettings(tenantSettings);
-      setRates(rateView.data);
     } catch {
       setError("No se pudieron cargar los datos del panel.");
     } finally {
@@ -502,20 +502,9 @@ export default function HomeDashboard() {
       sub: `Ventas netas ${usd(monthSalesNetUSD)} · margen ${monthMarginPct.toFixed(1)}%`,
       accent: "in",
     },
-    {
-      label: "Stock crítico",
-      value: String(lowStockCount),
-      sub: `Valor del inventario: ${usd(inventoryCostUSD)}`,
-    },
   ];
 
   const secondaryKpis: KpiCard[] = [
-    {
-      label: "Cobrado hoy",
-      value: usd(todayCollectedUSD),
-      sub: `${todayCollectedCount} cobro${todayCollectedCount === 1 ? "" : "s"} hoy`,
-      accent: "in",
-    },
     {
       label: "Ventas del mes",
       value: usd(monthSalesNetUSD),
@@ -539,7 +528,6 @@ export default function HomeDashboard() {
 
   const arTop = openItems.slice(0, 5);
   const apTop = apItems.slice(0, 5);
-  const rateLines = buildDailyRateLines(settings?.currencies ?? {}, rates);
 
   const renderKpiCard = (kpi: KpiCard) => {
     const showDelta = kpi.deltaPct !== null && kpi.deltaPct !== undefined;
@@ -662,36 +650,9 @@ export default function HomeDashboard() {
         }
       />
 
-      {/* KPIs: grilla de cuatro columnas desde `xl`. La tasa del día ocupa
-          una sola columna y las tarjetas nuevas completan las filas. */}
+      {/* KPIs: grilla de cuatro columnas desde `xl`. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {primaryKpis.map(renderKpiCard)}
-
-        {/* Tasa del día — una columna, con las monedas en una mini-grilla 2x2. */}
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5">
-          <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
-            Tasa del día
-          </p>
-          {rateLines.length === 0 ? (
-            <p className="mt-3 text-xs text-[#150f2b]/55 dark:text-slate-400">
-              No hay monedas habilitadas en Configuración.
-            </p>
-          ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
-              {rateLines.map((line) => (
-                <li key={line.key} className="min-w-0">
-                  <span className="block font-mono text-[10px] tracking-[0.12em] uppercase text-[#150f2b]/55 dark:text-slate-400">
-                    {line.label}
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[15px] font-semibold tnum text-[#150f2b] dark:text-slate-50">
-                    {line.value}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
         {secondaryKpis.map(renderKpiCard)}
       </div>
 
@@ -839,6 +800,43 @@ export default function HomeDashboard() {
               )}
             </div>
           </section>
+
+          {/* Stock crítico — primeros 5 productos en mínimo/agotados */}
+          <section>
+            <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+              <CardHeader title="Stock crítico" note="primeros 5" />
+              {lowStockItems.length === 0 ? (
+                <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
+                  Ningún producto bajo el mínimo.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
+                  {lowStockItems.slice(0, 5).map((product) => (
+                    <li key={product.id} className="px-5 py-3 flex items-center gap-3">
+                      <span className="flex-1 min-w-0 text-[13px] truncate text-[#150f2b] dark:text-slate-100">
+                        {product.name}
+                        <span className="ml-2 font-mono text-[10px] text-[#150f2b]/45 dark:text-slate-500">
+                          {product.sku}
+                        </span>
+                      </span>
+                      <span className="font-mono text-[11px] tnum text-[#150f2b]/55 dark:text-slate-400">
+                        mín. {Number(product.minStock)} {product.unit}
+                      </span>
+                      <span
+                        className={`font-mono text-[12px] tnum font-medium text-right w-24 ${
+                          Number(product.stock) <= 0
+                            ? "text-[#c63749]"
+                            : "text-amber-600 dark:text-amber-400"
+                        }`}
+                      >
+                        {Number(product.stock)} {product.unit}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
         </section>
 
         <section className="xl:col-span-5 space-y-6">
@@ -869,6 +867,38 @@ export default function HomeDashboard() {
                     </span>
                     <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#150f2b] dark:text-slate-100">
                       {usd(item.totalUSD)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Cobrado hoy — primeros 5 cobros del día */}
+          <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
+            <CardHeader title="Cobrado hoy" note="primeros 5" />
+            {recentCollections.length === 0 ? (
+              <p className="px-5 py-6 text-sm text-[#150f2b]/55 dark:text-slate-400 text-center">
+                Sin cobros hoy.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#150f2b]/12 dark:divide-white/10">
+                {recentCollections.slice(0, 5).map((payment) => (
+                  <li key={payment.id} className="px-5 py-3 flex items-center gap-3">
+                    <span className="font-mono text-[12px] tnum text-[#150f2b]/75 dark:text-slate-300 w-24 shrink-0">
+                      {payment.saleNumber}
+                    </span>
+                    <span className="flex-1 min-w-0 text-[13px] truncate text-[#150f2b] dark:text-slate-100">
+                      {payment.clientName ?? "Sin cliente"}
+                    </span>
+                    <span className="font-mono text-[11px] tnum text-[#150f2b]/55 dark:text-slate-400">
+                      {new Date(payment.paidAt).toLocaleTimeString("es-VE", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    <span className="font-mono text-[12px] tnum font-medium text-right w-20 text-[#128454] dark:text-emerald-400">
+                      {usd(payment.amountUSD)}
                     </span>
                   </li>
                 ))}
