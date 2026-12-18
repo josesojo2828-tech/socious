@@ -1014,7 +1014,19 @@ export class SaleService {
           sale: this.scopeWhere(scope.organizationId),
           paidAt: issueRange,
         },
-        select: { paidAt: true, amountUSD: true, saleId: true },
+        select: {
+          id: true,
+          paidAt: true,
+          amountUSD: true,
+          saleId: true,
+          paymentMethod: true,
+          sale: {
+            select: {
+              saleNumber: true,
+              client: { select: { name: true } },
+            },
+          },
+        },
       }),
       this.prisma.sale.aggregate({
         where: {
@@ -1157,6 +1169,21 @@ export class SaleService {
         ? openItemsTotal - (unpaid.length - openItems.length)
         : openItems.length;
 
+    const recentCollections = [...collected]
+      .sort(
+        (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime(),
+      )
+      .slice(0, 5)
+      .map((payment) => ({
+        id: payment.id ?? `${payment.saleId}-${new Date(payment.paidAt).getTime()}`,
+        saleId: payment.saleId,
+        saleNumber: payment.sale?.saleNumber ?? "—",
+        clientName: payment.sale?.client?.name ?? null,
+        amountUSD: Number(payment.amountUSD ?? 0),
+        paymentMethod: payment.paymentMethod ?? null,
+        paidAt: payment.paidAt,
+      }));
+
     return {
       issued: {
         count: sales._count.id,
@@ -1170,6 +1197,7 @@ export class SaleService {
       collectionsByMonth: [...collectionsByMonth.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([month, value]) => ({ month, ...value })),
+      recentCollections,
       aging,
       openItems,
       openItemsTotal: adjustedOpenItemsTotal,
