@@ -9,7 +9,7 @@
  * Capacity (the reading adopted in the plan, L8 of the feature doc):
  *   BASICO   → 1 sucursal (la oculta por defecto), 1 empleado (el dueño)
  *   STUDIO   → 1 sucursal, 1 empleado (agenda + mesas/sillas)
- *   AVANZADO → 1 sucursal, 1 empleado
+ *   AVANZADO → 1 sucursal, 2 empleados (dueño + 1 empleado)
  *   NEGOCIO  → 3 sucursales (1 por defecto + 2), 4 empleados por sucursal
  * Empleados y sucursales adicionales se compran con los add-ons EXTRA_EMPLOYEE
  * (9.99) y EXTRA_BRANCH (45 — cada sucursal trae 4 empleados).
@@ -227,7 +227,7 @@ export const PLAN_SEEDS = [
       "Cálculos en múltiple moneda",
     ],
     modules: [...PLAN_MODULES.AVANZADO],
-    capacity: { maxBranches: 1, includedSeats: 1 },
+    capacity: { maxBranches: 1, includedSeats: 2 },
   },
   {
     id: "PREMIUM",
