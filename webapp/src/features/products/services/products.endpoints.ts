@@ -12,6 +12,11 @@ export const ProductEndpoints = {
   presentationDetail: (presentationId: string) =>
     `/api/presentations/${presentationId}`,
   decompose: (productId: string) => `/api/products/${productId}/decompose`,
+  // Presentaciones/paquetes: formatos que agrupan varias unidades.
+  packages: (productId: string) => `/api/products/${productId}/packages`,
+  packageDetail: (packageId: string) => `/api/packages/${packageId}`,
+  distributePackage: (packageId: string) =>
+    `/api/packages/${packageId}/distribute`,
   /** Distinct BOM components for the Materiales screen (S6). */
   rawMaterials: "/api/products/raw-materials",
   // Rollos y partidas (S3): stock respaldado por lote.

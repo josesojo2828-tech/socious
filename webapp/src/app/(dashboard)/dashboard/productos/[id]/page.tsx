@@ -36,6 +36,7 @@ import type {
 import { PRODUCT_STATUS_OPTIONS } from "@/features/products/lib/product-form";
 import { BarcodePreview } from "@/features/products/components/BarcodePreview";
 import { PresentationsCard } from "@/features/products/components/PresentationsCard";
+import { ProductPackagesCard } from "@/features/products/components/ProductPackagesCard";
 import { ProductImagesCard } from "@/features/products/components/ProductImagesCard";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 
@@ -504,20 +505,19 @@ export default function ProductDetailPage() {
       ) : null}
 
       {planModules.includes("PRESENTATIONS") ? (
-        <PresentationsCard
-          productId={product.id}
-          product={product}
-          imageLimit={imageLimits?.variant}
-        />
+        <>
+          <PresentationsCard productId={product.id} product={product} />
+          <ProductPackagesCard productId={product.id} product={product} />
+        </>
       ) : (
         <section className={`rounded-2xl p-5 ${CARD} border-dashed border-[#261a66]/20 dark:border-white/15`}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h3 className="font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#ef5f18]" /> Presentaciones y Variantes de Producto
+                <Layers className="h-4 w-4 text-[#ef5f18]" /> Colores y Presentaciones
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Las variantes de productos (tallas, colores, medidas con stock y precio propio) requieren el plan Avanzado o Negocio.
+                Los colores y las presentaciones del producto (docenas, bolsas, paquetes) requieren el plan Avanzado o Negocio.
               </p>
             </div>
             <Link
