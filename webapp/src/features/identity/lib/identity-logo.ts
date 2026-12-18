@@ -48,22 +48,28 @@ export function validateIdentityLogo(file: File): string | null {
 }
 
 /**
- * Root-relative public path persisted as `logoUrl`; the backend accepts a
- * path that starts with `/` and the webapp rewrites `/api/*` to the API.
+ * Public path persisted as `logoUrl`. Absolute on hosted webapps (API origin
+ * from `NEXT_PUBLIC_API_URL`), relative only behind nginx where the base is
+ * empty. A root-relative `/api/file/public/...` would hit the frontend host
+ * and 404 on deployments where the API lives on another domain.
  */
 export function identityLogoPublicPath(key: string): string {
-  return `/api/file/public/${key.trim()}`;
+  return `${apiBaseUrl()}/api/file/public/${key.trim()}`;
 }
 
 /** Resolves a stored `logoUrl` (URL, public path or legacy bare key) to a src. */
 export function resolveIdentityLogoSrc(logoUrl: string | null): string | null {
   const value = logoUrl?.trim();
   if (!value) return null;
-  if (
-    value.startsWith("http://") ||
-    value.startsWith("https://") ||
-    value.startsWith("/")
-  ) {
+  if (value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+  // Legacy rows stored `/api/file/public/<key>` as a root-relative path; on a
+  // separate API origin that path belongs to the API, not the webapp.
+  if (value.startsWith("/api/")) {
+    return `${apiBaseUrl()}${value}`;
+  }
+  if (value.startsWith("/")) {
     return value;
   }
   return `${apiBaseUrl()}/api/file/public/${value}`;

@@ -44,6 +44,7 @@ import {
 } from "@/features/sales/lib/pos-form";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { publicFileUrl } from "@/features/products/lib/product-images";
+import { resolveIdentityLogoSrc } from "@/features/identity/lib/identity-logo";
 
 /**
  * Public storefront (`/{slug}`): catalog, cart and an order flow with no
@@ -231,10 +232,10 @@ export function PublicStorefront({ slug }: { slug: string }) {
       <header className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
-            {config?.store.logoUrl ? (
+            {resolveIdentityLogoSrc(config?.store.logoUrl ?? null) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={config.store.logoUrl}
+                src={resolveIdentityLogoSrc(config?.store.logoUrl ?? null) ?? ""}
                 alt={storeName}
                 className="h-10 w-10 rounded-xl object-cover"
               />

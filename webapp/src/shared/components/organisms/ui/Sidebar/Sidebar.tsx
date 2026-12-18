@@ -18,6 +18,7 @@ import { useWorkspaceRole } from "@/shared/hooks/useWorkspaceRole";
 import { clsx } from "clsx";
 import { useTranslation } from "@/context/i18n.context";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
+import { resolveIdentityLogoSrc } from "@/features/identity/lib/identity-logo";
 import type { SidebarProps } from "./Sidebar.types";
 
 /**
@@ -206,7 +207,9 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
   const sidebar = customSidebar !== undefined ? customSidebar : storeSidebar;
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
   // Tenant logo when the workspace has one; the app icon is the fallback.
-  const workspaceLogo = activeWorkspace?.logoUrl?.trim() || null;
+  const workspaceLogo = activeWorkspace?.logoUrl
+    ? resolveIdentityLogoSrc(activeWorkspace.logoUrl)
+    : null;
   const { currentRole, isGlobalAdmin } = useWorkspaceRole();
   const { t } = useTranslation();
 
