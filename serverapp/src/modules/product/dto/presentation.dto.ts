@@ -133,6 +133,12 @@ export class UpdatePresentationDto {
   @Min(0)
   minStock?: number;
 
+  /** Optional quantity adjustment from the color CRUD. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  stock?: number;
+
   @IsOptional()
   @IsBoolean()
   active?: boolean;

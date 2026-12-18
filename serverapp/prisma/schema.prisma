@@ -1091,6 +1091,7 @@ model Product {
   stockMovements          StockMovement[]
   saleItems               SaleItem[]
   presentations           ProductPresentation[]
+  packages                ProductPackage[]
   lots                    ProductLot[]
   images                  ProductImage[]
   offerLinks              OfferProduct[]
@@ -1596,6 +1597,34 @@ model ProductPresentation {
 
   @@index([productId])
   @@index([sizeId])
+}
+
+/**
+ * Product packages ("Presentaciones"): sale formats that contain several base
+ * units (a dozen, a 250 g bag). Stock counts closed packages; distributing a
+ * package moves it to `openUnits` so its units stay grouped under the same
+ * presentation.
+ */
+model ProductPackage {
+  id              String   @id @default(uuid())
+  productId       String
+  organizationId  String?
+  name            String
+  unit            String   @default("UND")
+  /// Base units contained in one package (12 for a dozen, 250 for a 250 g bag).
+  unitsPerPackage Decimal  @db.Decimal(12, 2)
+  salePriceUSD    Decimal? @db.Decimal(14, 2)
+  stock           Decimal  @default(0.00) @db.Decimal(12, 2)
+  /// Units already opened from distributed packages, kept grouped here.
+  openUnits       Decimal  @default(0.00) @db.Decimal(12, 2)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([organizationId])
 }
 
 /**

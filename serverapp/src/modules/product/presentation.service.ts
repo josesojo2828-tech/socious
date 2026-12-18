@@ -116,6 +116,7 @@ export class PresentationService {
         ...(size ? size : {}),
         ...(dto.unit !== undefined ? { unit: dto.unit.trim() } : {}),
         ...(dto.minStock !== undefined ? { minStock: dto.minStock } : {}),
+        ...(dto.stock !== undefined ? { stock: dto.stock } : {}),
         ...(dto.active !== undefined ? { active: dto.active } : {}),
         // null clears the own price so the presentation inherits again.
         ...(dto.salePriceUSD !== undefined
