@@ -18,7 +18,9 @@ import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
 import { OrderEndpoints } from "@/features/orders/services/orders.endpoints";
 import { PurchaseEndpoints } from "@/features/purchases/services/purchases.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
+import { ProductEndpoints } from "@/features/products/services/products.endpoints";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
+import { periodPresetRange } from "@/features/finanzas/lib/period-range";
 import type { TenantSettings } from "@/features/settings/types/tenant-settings.type";
 import { StudioEndpoints } from "@/features/studio/services/studio.endpoints";
 import { buildDailyRateLines, type DailyRateSnapshot } from "../lib/daily-rates";
@@ -31,7 +33,6 @@ import {
   isoDaysAgo,
   localDayKey,
   percentDelta,
-  ratesCardSpan,
   usd,
   type StudioWeekHeat,
   type WeekHeat,
@@ -49,6 +50,7 @@ interface PurchasesReportSlice {
     days31_60: number;
     over60: number;
   };
+  accrualByMonth: { month: string; totalUSD: number; count: number }[];
   openItems: {
     id: string;
     purchaseNumber: string;
@@ -61,6 +63,7 @@ interface PurchasesReportSlice {
 
 interface SalesReportSlice {
   issued: { count: number; totalUSD: number };
+  collectionsByMonth: { month: string; totalUSD: number; count: number }[];
   aging: {
     current: number;
     days1_30: number;
@@ -75,6 +78,18 @@ interface SalesReportSlice {
     daysOverdue: number;
     client: { id: string; name: string } | null;
   }[];
+}
+
+interface FinanceReportSlice {
+  salesCount: number;
+  netSalesUSD: number;
+  grossProfitUSD: number;
+  grossMarginPct: number;
+  inventoryCostUSD: number;
+}
+
+interface PagedCount {
+  total: number;
 }
 
 interface OrderRow {
@@ -94,6 +109,7 @@ interface SaleRow {
 /** Subset of `GET /api/studio/appointments` the heat grid needs. */
 interface AppointmentHeatRow {
   startAt: string;
+  status?: string;
 }
 
 const ORDER_STATUS: Record<OrderRow["status"], { label: string; className: string }> = {
@@ -168,6 +184,19 @@ export default function HomeDashboard() {
     [],
   );
   const [apTotalUSD, setApTotalUSD] = useState(0);
+  const [pendingPurchasesCount, setPendingPurchasesCount] = useState(0);
+  const [monthPurchasesUSD, setMonthPurchasesUSD] = useState(0);
+  const [monthPurchasesCount, setMonthPurchasesCount] = useState(0);
+  const [monthProfitUSD, setMonthProfitUSD] = useState(0);
+  const [monthMarginPct, setMonthMarginPct] = useState(0);
+  const [monthSalesNetUSD, setMonthSalesNetUSD] = useState(0);
+  const [monthSalesCount, setMonthSalesCount] = useState(0);
+  const [inventoryCostUSD, setInventoryCostUSD] = useState(0);
+  const [lowStockCount, setLowStockCount] = useState(0);
+  const [todayCollectedUSD, setTodayCollectedUSD] = useState(0);
+  const [todayCollectedCount, setTodayCollectedCount] = useState(0);
+  const [debtClientsCount, setDebtClientsCount] = useState(0);
+  const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
   const [heat, setHeat] = useState<WeekHeat | null>(null);
   const [studioHeat, setStudioHeat] = useState<StudioWeekHeat | null>(null);
   const [settings, setSettings] = useState<TenantSettings | null>(null);
@@ -179,6 +208,11 @@ export default function HomeDashboard() {
     try {
       const today = localDayKey(new Date());
       const yesterday = isoDaysAgo(1);
+      const monthKey = today.slice(0, 7);
+      const monthRange = periodPresetRange("mes-actual") ?? {
+        from: today,
+        to: today,
+      };
       // Whole local days: a bare date on both edges only matches midnight.
       const todayRange = `from=${dayStartIso(today)}&to=${dayEndIso(today)}`;
       const yesterdayRange = `from=${dayStartIso(yesterday)}&to=${dayEndIso(yesterday)}`;
@@ -198,6 +232,9 @@ export default function HomeDashboard() {
         pendingRes,
         ordersRes,
         rateView,
+        pendingPurchasesRes,
+        financeMonthRes,
+        lowStockRes,
       ] = await Promise.all([
         apiClient
           .get<SalesReportSlice>(
@@ -232,6 +269,24 @@ export default function HomeDashboard() {
         apiClient
           .get<DailyRateSnapshot>(ExchangeEndpoints.latest)
           .catch(() => ({ data: null as DailyRateSnapshot | null })),
+        apiClient
+          .get<PagedCount>(PurchaseEndpoints.list, {
+            params: { status: "PENDING", limit: 1 },
+          })
+          .then((r) => r.data)
+          .catch(() => ({ total: 0 })),
+        apiClient
+          .get<FinanceReportSlice>("/api/reports/finance", {
+            params: { from: monthRange.from, to: monthRange.to },
+          })
+          .then((r) => r.data)
+          .catch(() => null),
+        apiClient
+          .get<PagedCount>(ProductEndpoints.list, {
+            params: { lowStock: true, limit: 1 },
+          })
+          .then((r) => r.data)
+          .catch(() => ({ total: 0 })),
       ]);
 
       // Heat: hasta500 ventas de las últimas4 semanas (5 páginas de100).
@@ -262,19 +317,26 @@ export default function HomeDashboard() {
       // Agendas: the STUDIO heat needs the appointment counts of the same
       // four weeks. A failed read degrades to a sales-only grid.
       if (hasAgenda) {
-        const agendaRows = await apiClient
+        const agendaRaw = await apiClient
           .get<AppointmentHeatRow[]>(StudioEndpoints.appointments, {
             params: { from: dayStartIso(from), to: dayEndIso(today) },
           })
-          .then((r) =>
-            (Array.isArray(r.data) ? r.data : []).map((row) => ({
-              issueDate: row.startAt,
-            })),
-          )
-          .catch(() => [] as { issueDate: string }[]);
+          .then((r) => (Array.isArray(r.data) ? r.data : []))
+          .catch(() => [] as AppointmentHeatRow[]);
+        const agendaRows = agendaRaw.map((row) => ({
+          issueDate: row.startAt,
+        }));
+        setTodayAppointmentsCount(
+          agendaRaw.filter(
+            (row) =>
+              row.status !== "CANCELED" &&
+              localDayKey(new Date(row.startAt)) === today,
+          ).length,
+        );
         setStudioHeat(buildStudioHeat(saleRows, agendaRows, 4));
       } else {
         setStudioHeat(null);
+        setTodayAppointmentsCount(0);
       }
 
       const aging = arReport.aging;
@@ -304,6 +366,38 @@ export default function HomeDashboard() {
       );
       setPendingOrders(pendingRes.total);
       setRecentOrders(ordersRes.list ?? []);
+
+      const monthPurchases = (apReport.accrualByMonth ?? []).find(
+        (row) => row.month === monthKey,
+      );
+      setPendingPurchasesCount(Number(pendingPurchasesRes.total ?? 0));
+      setMonthPurchasesUSD(Number(monthPurchases?.totalUSD ?? 0));
+      setMonthPurchasesCount(Number(monthPurchases?.count ?? 0));
+
+      setMonthProfitUSD(Number(financeMonthRes?.grossProfitUSD ?? 0));
+      setMonthMarginPct(Number(financeMonthRes?.grossMarginPct ?? 0));
+      setMonthSalesNetUSD(Number(financeMonthRes?.netSalesUSD ?? 0));
+      setMonthSalesCount(Number(financeMonthRes?.salesCount ?? 0));
+      setInventoryCostUSD(Number(financeMonthRes?.inventoryCostUSD ?? 0));
+      setLowStockCount(Number(lowStockRes.total ?? 0));
+
+      const collectedToday = (todayReport.collectionsByMonth ?? []).reduce(
+        (acc, row) => ({
+          totalUSD: acc.totalUSD + Number(row.totalUSD ?? 0),
+          count: acc.count + Number(row.count ?? 0),
+        }),
+        { totalUSD: 0, count: 0 },
+      );
+      setTodayCollectedUSD(collectedToday.totalUSD);
+      setTodayCollectedCount(collectedToday.count);
+      setDebtClientsCount(
+        new Set(
+          arReport.openItems
+            .map((item) => item.client?.id)
+            .filter((id): id is string => Boolean(id)),
+        ).size,
+      );
+
       setHeat(buildWeekHeat(saleRows, 4));
       setSettings(tenantSettings);
       setRates(rateView.data);
@@ -343,11 +437,13 @@ export default function HomeDashboard() {
   }
 
   // Básico has no ORDERS module: its dashboard never shows the tray nor the
-  // "Pedidos pendientes" KPI.
+  // "Pedidos pendientes" KPI. AGENDA is a STUDIO-plan module; the agenda card
+  // is not fetched or rendered without it.
   const planModules = settings?.planModules ?? [];
   const hasOrders = planModules.includes("ORDERS");
+  const hasAgenda = planModules.includes("AGENDA");
 
-  const kpis: {
+  type KpiCard = {
     label: string;
     value: string;
     sub: string;
@@ -364,7 +460,9 @@ export default function HomeDashboard() {
      * the whole signal — the card keeps the neutral surface.
      */
     accent?: "in" | "out";
-  }[] = [
+  };
+
+  const primaryKpis: KpiCard[] = [
     {
       label: "Ventas hoy",
       value: usd(todayUSD),
@@ -393,12 +491,132 @@ export default function HomeDashboard() {
           },
         ]
       : []),
+    {
+      label: "Compras por recibir",
+      value: String(pendingPurchasesCount),
+      sub: `Compras este mes: ${usd(monthPurchasesUSD)} · ${monthPurchasesCount}`,
+    },
+    {
+      label: "Ganancia del mes",
+      value: usd(monthProfitUSD),
+      sub: `Ventas netas ${usd(monthSalesNetUSD)} · margen ${monthMarginPct.toFixed(1)}%`,
+      accent: "in",
+    },
+    {
+      label: "Stock crítico",
+      value: String(lowStockCount),
+      sub: `Valor del inventario: ${usd(inventoryCostUSD)}`,
+    },
+  ];
+
+  const secondaryKpis: KpiCard[] = [
+    {
+      label: "Cobrado hoy",
+      value: usd(todayCollectedUSD),
+      sub: `${todayCollectedCount} cobro${todayCollectedCount === 1 ? "" : "s"} hoy`,
+      accent: "in",
+    },
+    {
+      label: "Ventas del mes",
+      value: usd(monthSalesNetUSD),
+      sub: `${monthSalesCount} venta${monthSalesCount === 1 ? "" : "s"} neta${monthSalesCount === 1 ? "" : "s"}`,
+    },
+    {
+      label: "Clientes con deuda",
+      value: String(debtClientsCount),
+      sub: `${openItems.length} factura${openItems.length === 1 ? "" : "s"} abierta${openItems.length === 1 ? "" : "s"}`,
+    },
+    ...(hasAgenda
+      ? [
+          {
+            label: "Citas de hoy",
+            value: String(todayAppointmentsCount),
+            sub: "En la agenda de hoy",
+          },
+        ]
+      : []),
   ];
 
   const arTop = openItems.slice(0, 5);
   const apTop = apItems.slice(0, 5);
   const rateLines = buildDailyRateLines(settings?.currencies ?? {}, rates);
-  const rateSpan = ratesCardSpan(kpis.length);
+
+  const renderKpiCard = (kpi: KpiCard) => {
+    const showDelta = kpi.deltaPct !== null && kpi.deltaPct !== undefined;
+    const up = (kpi.deltaPct ?? 0) >= 0;
+    const accent = kpi.accent ? ACCENT[kpi.accent] : null;
+    return (
+      <div
+        key={kpi.label}
+        className={
+          kpi.hero
+            ? "rounded-xl border border-transparent bg-secondary p-5 text-secondary-content"
+            : accent
+              ? `relative overflow-hidden rounded-xl bg-white dark:bg-slate-900 border ${accent.border} shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5`
+              : "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
+        }
+      >
+        {accent ? (
+          <span
+            aria-hidden
+            className={`absolute inset-y-0 left-0 w-[3px] ${accent.bar}`}
+          />
+        ) : null}
+        <p
+          className={
+            kpi.hero
+              ? "font-mono text-[10px] tracking-[0.18em] uppercase text-secondary-content/70"
+              : "font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400"
+          }
+        >
+          {kpi.label}
+        </p>
+        <div className="mt-4 flex items-end justify-between gap-2">
+          <span
+            className={
+              kpi.hero
+                ? "font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum text-secondary-content"
+                : accent
+                  ? `font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum ${accent.value}`
+                  : "font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50"
+            }
+          >
+            {kpi.value}
+          </span>
+          {showDelta ? (
+            <span
+              className={`font-mono text-[12px] tnum mb-1 flex items-center gap-0.5 ${
+                kpi.hero
+                  ? up
+                    ? "text-emerald-300"
+                    : "text-rose-300"
+                  : up
+                    ? "text-[#128454]"
+                    : "text-[#c63749]"
+              }`}
+            >
+              {up ? (
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              ) : (
+                <ArrowDownRight className="h-3.5 w-3.5" />
+              )}
+              {up ? "+" : ""}
+              {kpi.deltaPct!.toFixed(1)}%
+            </span>
+          ) : null}
+        </div>
+        <p
+          className={
+            kpi.hero
+              ? "mt-2 text-xs text-secondary-content/75"
+              : "mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400"
+          }
+        >
+          {kpi.sub}
+        </p>
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -444,96 +662,13 @@ export default function HomeDashboard() {
         }
       />
 
-      {/* KPIs: una fila de cuatro cards desde `xl`. La tasa del día es la
-          cuarta card; en planes que ya traen cuatro KPIs (ORDERS) baja a una
-          fila propia de ancho completo. */}
+      {/* KPIs: grilla de cuatro columnas desde `xl`. La tasa del día ocupa
+          una sola columna y las tarjetas nuevas completan las filas. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpis.map((kpi) => {
-          const showDelta =
-            kpi.deltaPct !== null && kpi.deltaPct !== undefined;
-          const up = (kpi.deltaPct ?? 0) >= 0;
-          const accent = kpi.accent ? ACCENT[kpi.accent] : null;
-          return (
-            <div
-              key={kpi.label}
-              className={
-                kpi.hero
-                  ? "rounded-xl border border-transparent bg-secondary p-5 text-secondary-content"
-                  : accent
-                    ? `relative overflow-hidden rounded-xl bg-white dark:bg-slate-900 border ${accent.border} shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5`
-                    : "rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5"
-              }
-            >
-              {accent ? (
-                <span
-                  aria-hidden
-                  className={`absolute inset-y-0 left-0 w-[3px] ${accent.bar}`}
-                />
-              ) : null}
-              <p
-                className={
-                  kpi.hero
-                    ? "font-mono text-[10px] tracking-[0.18em] uppercase text-secondary-content/70"
-                    : "font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400"
-                }
-              >
-                {kpi.label}
-              </p>
-              <div className="mt-4 flex items-end justify-between gap-2">
-                <span
-                  className={
-                    kpi.hero
-                      ? "font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum text-secondary-content"
-                      : accent
-                        ? `font-mono text-[28px] sm:text-[34px] leading-none font-semibold tnum ${accent.value}`
-                        : "font-mono text-[28px] sm:text-[32px] leading-none font-medium tnum text-[#150f2b] dark:text-slate-50"
-                  }
-                >
-                  {kpi.value}
-                </span>
-                {showDelta ? (
-                  <span
-                    className={`font-mono text-[12px] tnum mb-1 flex items-center gap-0.5 ${
-                      kpi.hero
-                        ? up
-                          ? "text-emerald-300"
-                          : "text-rose-300"
-                        : up
-                          ? "text-[#128454]"
-                          : "text-[#c63749]"
-                    }`}
-                  >
-                    {up ? (
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    ) : (
-                      <ArrowDownRight className="h-3.5 w-3.5" />
-                    )}
-                    {up ? "+" : ""}
-                    {kpi.deltaPct!.toFixed(1)}%
-                  </span>
-                ) : null}
-              </div>
-              <p
-                className={
-                  kpi.hero
-                    ? "mt-2 text-xs text-secondary-content/75"
-                    : "mt-2 text-xs text-[#150f2b]/55 dark:text-slate-400"
-                }
-              >
-                {kpi.sub}
-              </p>
-            </div>
-          );
-        })}
+        {primaryKpis.map(renderKpiCard)}
 
-        {/* Tasa del día — cuarta card de la fila, con las monedas en una
-            mini-grilla 2x2. Cuando los KPIs ya llenan la fila (planes con
-            ORDERS) la card ocupa el ancho completo. */}
-        <div
-          className={`rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5 ${
-            rateSpan === 2 ? "sm:col-span-2 xl:col-span-4" : ""
-          }`}
-        >
+        {/* Tasa del día — una columna, con las monedas en una mini-grilla 2x2. */}
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] p-5">
           <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#150f2b]/65 dark:text-slate-400">
             Tasa del día
           </p>
@@ -556,6 +691,8 @@ export default function HomeDashboard() {
             </ul>
           )}
         </div>
+
+        {secondaryKpis.map(renderKpiCard)}
       </div>
 
       {/* Cuerpo: heat + tablas, cada uno en su card */}
