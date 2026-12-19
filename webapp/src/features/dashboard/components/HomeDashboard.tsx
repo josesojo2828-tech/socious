@@ -1,12 +1,14 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   ArrowDownRight,
   ArrowUpRight,
   Calculator,
+  ChartLine,
+  LayoutGrid,
   Loader2,
   RefreshCw,
   Settings2,
@@ -165,15 +167,26 @@ const ACCENT = {
   },
 } as const;
 
-function CardHeader({ title, note }: { title: string; note: string }) {
+function CardHeader({
+  title,
+  note,
+  action,
+}: {
+  title: string;
+  note: string;
+  action?: ReactNode;
+}) {
   return (
-    <div className="px-5 py-3.5 border-b border-[#150f2b]/12 flex items-baseline justify-between">
-      <h2 className="font-semibold text-[15px] tracking-tight text-[#150f2b]">
+    <div className="px-5 py-3.5 border-b border-[#150f2b]/12 flex items-baseline justify-between gap-3">
+      <h2 className="font-semibold text-[15px] tracking-tight text-[#150f2b] dark:text-slate-100">
         {title}
       </h2>
-      <span className="font-mono text-[10px] text-[#150f2b]/65 uppercase tracking-[0.14em]">
-        {note}
-      </span>
+      <div className="flex items-center gap-2.5">
+        <span className="font-mono text-[10px] text-[#150f2b]/65 dark:text-slate-400 uppercase tracking-[0.14em]">
+          {note}
+        </span>
+        {action}
+      </div>
     </div>
   );
 }
@@ -216,6 +229,25 @@ export default function HomeDashboard() {
   const [heat, setHeat] = useState<WeekHeat | null>(null);
   const [studioHeat, setStudioHeat] = useState<StudioWeekHeat | null>(null);
   const [settings, setSettings] = useState<TenantSettings | null>(null);
+  const [salesView, setSalesView] = useState<"grid" | "line">("grid");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("socius-dashboard-sales-view");
+      if (saved === "line" || saved === "grid") setSalesView(saved);
+    } catch {
+      // localStorage can be unavailable in private mode: keep the grid.
+    }
+  }, []);
+
+  const changeSalesView = (next: "grid" | "line") => {
+    setSalesView(next);
+    try {
+      window.localStorage.setItem("socius-dashboard-sales-view", next);
+    } catch {
+      // Ignore storage failures; the view still changes for this session.
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -528,6 +560,13 @@ export default function HomeDashboard() {
 
   const arTop = openItems.slice(0, 5);
   const apTop = apItems.slice(0, 5);
+  const salesCells = studioHeat ? studioHeat.sales : (heat?.cells ?? []);
+  const salesSeries = salesCells.flatMap((row) =>
+    row.filter((value): value is number => value !== null),
+  );
+  const salesWeekLabels = studioHeat
+    ? studioHeat.labels
+    : (heat?.labels ?? []);
 
   const renderKpiCard = (kpi: KpiCard) => {
     const showDelta = kpi.deltaPct !== null && kpi.deltaPct !== undefined;
@@ -663,9 +702,56 @@ export default function HomeDashboard() {
             <CardHeader
               title={studioHeat ? "Ventas y agenda por día" : "Ventas por día"}
               note="últimas 4 semanas"
+              action={
+                <div
+                  className="flex items-center gap-0.5 rounded-lg border border-[#150f2b]/12 p-0.5 dark:border-white/10"
+                  role="group"
+                  aria-label="Cambiar visualización de ventas"
+                >
+                  <button
+                    type="button"
+                    onClick={() => changeSalesView("grid")}
+                    aria-label="Ver en cuadritos"
+                    aria-pressed={salesView === "grid"}
+                    title="Cuadritos"
+                    className={`rounded-md p-1.5 transition-colors ${
+                      salesView === "grid"
+                        ? "bg-[#261a66] text-[#e5e8ef]"
+                        : "text-[#150f2b]/55 hover:bg-[#150f2b]/5 dark:text-slate-400 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => changeSalesView("line")}
+                    aria-label="Ver gráfico lineal"
+                    aria-pressed={salesView === "line"}
+                    title="Gráfico lineal"
+                    className={`rounded-md p-1.5 transition-colors ${
+                      salesView === "line"
+                        ? "bg-[#261a66] text-[#e5e8ef]"
+                        : "text-[#150f2b]/55 hover:bg-[#150f2b]/5 dark:text-slate-400 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    <ChartLine className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              }
             />
             <div className="p-5">
-              {studioHeat ? (
+              {salesView === "line" ? (
+                salesSeries.length > 0 ? (
+                  <SalesLineChart
+                    values={salesSeries}
+                    weekLabels={salesWeekLabels}
+                  />
+                ) : (
+                  <p className="text-sm text-slate-500 py-6 text-center">
+                    Sin datos de ventas.
+                  </p>
+                )
+              ) : studioHeat ? (
                 <DualHeatGrid heat={studioHeat} />
               ) : heat ? (
                 <>
@@ -955,6 +1041,109 @@ export default function HomeDashboard() {
  * only is violet; both are split diagonally, each half carrying its own
  * intensity. Future days keep the dashed placeholder of the sales grid.
  */
+function SalesLineChart({
+  values,
+  weekLabels,
+}: {
+  values: number[];
+  weekLabels: string[];
+}) {
+  const width = 560;
+  const height = 190;
+  const left = 28;
+  const right = 12;
+  const top = 14;
+  const bottom = 26;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+  const max = Math.max(1, ...values);
+  const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
+  const points = values.map((value, index) => ({
+    x: left + index * stepX,
+    y: top + (1 - value / max) * plotH,
+    value,
+  }));
+  const linePath = points
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+    .join(" ");
+  const areaPath = `${linePath} L ${(left + plotW).toFixed(1)} ${(top + plotH).toFixed(1)} L ${left} ${(top + plotH).toFixed(1)} Z`;
+  const gridValues = [max, Math.round(max / 2), 0];
+
+  return (
+    <div className="w-full">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Ventas por día en las últimas 4 semanas"
+        className="h-auto w-full overflow-visible"
+      >
+        <defs>
+          <linearGradient id="sales-line-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#4F46E5" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {gridValues.map((gridValue) => {
+          const y = top + (1 - gridValue / max) * plotH;
+          return (
+            <g key={gridValue}>
+              <line
+                x1={left}
+                x2={width - right}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                className="text-[#150f2b]/10 dark:text-white/10"
+                strokeDasharray="3 4"
+              />
+              <text
+                x={left - 6}
+                y={y + 3}
+                textAnchor="end"
+                className="fill-[#150f2b]/50 font-mono text-[9px] dark:fill-slate-500"
+              >
+                {gridValue}
+              </text>
+            </g>
+          );
+        })}
+
+        <path d={areaPath} fill="url(#sales-line-fill)" />
+        <path
+          d={linePath}
+          fill="none"
+          stroke="#4F46E5"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+
+        {points.map((point, index) => (
+          <circle
+            key={index}
+            cx={point.x}
+            cy={point.y}
+            r={point.value > 0 ? 3 : 2}
+            fill={point.value > 0 ? "#4F46E5" : "transparent"}
+            stroke="#4F46E5"
+            strokeWidth="1.2"
+          >
+            <title>{`${point.value} venta${point.value === 1 ? "" : "s"}`}</title>
+          </circle>
+        ))}
+      </svg>
+      {weekLabels.length > 0 ? (
+        <div className="mt-1 flex items-center justify-between px-7 font-mono text-[10px] uppercase tracking-[0.12em] text-[#150f2b]/50 dark:text-slate-500">
+          {weekLabels.map((label) => (
+            <span key={label}>{label}</span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function DualHeatGrid({ heat }: { heat: StudioWeekHeat }) {
   return (
     <>
