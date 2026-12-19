@@ -18,7 +18,7 @@ import { OrganizationService } from './organization.service';
 import { OrgAdminGuard } from './guards/org-admin.guard';
 import { AdminGuard } from 'src/shared/guards/admin.guard';
 import { FieldPolicy } from "src/modules/permit/field-policy/field-policy.decorator";
-import { CreateOrganizationDto, InviteMemberDto, UpdateMemberColorDto, UpdateMemberRoleDto, PurchaseSeatsDto, UpdateSeatsDto, CreateWorkspaceSubscriptionDto, UpdateWholesalerDto, UpdateMeatProcessingDto } from './dto/organization.dto';
+import { CreateOrganizationDto, CreateStaffDto, InviteMemberDto, UpdateMemberColorDto, UpdateMemberRoleDto, PurchaseSeatsDto, UpdateSeatsDto, CreateWorkspaceSubscriptionDto, UpdateWholesalerDto, UpdateMeatProcessingDto } from './dto/organization.dto';
 
 @Controller('api/organizations')
 @UseGuards(SessionAuthGuard)
@@ -115,6 +115,16 @@ export class OrganizationController {
     @Req() req: RequestWithUser,
   ) {
     return this.organizationService.getPersonalClinicStats(orgId, req.user.id);
+  }
+
+  @Post(':id/members')
+  @UseGuards(OrgAdminGuard)
+  async createStaff(
+    @Param('id') orgId: string,
+    @Body() dto: CreateStaffDto,
+    @Req() req: RequestWithUser,
+  ) {
+    return this.organizationService.createStaff(orgId, dto, req.user.id);
   }
 
   @Post(':id/members/invite')

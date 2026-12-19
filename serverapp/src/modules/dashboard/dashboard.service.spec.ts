@@ -69,6 +69,7 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "Cobros / Pagos",
       "Inventario",
       "Reportes",
+      "Personal",
     ]);
     expect(sections[0].items.map((item) => item.link)).toEqual([
       "/dashboard",
@@ -80,6 +81,7 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "/dashboard/cobros-pagos",
       "/dashboard/inventario",
       "/dashboard/reportes",
+      "/dashboard/organization",
     ]);
   });
 

@@ -1,4 +1,5 @@
 import {
+  IsEmail,
   IsString,
   IsOptional,
   IsInt,
@@ -7,9 +8,16 @@ import {
   Matches,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 
 export enum OrganizationRoleDto {
+  OWNER = 'OWNER',
+  ADMIN = 'ADMIN',
+  MANAGER = 'MANAGER',
+  CASHIER = 'CASHIER',
+  SELLER = 'SELLER',
+  WAREHOUSE = 'WAREHOUSE',
   CLINIC_ADMIN = 'CLINIC_ADMIN',
   CLINIC_MANAGER = 'CLINIC_MANAGER',
   NUTRITIONIST = 'NUTRITIONIST',
@@ -65,6 +73,27 @@ export class InviteMemberDto {
   @IsOptional()
   @IsString()
   colorHex?: string;
+}
+
+export class CreateStaffDto {
+  @IsString({ message: "El nombre es obligatorio." })
+  @MaxLength(80)
+  firstName: string;
+
+  @IsString({ message: "El apellido es obligatorio." })
+  @MaxLength(80)
+  lastName: string;
+
+  @IsEmail({}, { message: "El correo no es válido." })
+  email: string;
+
+  @IsString()
+  @MinLength(8, { message: "La contraseña debe tener al menos 8 caracteres." })
+  @MaxLength(100)
+  password: string;
+
+  @IsEnum(OrganizationRoleDto)
+  role: OrganizationRoleDto;
 }
 
 /**

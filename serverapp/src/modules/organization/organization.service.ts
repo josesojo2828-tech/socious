@@ -1,13 +1,18 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from 'nestjs-prisma';
 import { Prisma } from '@prisma/client';
-import { CreateOrganizationDto, InviteMemberDto, OrganizationRoleDto } from './dto/organization.dto';
+import * as bcrypt from 'bcrypt';
+import { CreateOrganizationDto, CreateStaffDto, InviteMemberDto, OrganizationRoleDto } from './dto/organization.dto';
 import { UpdateOrganizationIdentityDto } from './dto/organization-identity.dto';
 import { MailService } from '../mail/mail.service';
 import NotificationRepository from '../notification/repository/notification.repository';
 import { NotificationType } from 'src/shared/types/schema.types';
 import { Logger } from "@nestjs/common";
 import { readPlanCapacity } from "src/shared/utils/plan-capacity";
+import {
+  CREATABLE_STAFF_ROLES,
+  permissionsForRole,
+} from "src/shared/constants/organization-permissions";
 const logger = new Logger("organization.service");
 
 
@@ -349,6 +354,7 @@ export class OrganizationService {
           ...m.organization,
           userRole: m.role,
           userColorHex: m.colorHex,
+          permissions: permissionsForRole(m.role),
           subscriptionStatus,
           subscriptionEndDate,
           plan,
@@ -517,6 +523,108 @@ export class OrganizationService {
       myClients,
       mySales,
     };
+  }
+
+  async createStaff(
+    orgId: string,
+    dto: CreateStaffDto,
+    requesterUserId: string,
+  ) {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: orgId },
+      include: { members: true },
+    });
+    if (!org) throw new NotFoundException('Organización no encontrada');
+
+    const activeCount = org.members.filter(
+      (m) => m.status === 'ACTIVE' || m.status === 'INVITED',
+    ).length;
+    if (activeCount >= org.maxSeats) {
+      throw new BadRequestException(
+        `Has alcanzado el límite máximo de ${org.maxSeats} miembros para esta organización.`,
+      );
+    }
+
+    const role = dto.role as string;
+    if (!(CREATABLE_STAFF_ROLES as readonly string[]).includes(role)) {
+      throw new BadRequestException(
+        'Rol no válido para crear personal. Elegí Administrador, Gerente, Cajero, Vendedor o Depósito.',
+      );
+    }
+
+    const email = dto.email.trim().toLowerCase();
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new BadRequestException(
+        'Ya existe una cuenta con ese correo. Usá "Invitar colaborador" para agregarla a la organización.',
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const baseUsername =
+      email.split('@')[0].replace(/[^a-z0-9]/gi, '').toLowerCase() || 'staff';
+    let username = baseUsername;
+    let attempt = 1;
+    while (
+      await this.prisma.user.findUnique({
+        where: { username },
+        select: { id: true },
+      })
+    ) {
+      attempt += 1;
+      username = `${baseUsername}${attempt}`;
+    }
+
+    const usedColors = new Set(org.members.map((m) => m.colorHex));
+    const nextColor =
+      DEFAULT_NUTRITIONIST_COLORS.find((color) => !usedColors.has(color)) ||
+      DEFAULT_NUTRITIONIST_COLORS[0];
+
+    const member = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          firstName: dto.firstName.trim(),
+          lastName: dto.lastName.trim(),
+          fullName: `${dto.firstName.trim()} ${dto.lastName.trim()}`,
+          email,
+          username,
+          password: passwordHash,
+          status: 'ACTIVE',
+          permitId: 'USER',
+          emailVerifiedAt: new Date(),
+          termsAcceptedAt: new Date(),
+          termsVersion: 'STAFF_CREATED',
+          mustChangePassword: true,
+          wallet: { create: { balance: 0 } },
+        },
+      });
+
+      return tx.organizationMember.create({
+        data: {
+          organizationId: orgId,
+          userId: user.id,
+          role: role as any,
+          colorHex: nextColor,
+          status: 'ACTIVE',
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              avatarUrl: true,
+            },
+          },
+        },
+      });
+    });
+
+    logger.log(
+      `Staff created: user ${member.userId} (${role}) in org ${orgId} by ${requesterUserId}`,
+    );
+    return member;
   }
 
   async inviteMember(orgId: string, dto: InviteMemberDto, requesterUserId: string) {
@@ -819,10 +927,14 @@ export class OrganizationService {
       throw new NotFoundException('Miembro no encontrado en esta organización');
     }
 
-    // Prevent demoting the last CLINIC_ADMIN
-    if (member.role === 'CLINIC_ADMIN' && role !== 'CLINIC_ADMIN') {
+    // Prevent demoting the last organization admin (legacy + ERP roles).
+    if (['CLINIC_ADMIN', 'OWNER', 'ADMIN'].includes(member.role) && !['CLINIC_ADMIN', 'OWNER', 'ADMIN'].includes(role)) {
       const adminCount = await this.prisma.organizationMember.count({
-        where: { organizationId: orgId, role: 'CLINIC_ADMIN', status: 'ACTIVE' },
+        where: {
+          organizationId: orgId,
+          role: { in: ['CLINIC_ADMIN', 'OWNER', 'ADMIN'] },
+          status: 'ACTIVE',
+        },
       });
       if (adminCount <= 1) {
         throw new BadRequestException('No puedes degradar al único administrador de la clínica.');
@@ -857,7 +969,11 @@ export class OrganizationService {
 
     if (member.userId === requesterUserId) {
       const adminCount = await this.prisma.organizationMember.count({
-        where: { organizationId: orgId, role: 'CLINIC_ADMIN', status: 'ACTIVE' },
+        where: {
+          organizationId: orgId,
+          role: { in: ['CLINIC_ADMIN', 'OWNER', 'ADMIN'] },
+          status: 'ACTIVE',
+        },
       });
       if (adminCount <= 1) {
         throw new BadRequestException('No puedes darte de baja siendo el único administrador de la clínica.');
