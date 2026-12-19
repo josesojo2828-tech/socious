@@ -69,6 +69,7 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "Cobros / Pagos",
       "Inventario",
       "Reportes",
+      "Pedidos / Web",
       "Personal",
     ]);
     expect(sections[0].items.map((item) => item.link)).toEqual([
@@ -81,6 +82,7 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "/dashboard/cobros-pagos",
       "/dashboard/inventario",
       "/dashboard/reportes",
+      "/dashboard/pedidos",
       "/dashboard/organization",
     ]);
   });
@@ -126,9 +128,9 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       }),
     );
 
+    expect(links).toContain("/dashboard/pedidos");
     for (const hidden of [
       "/dashboard/tienda",
-      "/dashboard/pedidos",
       "/dashboard/caja",
       "/dashboard/cuentas-por-cobrar",
       "/dashboard/cuentas-por-pagar",
@@ -143,6 +145,20 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     ]) {
       expect(links).not.toContain(hidden);
     }
+  });
+
+  it("hides Pedidos / Web on plans without the storefront modules", async () => {
+    const links = linksOf(
+      await makeService([
+        { key: "ORDERS", name: "Pedidos", icon: null },
+      ]).getSidebarSections({
+        id: "u1",
+        permits: BASE_PERMITS,
+        modules: ["ORDERS"],
+        organizationId: "org-1",
+      }),
+    );
+    expect(links).not.toContain("/dashboard/pedidos");
   });
 
   it("keeps the fixed global-role sections regardless of modules", async () => {

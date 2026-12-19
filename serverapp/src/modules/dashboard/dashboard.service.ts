@@ -167,6 +167,15 @@ export class DashboardService {
             icon: "bar-chart",
             link: "/dashboard/reportes",
           },
+          ...(modules.includes("CATALOG_ONLINE") && modules.includes("ORDERS")
+            ? [
+                {
+                  title: "Pedidos / Web",
+                  icon: "shopping-bag",
+                  link: "/dashboard/pedidos",
+                },
+              ]
+            : []),
           {
             title: "Personal",
             icon: "users",
