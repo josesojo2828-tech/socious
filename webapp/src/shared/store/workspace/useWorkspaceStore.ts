@@ -18,6 +18,8 @@ export interface WorkspaceItem {
   /** Tenant brand palette (my-workspaces); null/absent means no branding. */
   brandPrimary?: string | null;
   brandAccent?: string | null;
+  /** Coarse role permissions resolved by the backend for this workspace. */
+  permissions?: string[];
   maxSeats?: number;
   requiresSubscription?: boolean;
   subscriptionStatus?: 'ACTIVE' | 'TRIAL' | 'GRACE_PERIOD' | 'NONE';
@@ -78,6 +80,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           logoUrl?: string;
           brandPrimary?: string | null;
           brandAccent?: string | null;
+          permissions?: string[];
           maxSeats?: number;
           requiresSubscription?: boolean;
           subscriptionStatus?: WorkspaceItem['subscriptionStatus'];
@@ -94,6 +97,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           logoUrl: org.logoUrl,
           brandPrimary: org.brandPrimary ?? null,
           brandAccent: org.brandAccent ?? null,
+          permissions: org.permissions ?? [],
           maxSeats: org.maxSeats,
           requiresSubscription: org.requiresSubscription || false,
           subscriptionStatus: org.subscriptionStatus || 'NONE',

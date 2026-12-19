@@ -15,6 +15,7 @@ import { useAuthStore } from "@/shared/store/auth/useAuthStore";
 import { useSidebarStore } from "@/shared/store/ui/useSidebarStore";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { useWorkspaceRole } from "@/shared/hooks/useWorkspaceRole";
+import { permissionForPath } from "@/shared/lib/workspace-permissions";
 import { clsx } from "clsx";
 import { useTranslation } from "@/context/i18n.context";
 import { InternalLink } from "@/shared/components/atoms/InternalLink";
@@ -247,6 +248,14 @@ export const Sidebar = ({ sidebar: customSidebar }: SidebarProps = {}) => {
             link.includes("tab=organization")) &&
           (activeWorkspace?.type === "PERSONAL" ||
             (activeWorkspace?.maxSeats != null && activeWorkspace.maxSeats <= 1))
+        ) {
+          return false;
+        }
+        const neededPermission = permissionForPath(link);
+        if (
+          neededPermission &&
+          activeWorkspace?.permissions?.length &&
+          !activeWorkspace.permissions.includes(neededPermission)
         ) {
           return false;
         }

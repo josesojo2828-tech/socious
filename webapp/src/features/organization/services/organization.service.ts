@@ -3,8 +3,9 @@ import { apiClient } from '@/shared/api/api.client';
 export interface ClinicMember {
   id: string;
   userId: string;
-  role: 'CLINIC_ADMIN' | 'NUTRITIONIST' | 'CLINIC_MANAGER' | 'RECEPTIONIST';
+  role: string;
   colorHex: string;
+  status?: string;
   user: {
     id: string;
     firstName: string;

@@ -15,6 +15,7 @@ import { InternalLink } from "@/shared/components/atoms/InternalLink";
 import { FeedbackDrawer } from "@/shared/components/organisms/ui/Sidebar/FeedbackDrawer";
 import { ComponentStackBoundary } from "@/shared/components/providers/ComponentStackBoundary";
 import { TenantTheme } from "@/shared/components/TenantTheme";
+import { canAccessPath } from "@/shared/lib/workspace-permissions";
 
 const isTokenExpired = (token: string): boolean => {
     try {
@@ -120,6 +121,18 @@ export default function DashboardLayout({
             router.replace('/dashboard/subscription');
         }
     }, [hasLoaded, hasOrganization, isAuthorized, hasActiveSubscription, isPatient, isSuperAdminOrAdmin, pathname, router]);
+
+    // Role-based access: staff roles only reach the sections their permissions
+    // allow. Legacy workspaces without a permission list stay unrestricted.
+    useEffect(() => {
+        if (!isAuthorized || !hasLoaded || !pathname) return;
+        if (
+            activeWorkspace?.type === 'ORGANIZATION' &&
+            !canAccessPath(activeWorkspace.permissions, pathname)
+        ) {
+            router.replace('/dashboard');
+        }
+    }, [activeWorkspace, hasLoaded, isAuthorized, pathname, router]);
 
     // The api client only attaches X-Workspace-Id once the store resolved the
     // organization; without it every mutating dashboard call answers 403

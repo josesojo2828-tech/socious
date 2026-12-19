@@ -9,6 +9,28 @@ import Link from 'next/link';
 import { organizationService } from '../services/organization.service';
 import { SeatExpansionModal } from '../components/SeatExpansionModal';
 import { apiClient } from '@/shared/api/api.client';
+import { useToastStore } from '@/shared/store/ui/useToastStore';
+
+const ROLE_LABELS: Record<string, string> = {
+  OWNER: 'Dueño',
+  ADMIN: 'Administrador',
+  MANAGER: 'Gerente',
+  CASHIER: 'Cajero',
+  SELLER: 'Vendedor',
+  WAREHOUSE: 'Depósito',
+  CLINIC_ADMIN: 'Administrador',
+  CLINIC_MANAGER: 'Gerente',
+  NUTRITIONIST: 'Colaborador',
+  RECEPTIONIST: 'Recepción',
+};
+
+const STAFF_ROLES = [
+  { value: 'SELLER', label: 'Vendedor', hint: 'POS, ventas y clientes' },
+  { value: 'CASHIER', label: 'Cajero', hint: 'POS, ventas, clientes y cobros' },
+  { value: 'WAREHOUSE', label: 'Depósito', hint: 'Compras, proveedores e inventario' },
+  { value: 'MANAGER', label: 'Gerente', hint: 'Operación completa y reportes' },
+  { value: 'ADMIN', label: 'Administrador', hint: 'Acceso completo, configuración y equipo' },
+] as const;
 
 interface Member {
   id: string;
@@ -36,13 +58,24 @@ interface ClinicDetails {
 
 export const ClinicManagementPage: React.FC = () => {
   const { user } = useAuthStore();
+  const { addToast } = useToastStore();
   const { fetchWorkspaces } = useWorkspaceStore();
   const { activeWorkspace, targetOrgWorkspace, isGlobalAdmin } = useWorkspaceRole();
   const [clinic, setClinic] = useState<ClinicDetails | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState('NUTRITIONIST');
+  const [inviteRole, setInviteRole] = useState('SELLER');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [isCreateStaffOpen, setIsCreateStaffOpen] = useState(false);
+  const [staffForm, setStaffForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    role: 'SELLER',
+  });
+  const [staffError, setStaffError] = useState<string | null>(null);
+  const [staffSaving, setStaffSaving] = useState(false);
   const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'calendar' | 'members'>('members');
@@ -106,6 +139,50 @@ export const ClinicManagementPage: React.FC = () => {
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
       setInviteError(e?.response?.data?.message || 'Error al invitar al profesional');
+    }
+  };
+
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clinic) return;
+    setStaffError(null);
+    if (staffForm.password.length < 8) {
+      setStaffError('La contraseña temporal debe tener al menos 8 caracteres.');
+      return;
+    }
+    setStaffSaving(true);
+    try {
+      await apiClient.post(`/api/organizations/${clinic.id}/members`, {
+        firstName: staffForm.firstName,
+        lastName: staffForm.lastName,
+        email: staffForm.email,
+        password: staffForm.password,
+        role: staffForm.role,
+      });
+      addToast({
+        type: 'success',
+        title: 'Personal',
+        message: `${staffForm.firstName} ${staffForm.lastName} fue creado. Debe cambiar su contraseña al entrar.`,
+      });
+      setStaffForm({
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        role: 'SELLER',
+      });
+      setIsCreateStaffOpen(false);
+      fetchClinicDetails();
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = e?.response?.data?.message;
+      setStaffError(
+        Array.isArray(msg)
+          ? msg.join(' ')
+          : msg || 'Error al crear el personal',
+      );
+    } finally {
+      setStaffSaving(false);
     }
   };
 
@@ -234,14 +311,27 @@ export const ClinicManagementPage: React.FC = () => {
               </p>
             </div>
 
-            <button
-              onClick={() => setIsInviteModalOpen(true)}
-              disabled={activeSeats >= maxSeats}
-              className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2"
-            >
-              <UserPlus className="w-4 h-4" />
-              Invitar Colaborador ({activeSeats}/{maxSeats})
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => {
+                  setStaffError(null);
+                  setIsCreateStaffOpen(true);
+                }}
+                disabled={activeSeats >= maxSeats}
+                className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2"
+              >
+                <UserPlus className="w-4 h-4" />
+                Crear personal
+              </button>
+              <button
+                onClick={() => setIsInviteModalOpen(true)}
+                disabled={activeSeats >= maxSeats}
+                className="px-4 py-2.5 rounded-2xl border border-indigo-200 bg-white hover:bg-indigo-50 disabled:opacity-50 text-indigo-700 text-xs font-bold transition-all flex items-center gap-2"
+              >
+                <UserPlus className="w-4 h-4" />
+                Invitar existente ({activeSeats}/{maxSeats})
+              </button>
+            </div>
           </div>
 
           {/* Members Table */}
@@ -279,11 +369,11 @@ export const ClinicManagementPage: React.FC = () => {
 
                       <td className="px-6 py-4">
                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                          m.role === 'CLINIC_ADMIN'
+                          ['CLINIC_ADMIN', 'OWNER', 'ADMIN'].includes(m.role)
                             ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}>
-                          {m.role === 'CLINIC_ADMIN' ? 'Administrador' : 'Colaborador'}
+                          {ROLE_LABELS[m.role] ?? m.role}
                         </span>
                       </td>
 
@@ -335,6 +425,117 @@ export const ClinicManagementPage: React.FC = () => {
         </div>
       )}
 
+      {/* Create staff modal */}
+      {isCreateStaffOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-2xl bg-base-100 text-base-content rounded-3xl border border-base-300 shadow-2xl p-6 sm:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
+            <h3 className="text-lg font-extrabold text-base-content">
+              Crear personal
+            </h3>
+            <p className="text-xs text-base-content/70 leading-relaxed">
+              Se crea una cuenta para el empleado con una contraseña temporal.
+              Al iniciar sesión deberá cambiarla.
+            </p>
+
+            {staffError && (
+              <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 text-xs font-semibold">
+                {staffError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateStaff} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-bold text-base-content">
+                  Nombre
+                  <input
+                    required
+                    value={staffForm.firstName}
+                    onChange={(e) =>
+                      setStaffForm((f) => ({ ...f, firstName: e.target.value }))
+                    }
+                    className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-bold text-base-content">
+                  Apellido
+                  <input
+                    required
+                    value={staffForm.lastName}
+                    onChange={(e) =>
+                      setStaffForm((f) => ({ ...f, lastName: e.target.value }))
+                    }
+                    className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-bold text-base-content">
+                  Correo electrónico
+                  <input
+                    required
+                    type="email"
+                    value={staffForm.email}
+                    onChange={(e) =>
+                      setStaffForm((f) => ({ ...f, email: e.target.value }))
+                    }
+                    className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                  />
+                </label>
+                <label className="block text-xs font-bold text-base-content">
+                  Contraseña temporal
+                  <input
+                    required
+                    type="text"
+                    minLength={8}
+                    value={staffForm.password}
+                    onChange={(e) =>
+                      setStaffForm((f) => ({ ...f, password: e.target.value }))
+                    }
+                    placeholder="Mínimo 8 caracteres"
+                    className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                  />
+                </label>
+              </div>
+
+              <label className="block text-xs font-bold text-base-content">
+                Rol y permisos
+                <select
+                  value={staffForm.role}
+                  onChange={(e) =>
+                    setStaffForm((f) => ({ ...f, role: e.target.value }))
+                  }
+                  className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none font-medium"
+                >
+                  {STAFF_ROLES.map((role) => (
+                    <option key={role.value} value={role.value}>
+                      {role.label} — {role.hint}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateStaffOpen(false)}
+                  className="px-4 py-2.5 rounded-2xl text-xs font-bold text-base-content/70 hover:bg-base-200 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={staffSaving}
+                  className="px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-content text-xs font-bold shadow-lg transition-all"
+                >
+                  {staffSaving ? 'Creando…' : 'Crear personal'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Invite Modal */}
       {isInviteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
@@ -376,9 +577,12 @@ export const ClinicManagementPage: React.FC = () => {
                   onChange={(e) => setInviteRole(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-2xl border border-base-300 bg-base-200 focus:bg-base-100 text-xs text-base-content focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none font-medium"
                 >
-                  <option value="NUTRITIONIST">Colaborador / Operador</option>
-                  <option value="CLINIC_ADMIN">Administrador</option>
-                  <option value="RECEPTIONIST">Cajero / Atención</option>
+                  {STAFF_ROLES.map((role) => (
+                    <option key={role.value} value={role.value}>
+                      {role.label} — {role.hint}
+                    </option>
+                  ))}
+                  <option value="CLINIC_ADMIN">Administrador (legacy)</option>
                 </select>
               </div>
 
