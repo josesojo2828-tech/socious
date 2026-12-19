@@ -658,7 +658,7 @@ export default function HomeDashboard() {
 
       {/* Cuerpo: heat + tablas, cada uno en su card */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <section className="xl:col-span-7">
+        <section className="xl:col-span-7 space-y-6">
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-[#150f2b]/12 dark:border-white/10 shadow-[0_1px_2px_rgba(27,29,33,0.05)] overflow-hidden">
             <CardHeader
               title={studioHeat ? "Ventas y agenda por día" : "Ventas por día"}
