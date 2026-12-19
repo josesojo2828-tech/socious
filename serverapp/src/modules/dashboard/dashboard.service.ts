@@ -176,11 +176,6 @@ export class DashboardService {
                 },
               ]
             : []),
-          {
-            title: "Personal",
-            icon: "users",
-            link: "/dashboard/organization",
-          },
         );
       }
 
