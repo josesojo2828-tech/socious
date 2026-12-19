@@ -1,14 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Filter,
   Loader2,
+  Lock,
   PackageCheck,
   Route,
   Search,
+  Store,
   Truck,
 } from "lucide-react";
+import { StorefrontMetricsPage } from "@/features/storefront/components/StorefrontMetricsPage";
+import { getTenantSettings } from "@/features/settings/services/settings.service";
 import { apiClient } from "@/shared/api/api.client";
 import { useToastStore } from "@/shared/store/ui/useToastStore";
 import { SectionRow } from "@/shared/components/molecules/SectionCard";
@@ -68,7 +73,7 @@ const INLINE_INPUT =
   "rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
 
 /** Orders inbox (S9): filter what to ship, move the state machine, dispatch. */
-export default function OrdersPage() {
+export function OrdersInbox({ embedded = false }: { embedded?: boolean } = {}) {
   const { addToast } = useToastStore();
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
 
@@ -242,27 +247,29 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="px-4 py-6 space-y-6">
-      <PageHeader
-        eyebrow={
-          <>
-            <span className="truncate max-w-[180px]">
-              {activeWorkspace?.name ?? "Socius ERP"}
-            </span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span>Pedidos</span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span className="truncate">
-              {statusFilter
-                ? ORDER_STATUS_LABELS[statusFilter as OrderStatus] ?? "Todos"
-                : "Todos"}
-            </span>
-          </>
-        }
-        title="Bandeja de pedidos"
-        meta={<>{total} en total</>}
-        description="Confirmá, coordiná y despachá desde acá."
-      />
+    <div className={embedded ? "space-y-6" : "px-4 py-6 space-y-6"}>
+      {!embedded ? (
+        <PageHeader
+          eyebrow={
+            <>
+              <span className="truncate max-w-[180px]">
+                {activeWorkspace?.name ?? "Socius ERP"}
+              </span>
+              <span className={BRASS_DOT} aria-hidden />
+              <span>Pedidos</span>
+              <span className={BRASS_DOT} aria-hidden />
+              <span className="truncate">
+                {statusFilter
+                  ? ORDER_STATUS_LABELS[statusFilter as OrderStatus] ?? "Todos"
+                  : "Todos"}
+              </span>
+            </>
+          }
+          title="Bandeja de pedidos"
+          meta={<>{total} en total</>}
+          description="Confirmá, coordiná y despachá desde acá."
+        />
+      ) : null}
 
       <div className="rounded-md border border-base-300 bg-base-100 p-3">
         <QueryStatsRow
@@ -643,6 +650,134 @@ export default function OrdersPage() {
           Seleccioná un pedido para confirmarlo, convertirlo en venta o
           despacharlo.
         </p>
+      )}
+    </div>
+  );
+}
+
+type WebTab = "pedidos" | "analitica";
+
+/**
+ * Pedidos / Web: la bandeja de pedidos y la analítica de la tienda pública
+ * viven juntas. El módulo web solo existe en planes con CATALOG_ONLINE y
+ * ORDERS (Avanzado / Negocio); en el resto se muestra el bloqueo de plan.
+ */
+export default function PedidosWebPage() {
+  const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
+  const [tab, setTab] = useState<WebTab>("pedidos");
+  const [planModules, setPlanModules] = useState<string[] | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    void getTenantSettings()
+      .then((settings) => {
+        if (alive) setPlanModules(settings.planModules ?? []);
+      })
+      .catch(() => {
+        if (alive) setPlanModules([]);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [activeWorkspace?.id]);
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      </div>
+    );
+  }
+
+  const hasWeb =
+    (planModules ?? []).includes("CATALOG_ONLINE") &&
+    (planModules ?? []).includes("ORDERS");
+
+  if (!hasWeb) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <div className={`rounded-2xl p-8 text-center ${CARD}`}>
+          <Lock className="mx-auto h-8 w-8 text-[#ef5f18]" />
+          <h1 className="mt-4 text-lg font-semibold text-[#0f0a26] dark:text-slate-100">
+            Pedidos / Web está disponible en planes con tienda online
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
+            Necesitás el módulo de catálogo online y pedidos (plan Avanzado o
+            Negocio) para ver la bandeja y la analítica de tu página pública.
+          </p>
+          <Link
+            href="/dashboard/subscription"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#261a66] px-4 py-2.5 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f]"
+          >
+            Ver planes
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-4 py-6 space-y-6">
+      <PageHeader
+        eyebrow={
+          <>
+            <span className="truncate max-w-[180px]">
+              {activeWorkspace?.name ?? "Socius ERP"}
+            </span>
+            <span className={BRASS_DOT} aria-hidden />
+            <span>Pedidos / Web</span>
+          </>
+        }
+        title="Pedidos / Web"
+        description="Pedidos que entran por tu página pública y su analítica."
+        actions={
+          activeWorkspace?.slug ? (
+            <Link
+              href={`/${activeWorkspace.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#261a66]/15 px-3 py-2 text-xs font-semibold text-[#261a66] transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
+            >
+              <Store className="h-4 w-4" /> Ver tienda
+            </Link>
+          ) : undefined
+        }
+      />
+
+      <div className="flex items-center gap-2 border-b border-base-300 pb-2">
+        <button
+          type="button"
+          onClick={() => setTab("pedidos")}
+          className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+            tab === "pedidos"
+              ? "bg-[#261a66] text-[#e5e8ef]"
+              : "text-slate-500 hover:bg-[#261a66]/5 dark:text-slate-400 dark:hover:bg-white/5"
+          }`}
+        >
+          Pedidos web
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("analitica")}
+          className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+            tab === "analitica"
+              ? "bg-[#261a66] text-[#e5e8ef]"
+              : "text-slate-500 hover:bg-[#261a66]/5 dark:text-slate-400 dark:hover:bg-white/5"
+          }`}
+        >
+          Analítica web
+        </button>
+      </div>
+
+      {tab === "pedidos" ? (
+        <OrdersInbox embedded />
+      ) : (
+        <StorefrontMetricsPage embedded />
       )}
     </div>
   );

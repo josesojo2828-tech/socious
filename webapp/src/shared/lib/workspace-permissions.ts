@@ -17,6 +17,8 @@ const PATH_PERMISSIONS: { prefix: string; permission: string }[] = [
   { prefix: "/dashboard/productos", permission: "inventory.manage" },
   { prefix: "/dashboard/materiales", permission: "inventory.manage" },
   { prefix: "/dashboard/reportes", permission: "reports.view" },
+  { prefix: "/dashboard/pedidos", permission: "sales.view" },
+  { prefix: "/dashboard/tienda", permission: "sales.view" },
   { prefix: "/dashboard/organization", permission: "team.manage" },
   { prefix: "/dashboard/configuracion", permission: "settings.manage" },
   { prefix: "/dashboard/identidad", permission: "settings.manage" },

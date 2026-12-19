@@ -57,7 +57,9 @@ function Kpi({
   return <KpiCard icon={icon} label={label} value={value} hint={note} />;
 }
 
-export function StorefrontMetricsPage() {
+export function StorefrontMetricsPage({
+  embedded = false,
+}: { embedded?: boolean } = {}) {
   const { addToast } = useToastStore();
   const workspaceName = useWorkspaceStore((s) => s.activeWorkspace?.name);
   const slug = useWorkspaceStore((s) => s.activeWorkspace?.slug);
@@ -111,37 +113,45 @@ export function StorefrontMetricsPage() {
     : [];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className={EYEBROW}>
-            <span className="truncate max-w-[180px]">
-              {workspaceName ?? "Socius"}
-            </span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span>Tienda online</span>
-            <span className={BRASS_DOT} aria-hidden />
-            <span className="font-mono">pedidos</span>
+    <div
+      className={
+        embedded
+          ? "space-y-6"
+          : "mx-auto max-w-5xl space-y-6 px-4 py-6"
+      }
+    >
+      {!embedded ? (
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className={EYEBROW}>
+              <span className="truncate max-w-[180px]">
+                {workspaceName ?? "Socius"}
+              </span>
+              <span className={BRASS_DOT} aria-hidden />
+              <span>Tienda online</span>
+              <span className={BRASS_DOT} aria-hidden />
+              <span className="font-mono">pedidos</span>
+            </div>
+            <h1 className={PAGE_TITLE}>Métricas de la tienda</h1>
+            <p className="mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
+              Pedidos que entraron por tu página pública. No incluye los pedidos
+              cargados a mano desde el panel.
+            </p>
           </div>
-          <h1 className={PAGE_TITLE}>Métricas de la tienda</h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-            Pedidos que entraron por tu página pública. No incluye los pedidos
-            cargados a mano desde el panel.
-          </p>
-        </div>
 
-        {slug ? (
-          <Link
-            href={`/${slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#261a66] px-4 py-2.5 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f]"
-          >
-            <Store className="h-4 w-4" /> Ver tienda
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        ) : null}
-      </header>
+          {slug ? (
+            <Link
+              href={`/${slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#261a66] px-4 py-2.5 text-sm font-semibold text-[#e5e8ef] transition-colors hover:bg-[#33237f]"
+            >
+              <Store className="h-4 w-4" /> Ver tienda
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
+        </header>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {PRESETS.map((days) => (
