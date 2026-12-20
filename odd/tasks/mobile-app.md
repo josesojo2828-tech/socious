@@ -14,13 +14,13 @@ Branch: `feat/mobile-app` · Delivery: `work-unit-commits` (~400 líneas por uni
 - **S7** — Dashboard: resumen del día usando `/api/sales/report`, `/api/cash/daily` y `/api/dashboard/tabs` (navegación por rol).
 - **S8** — Compras: listar, ver detalle y recibir mercancía (`/api/purchases`, `POST /:id/receive`).
 - **S9** — Punto de venta: carrito, totales con tasas del día (`/api/exchange/rates/latest`) y registro de la venta (`POST /api/sales`). Sin pasarela de pago en línea: los cobros se registran con los métodos del negocio.
-- **S10** — La app no muestra módulos que el rol no puede usar (`/api/dashboard/tabs`).
+- **S10** — La app no muestra módulos que el rol no puede usar. La barra inferior y las entradas de "Más" se filtran por los permisos del rol que el backend resuelve en `GET /api/organizations/my-workspaces` (`permissions`, mismo mapa que usa el webapp); un workspace sin lista de permisos (legacy) queda sin restricción.
 
 ## Tasks
 
 - T1 ✅ → S1, S2, S3 · inline · proyecto Flutter `mobile/` + core (config por `--dart-define`, `flutter_secure_storage`, Dio con refresh single-flight, tema) + router con guard.
 - T2 ✅ → S2, S3 · inline · login (validación pura testeada), splash que valida la sesión guardada, selector de workspace en `Más`.
-- T3 🟡 → S1, S10 · shell con 5 tabs; los tabs por rol (`/api/dashboard/tabs`) quedan pendientes.
+- T3 ✅ → S1, S10 · inline · shell con 5 tabs; la barra inferior y las entradas de "Más" se filtran por los permisos del rol del workspace (`shell_tabs.dart`, `home_shell.dart`, `more_page.dart`) + tests (31/31).
 - T4 ✅ → S7 · inline · dashboard con saludo, workspace activo y tasas reales (`/api/exchange/rates/latest`).
 - T5 ✅ → S5 · listado, búsqueda por nombre/SKU/código, escáner de cámara, ficha, alta y edición de producto (con categoría e IVA) y alta de categorías.
 - T6 ✅ → S4 · clientes: listado con saldo, búsqueda, alta y edición.
@@ -48,3 +48,5 @@ Branch: `feat/mobile-app` · Delivery: `work-unit-commits` (~400 líneas por uni
 - **L5** — `"sigue broo, monta todoo entra en modo loop no pares hasta que acabes"` → se completaron T5-T10: categorías, alta/edición de producto, clientes, proveedores, POS, compras con recepción y configuración. `flutter analyze` sin issues, `flutter test` 21/21.
 - **L6** — `"asegurate de que todo este en main, y crea un archivo no se, constant para yo colocar ahi el dns o lo que sea, ip puerto algo."` → `api_host.dart` es el único archivo a editar (host, port, useHttps); `--dart-define=API_BASE_URL` sigue mandando en builds. Todo commiteado en `main`.
 - Pendiente: tabs por rol (T3b), que requiere mapear `getTabs()` a la barra inferior.
+
+- **L7** (2026-12-20): **T3 cerrada — tabs por rol.** `Workspace.fromJson` lee `permissions` de `my-workspaces` (el backend ya los resuelve por rol en `organization-permissions.ts`; es la misma fuente que usa el webapp en `workspace-permissions.ts`). `visibleShellTabs` arma la barra inferior: Inicio y Más siempre; Inventario (`inventory.manage`), Ventas/POS (`pos.use`), Compras (`purchases.manage`) según permiso. En "Más", Clientes (`clients.manage`), Proveedores (`suppliers.manage`) y Configuración (`settings.manage`). Sin lista de permisos (legacy) se muestran todos. Decisión: no se usó `/api/dashboard/tabs` porque devuelve los tabs del portal web (overview, analytics, reports…), no los módulos de la app; el carrusel de permisos de `my-workspaces` es el contrato vigente. Evidencia: `flutter analyze` sin issues, `flutter test` 31/31. Archivos: `mobile/lib/src/features/shell/shell_tabs.dart`, `home_shell.dart`, `more_page.dart`, `mobile/lib/src/features/auth/data/session_models.dart`, `mobile/test/shell_tabs_test.dart`, `mobile/test/session_models_test.dart`.

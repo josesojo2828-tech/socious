@@ -65,6 +65,7 @@ class Workspace {
     this.slug,
     this.role,
     this.subscriptionStatus,
+    this.permissions = const [],
   });
 
   final String id;
@@ -73,13 +74,23 @@ class Workspace {
   final String? role;
   final String? subscriptionStatus;
 
+  /// Coarse role permissions resolved by the backend for this workspace.
+  /// Empty means a legacy workspace: the app keeps its unrestricted behavior.
+  final List<String> permissions;
+
   factory Workspace.fromJson(Map<String, dynamic> json) => Workspace(
         id: '${json['id']}',
         name: '${json['name'] ?? json['slug'] ?? 'Espacio'}',
         slug: json['slug'] as String?,
         role: json['userRole'] as String?,
         subscriptionStatus: json['subscriptionStatus'] as String?,
+        permissions: _stringList(json['permissions']),
       );
+
+  static List<String> _stringList(dynamic value) {
+    if (value is! List) return const [];
+    return value.whereType<String>().toList(growable: false);
+  }
 }
 
 class AuthTokens {

@@ -5,6 +5,7 @@ import '../auth/auth_controller.dart';
 import '../clients/clients_page.dart';
 import '../settings/settings_page.dart';
 import '../suppliers/suppliers_page.dart';
+import 'shell_tabs.dart';
 
 /// Profile, workspace switcher and sign out.
 class MorePage extends ConsumerWidget {
@@ -15,6 +16,7 @@ class MorePage extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final theme = Theme.of(context);
     final user = auth.user;
+    final permissions = auth.activeWorkspace?.permissions;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -34,30 +36,33 @@ class MorePage extends ConsumerWidget {
         Card(
           child: Column(
             children: [
-              ListTile(
-                leading: const Icon(Icons.people_outline),
-                title: const Text('Clientes'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ClientsPage()),
+              if (canManageClients(permissions))
+                ListTile(
+                  leading: const Icon(Icons.people_outline),
+                  title: const Text('Clientes'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ClientsPage()),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.local_shipping_outlined),
-                title: const Text('Proveedores'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SuppliersPage()),
+              if (canManageSuppliers(permissions))
+                ListTile(
+                  leading: const Icon(Icons.local_shipping_outlined),
+                  title: const Text('Proveedores'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SuppliersPage()),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.settings_outlined),
-                title: const Text('Configuración'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+              if (canManageSettings(permissions))
+                ListTile(
+                  leading: const Icon(Icons.settings_outlined),
+                  title: const Text('Configuración'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

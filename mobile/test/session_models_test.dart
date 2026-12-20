@@ -51,6 +51,28 @@ void main() {
       expect(workspace.name, 'Bodega Central');
       expect(workspace.role, 'ADMIN');
       expect(workspace.subscriptionStatus, 'ACTIVE');
+      expect(workspace.permissions, isEmpty);
+    });
+
+    test('reads the permissions list resolved by the backend', () {
+      final workspace = Workspace.fromJson({
+        'id': 'org-1',
+        'name': 'Bodega Central',
+        'userRole': 'WAREHOUSE',
+        'permissions': ['dashboard.view', 'inventory.manage', 42],
+      });
+
+      expect(workspace.permissions, ['dashboard.view', 'inventory.manage']);
+    });
+
+    test('treats a non-list permissions value as legacy (empty)', () {
+      final workspace = Workspace.fromJson({
+        'id': 'org-1',
+        'name': 'Bodega Central',
+        'permissions': 'all',
+      });
+
+      expect(workspace.permissions, isEmpty);
     });
   });
 
