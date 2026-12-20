@@ -249,8 +249,7 @@ export const PLAN_SEEDS = [
     modules: [...PLAN_MODULES.PREMIUM],
     // 1 default + 2 extensiones; 4 empleados × 3 sucursales.
     capacity: { maxBranches: 3, includedSeats: 12 },
-    // Explicit grants: the name is no longer "Premium", so the
-    // DEFAULT_PLAN_ENTITLEMENTS fallback would not fill these in.
+    // Explicit grants: grants are never inferred from the plan name.
     grants: [
       "PREMIUM_ACCESS",
       "COMMUNITY_ACCESS",

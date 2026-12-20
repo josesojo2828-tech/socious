@@ -10,6 +10,10 @@
  * (mapped to `features`) or the new object shape, and always returns the
  * canonical object. Unknown/partial input degrades to empty arrays — it never
  * throws.
+ *
+ * Grants and modules are NEVER inferred from the plan name or id: they come
+ * only from the plan's explicit `content`. A plan that declares none grants
+ * nothing.
  */
 
 export interface NormalizedSubscriptionPlanContent {
@@ -20,46 +24,6 @@ export interface NormalizedSubscriptionPlanContent {
   /** Module keys unlocked by the plan (sidebar/route registry). */
   modules: string[];
 }
-
-export const DEFAULT_PLAN_ENTITLEMENTS: Record<
-  string,
-  { grants: string[]; modules: string[] }
-> = {
-  PREMIUM: {
-    grants: [
-      "PREMIUM_ACCESS",
-      "COMMUNITY_ACCESS",
-      "COMMUNITY_BROWSE",
-      "COMMUNITY_IMPORT",
-      "COMMUNITY_PUBLISH",
-      "PORTFOLIO_MANAGE",
-      "INSTITUTIONAL_FOOD_ACCESS",
-      "CALCULADORA_PREMIUM_ACCESS",
-    ],
-    modules: ["COMMUNITY", "PORTFOLIO", "INSTITUTIONAL_FOOD"],
-  },
-  CLINICA: {
-    grants: [
-      "PREMIUM_ACCESS",
-      "COMMUNITY_ACCESS",
-      "COMMUNITY_BROWSE",
-      "COMMUNITY_IMPORT",
-      "COMMUNITY_PUBLISH",
-      "PORTFOLIO_MANAGE",
-      "INSTITUTIONAL_FOOD_ACCESS",
-      "CALCULADORA_PREMIUM_ACCESS",
-    ],
-    modules: ["COMMUNITY", "PORTFOLIO", "INSTITUTIONAL_FOOD"],
-  },
-  PRO: {
-    grants: [
-      "PRO_ACCESS",
-      "COMMUNITY_ACCESS",
-      "CALCULADORA_PREMIUM_ACCESS",
-    ],
-    modules: ["COMMUNITY"],
-  },
-};
 
 function toStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -77,17 +41,10 @@ export function normalizePlanKey(nameOrId?: string | null): string {
 
 export function normalizeSubscriptionPlanContent(
   content: unknown,
-  planKeyOrName?: string | { id?: string | null; name?: string | null } | null,
 ): NormalizedSubscriptionPlanContent {
+  // Wrapper shape: an object with `content` (and/or id/name) around the real
+  // payload. Unwrap it before reading the canonical fields.
   let actualContent = content;
-  let targetPlanName: string | null = null;
-
-  if (typeof planKeyOrName === "string") {
-    targetPlanName = planKeyOrName;
-  } else if (planKeyOrName && typeof planKeyOrName === "object") {
-    targetPlanName = planKeyOrName.name || planKeyOrName.id || null;
-  }
-
   if (
     actualContent &&
     typeof actualContent === "object" &&
@@ -96,22 +53,8 @@ export function normalizeSubscriptionPlanContent(
     !("features" in actualContent || "grants" in actualContent || "modules" in actualContent)
   ) {
     const record = actualContent as Record<string, unknown>;
-    if (!targetPlanName) {
-      targetPlanName = (record.name as string) || (record.id as string) || null;
-    }
     if ("content" in record) {
       actualContent = record.content;
-    }
-  }
-
-  const normalizedKey = normalizePlanKey(targetPlanName);
-  let defaults = DEFAULT_PLAN_ENTITLEMENTS[normalizedKey];
-
-  if (!defaults && normalizedKey) {
-    if (normalizedKey.includes("PREMIUM") || normalizedKey.includes("CLINIC")) {
-      defaults = DEFAULT_PLAN_ENTITLEMENTS.PREMIUM;
-    } else if (normalizedKey.includes("PRO")) {
-      defaults = DEFAULT_PLAN_ENTITLEMENTS.PRO;
     }
   }
 
@@ -119,32 +62,26 @@ export function normalizeSubscriptionPlanContent(
   if (Array.isArray(actualContent)) {
     return {
       features: toStringArray(actualContent),
-      grants: defaults?.grants ?? [],
-      modules: defaults?.modules ?? [],
+      grants: [],
+      modules: [],
     };
   }
 
   // Canonical shape (or any object): coerce each field defensively.
   if (actualContent && typeof actualContent === "object") {
     const record = actualContent as Record<string, unknown>;
-    const features = toStringArray(record.features);
-    const parsedGrants = toStringArray(record.grants);
-    const parsedModules = toStringArray(record.modules);
-
-    const grants = parsedGrants.length > 0 ? parsedGrants : (defaults?.grants ?? []);
-    const modules = parsedModules.length > 0 ? parsedModules : (defaults?.modules ?? []);
 
     return {
-      features,
-      grants,
-      modules,
+      features: toStringArray(record.features),
+      grants: toStringArray(record.grants),
+      modules: toStringArray(record.modules),
     };
   }
 
   return {
     features: [],
-    grants: defaults?.grants ?? [],
-    modules: defaults?.modules ?? [],
+    grants: [],
+    modules: [],
   };
 }
 
@@ -152,4 +89,3 @@ export function normalizeSubscriptionPlanContent(
 export function isNormalizedSubscriptionPlanContent(content: unknown): boolean {
   return !!content && typeof content === "object" && !Array.isArray(content);
 }
-

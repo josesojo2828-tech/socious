@@ -94,7 +94,7 @@ export class SubscriptionPlanController {
 
     // `content` is the normalized `{ features, grants, modules }` object. The
     // add/remove endpoints manage the human-readable `features` bullets.
-    const current = normalizeSubscriptionPlanContent(entity.content, entity);
+    const current = normalizeSubscriptionPlanContent(entity.content);
 
     if (!current.features.includes(content)) {
       const next = { ...current, features: [...current.features, content] };
@@ -119,7 +119,7 @@ export class SubscriptionPlanController {
 
     if (!entity) throw new NotFoundException("Plan no encontrado");
 
-    const current = normalizeSubscriptionPlanContent(entity.content, entity);
+    const current = normalizeSubscriptionPlanContent(entity.content);
 
     if (current.features.includes(contentToRemove)) {
       const next = {

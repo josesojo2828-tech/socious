@@ -110,7 +110,7 @@ export class PermissionService {
           (!sub.endDate || new Date(sub.endDate).getTime() > now),
       )
       .flatMap(
-        (sub) => normalizeSubscriptionPlanContent(sub.plan?.content, sub.plan).grants,
+        (sub) => normalizeSubscriptionPlanContent(sub.plan?.content).grants,
       );
   }
 }

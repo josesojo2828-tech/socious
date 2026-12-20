@@ -3,20 +3,15 @@ import { PermissionService } from "./permission.service";
 /**
  * Task 4.2 — gating MUST resolve stable machine keys, never plan display names.
  *
- * T30 (security-hardening): the original expectation ("a plan NAMED 'Premium'
- * with empty `content.grants` grants nothing") became outdated when
- * `1b81d8b` made `PermissionService` pass the plan identity to
- * `normalizeSubscriptionPlanContent` — the shared normalizer
- * (`subscription-plan-content.util.ts`) resolves the tier defaults
- * (`DEFAULT_PLAN_ENTITLEMENTS`) from the plan name/id whenever the plan
- * declares no grants, and that fallback is pinned by its own spec
- * (`subscription-plan-content.util.spec.ts`).
+ * T32: the shared normalizer (`subscription-plan-content.util.ts`) no longer
+ * infers grants/modules from the plan name or id. A plan's access comes only
+ * from the keys it declares in `content`, so a tier-like name grants nothing
+ * on its own.
  *
- * The specs below therefore pin the behavior that actually holds:
- *  - the DISPLAY NAME is never used AS an access key (a plan named after a
- *    tier grants nothing when it declares no key and its name is not a tier),
+ * The specs below pin that behavior:
+ *  - the DISPLAY NAME is never used AS an access key,
  *  - a plan that DECLARES its keys gets exactly those keys, whatever its name,
- *  - the tier-default fallback for a plan that declares no key.
+ *  - a plan that declares no key grants nothing, even when named "Premium".
  */
 const service = new PermissionService();
 
@@ -75,7 +70,7 @@ describe("PermissionService — machine-key gating", () => {
     expect(service.isPremium(user)).toBe(false);
   });
 
-  it("falls back to the tier defaults when the plan declares no key", () => {
+  it("grants nothing when a plan with a tier-like name declares no key", () => {
     const user = {
       subscriptions: [
         {
@@ -89,8 +84,8 @@ describe("PermissionService — machine-key gating", () => {
       ],
     };
 
-    expect(service.hasCommunityAccess(user)).toBe(true);
-    expect(service.isPremium(user)).toBe(true);
+    expect(service.hasCommunityAccess(user)).toBe(false);
+    expect(service.isPremium(user)).toBe(false);
   });
 
   it("resolves PREMIUM_ACCESS for isPremium", () => {

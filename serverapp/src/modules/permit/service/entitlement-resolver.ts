@@ -171,7 +171,6 @@ export function resolveEntitlements(
   });
   const planContent = normalizeSubscriptionPlanContent(
     subscription?.plan?.content,
-    subscription?.plan as { id?: string | null; name?: string | null } | null,
   );
 
   // 4. Active add-on entitlements: org-owned for an org workspace, plus the

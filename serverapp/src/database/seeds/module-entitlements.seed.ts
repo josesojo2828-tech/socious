@@ -5,8 +5,8 @@
  *  - Normalizes `SubscriptionPlan.content` from `string[]` to the canonical
  *    `{ features, grants, modules }` object shape (backward-compatible).
  *  - Seeds the `ATTENDANCE_CONTROL` add-on catalog entry.
- *  - Seeds base-plan `grants`/`modules` machine keys for the known plans,
- *    derived from the legacy plan-name gating in `permission.service.ts`.
+ *  - Persists the retired nutrition-era plan keys once (explicitly) so legacy
+ *    subscribers keep their access now that runtime resolution ignores names.
  *
  * Idempotent: re-running never duplicates data and never overwrites
  * already-populated grants/modules (safe to run against the shared DB).
@@ -19,6 +19,7 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import {
   NormalizedSubscriptionPlanContent,
+  normalizePlanKey,
   normalizeSubscriptionPlanContent,
 } from "../../modules/subscription/util/subscription-plan-content.util";
 
@@ -64,29 +65,48 @@ const FIELD_POLICY_SEED: Prisma.FieldPolicyCreateManyInput[] = [
 ];
 
 /**
- * Base-plan machine keys, mirroring the legacy hardcoded plan-name gating so
- * entitlement resolution preserves behavior. Keys are matched on the
- * accent-stripped, uppercased plan name (e.g. "Clínica" -> "CLINICA").
+ * One-time backfill for the RETIRED nutrition-era plans (PRO / Premium-viejo /
+ * Clinica). Runtime resolution no longer infers grants from the plan name, so
+ * this seed persists the exact keys those plans used to receive from the old
+ * name fallback. Exact normalized-name match only (never substring), and only
+ * when the plan declares no grants/modules — so a new plan never inherits them
+ * by accident.
  */
-/**
- * Legacy plan → grants map used by `normalizePlans` to backfill OLD
- * nutrition-era plans (PRO / Premium-viejo / Clinica). Those plans are gone
- * from Socius, and the PREMIUM key collided with the new Premium plan: every
- * boot re-injected nutrition grants into it. Kept empty on purpose — if a
- * legacy migration ever needs it again, add the entry back here.
- */
-const BASE_PLAN_GRANTS: Record<
+const LEGACY_PLAN_BACKFILL: Record<
   string,
   { grants: string[]; modules: string[] }
-> = {};
-
-function planKey(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toUpperCase();
-}
+> = {
+  PRO: {
+    grants: ["PRO_ACCESS", "COMMUNITY_ACCESS", "CALCULADORA_PREMIUM_ACCESS"],
+    modules: ["COMMUNITY"],
+  },
+  CLINICA: {
+    grants: [
+      "PREMIUM_ACCESS",
+      "COMMUNITY_ACCESS",
+      "COMMUNITY_BROWSE",
+      "COMMUNITY_IMPORT",
+      "COMMUNITY_PUBLISH",
+      "PORTFOLIO_MANAGE",
+      "INSTITUTIONAL_FOOD_ACCESS",
+      "CALCULADORA_PREMIUM_ACCESS",
+    ],
+    modules: ["COMMUNITY", "PORTFOLIO", "INSTITUTIONAL_FOOD"],
+  },
+  PREMIUM: {
+    grants: [
+      "PREMIUM_ACCESS",
+      "COMMUNITY_ACCESS",
+      "COMMUNITY_BROWSE",
+      "COMMUNITY_IMPORT",
+      "COMMUNITY_PUBLISH",
+      "PORTFOLIO_MANAGE",
+      "INSTITUTIONAL_FOOD_ACCESS",
+      "CALCULADORA_PREMIUM_ACCESS",
+    ],
+    modules: ["COMMUNITY", "PORTFOLIO", "INSTITUTIONAL_FOOD"],
+  },
+};
 
 function sameArray(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((value, index) => value === b[index]);
@@ -101,8 +121,8 @@ export function computeNormalizedPlanContent(
   planName: string,
   rawContent: unknown,
 ): { next: NormalizedSubscriptionPlanContent; needsUpdate: boolean } {
-  const current = normalizeSubscriptionPlanContent(rawContent, planName);
-  const base = BASE_PLAN_GRANTS[planKey(planName)];
+  const current = normalizeSubscriptionPlanContent(rawContent);
+  const legacy = LEGACY_PLAN_BACKFILL[normalizePlanKey(planName)];
 
   // Extra keys the repository owns beyond the normalized triple — notably
   // `capacity` (plan seats/branches, S9) — are PRESERVED: dropping them here
@@ -116,9 +136,12 @@ export function computeNormalizedPlanContent(
   const next = {
     ...extras,
     features: current.features,
-    grants: current.grants.length === 0 && base ? base.grants : current.grants,
+    grants:
+      current.grants.length === 0 && legacy ? legacy.grants : current.grants,
     modules:
-      current.modules.length === 0 && base ? base.modules : current.modules,
+      current.modules.length === 0 && legacy
+        ? legacy.modules
+        : current.modules,
   } as NormalizedSubscriptionPlanContent & Record<string, unknown>;
 
   const needsUpdate =

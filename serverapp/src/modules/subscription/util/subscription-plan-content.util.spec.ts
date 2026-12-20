@@ -1,48 +1,44 @@
-import {
-  normalizeSubscriptionPlanContent,
-  DEFAULT_PLAN_ENTITLEMENTS,
-} from "./subscription-plan-content.util";
+import { normalizeSubscriptionPlanContent } from "./subscription-plan-content.util";
 
 describe("normalizeSubscriptionPlanContent", () => {
-  it("returns default PREMIUM grants and modules for flat array content with PREMIUM plan name", () => {
+  it("maps legacy string[] content to features and never infers grants from the plan name", () => {
     const legacyContent = ["Feature 1", "Feature 2"];
-    const result = normalizeSubscriptionPlanContent(legacyContent, "PREMIUM");
 
-    expect(result.features).toEqual(legacyContent);
-    expect(result.grants).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PREMIUM.grants);
-    expect(result.modules).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PREMIUM.modules);
-    expect(result.grants).toContain("INSTITUTIONAL_FOOD_ACCESS");
-    expect(result.modules).toContain("INSTITUTIONAL_FOOD");
+    for (const planName of ["PREMIUM", "Clínica", "PRO", "Premium Plus"]) {
+      const result = normalizeSubscriptionPlanContent(legacyContent);
+
+      expect(result.features).toEqual(legacyContent);
+      expect(result.grants).toEqual([]);
+      expect(result.modules).toEqual([]);
+    }
   });
 
-  it("returns default CLINICA grants and modules for Clinica plan name", () => {
-    const legacyContent = ["Feature Clinica"];
-    const result = normalizeSubscriptionPlanContent(legacyContent, { id: "Clinica", name: "Clínica" });
+  it("unwraps the { id, name, content } wrapper shape", () => {
+    const result = normalizeSubscriptionPlanContent({
+      id: "PREMIUM",
+      name: "Negocio",
+      content: { features: ["x"], grants: ["G1"], modules: ["M1"] },
+    });
 
-    expect(result.grants).toEqual(DEFAULT_PLAN_ENTITLEMENTS.CLINICA.grants);
-    expect(result.modules).toEqual(DEFAULT_PLAN_ENTITLEMENTS.CLINICA.modules);
-    expect(result.grants).toContain("INSTITUTIONAL_FOOD_ACCESS");
-    expect(result.modules).toContain("INSTITUTIONAL_FOOD");
+    expect(result).toEqual({ features: ["x"], grants: ["G1"], modules: ["M1"] });
   });
 
-  it("returns default PRO grants and modules for PRO plan name", () => {
-    const legacyContent = ["Feature PRO"];
-    const result = normalizeSubscriptionPlanContent(legacyContent, "PRO");
+  it("returns empty grants and modules for a plan object that declares none", () => {
+    const result = normalizeSubscriptionPlanContent({
+      id: "PREMIUM",
+      name: "Premium",
+      content: { features: ["x"], grants: [], modules: [] },
+    });
 
-    expect(result.grants).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PRO.grants);
-    expect(result.modules).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PRO.modules);
-    expect(result.grants).toContain("PRO_ACCESS");
-    expect(result.grants).toContain("CALCULADORA_PREMIUM_ACCESS");
-    expect(result.modules).toEqual(["COMMUNITY"]);
+    expect(result.features).toEqual(["x"]);
+    expect(result.grants).toEqual([]);
+    expect(result.modules).toEqual([]);
   });
 
-  it("falls back to defaults when content is an object lacking grants or modules", () => {
-    const partialContent = { features: ["Bullet 1"] };
-    const result = normalizeSubscriptionPlanContent(partialContent, "Premium");
+  it("returns empty grants and modules for a partial canonical object", () => {
+    const result = normalizeSubscriptionPlanContent({ features: ["Bullet 1"] });
 
-    expect(result.features).toEqual(["Bullet 1"]);
-    expect(result.grants).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PREMIUM.grants);
-    expect(result.modules).toEqual(DEFAULT_PLAN_ENTITLEMENTS.PREMIUM.modules);
+    expect(result).toEqual({ features: ["Bullet 1"], grants: [], modules: [] });
   });
 
   it("preserves explicit grants and modules when provided in canonical object shape", () => {
@@ -51,10 +47,30 @@ describe("normalizeSubscriptionPlanContent", () => {
       grants: ["CUSTOM_GRANT"],
       modules: ["CUSTOM_MODULE"],
     };
-    const result = normalizeSubscriptionPlanContent(canonicalContent, "PREMIUM");
+    const result = normalizeSubscriptionPlanContent(canonicalContent);
 
     expect(result.features).toEqual(["Custom Feature"]);
     expect(result.grants).toEqual(["CUSTOM_GRANT"]);
     expect(result.modules).toEqual(["CUSTOM_MODULE"]);
+  });
+
+  it("degrades non-string claims to empty arrays", () => {
+    const result = normalizeSubscriptionPlanContent({
+      features: ["ok", 42],
+      grants: [null, "G1"],
+      modules: "not-an-array",
+    });
+
+    expect(result).toEqual({ features: ["ok"], grants: ["G1"], modules: [] });
+  });
+
+  it("returns empty arrays for null, undefined or scalar content", () => {
+    for (const content of [null, undefined, "text", 7]) {
+      expect(normalizeSubscriptionPlanContent(content)).toEqual({
+        features: [],
+        grants: [],
+        modules: [],
+      });
+    }
   });
 });
