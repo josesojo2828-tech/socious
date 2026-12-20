@@ -59,23 +59,23 @@ sub-webapp/out/
 # ==========================================
 # MOBILE (Flutter)
 # ==========================================
-nutringest_mobile/.dart_tool/
-nutringest_mobile/build/
-nutringest_mobile/.flutter-plugins
-nutringest_mobile/.flutter-plugins-dependencies
-nutringest_mobile/coverage/
-nutringest_mobile/.pub-cache/
-nutringest_mobile/.pub/
-nutringest_mobile/*.g.dart
-nutringest_mobile/*.freezed.dart
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/coverage/
+mobile/.pub-cache/
+mobile/.pub/
+mobile/*.g.dart
+mobile/*.freezed.dart
 
 # Certificados y claves (iOS / Android)
-nutringest_mobile/*.jks
-nutringest_mobile/*.p8
-nutringest_mobile/*.p12
-nutringest_mobile/*.key
-nutringest_mobile/*.mobileprovision
-nutringest_mobile/*.pem
+mobile/*.jks
+mobile/*.p8
+mobile/*.p12
+mobile/*.key
+mobile/*.mobileprovision
+mobile/*.pem
 
 # ==========================================
 # TYPESCRIPT (general)

@@ -9,7 +9,7 @@ still apply (conventional commits, no AI attribution, never build, verify before
 | --- | --- | --- |
 | `serverapp/` | NestJS 11 + Fastify + Prisma 6 + PostgreSQL + Redis | API. Modules own controller, service, repository, DTOs, guards. |
 | `webapp/` | Next.js 16 (App Router) + React 19 + Tailwind 4 + Zustand + TanStack Query | Public site, portal, admin dashboard. |
-| `nutringest_mobile/` | Flutter | The only mobile app. The old Expo template in `mobile/` was deleted (commit `6d58304`). |
+| `mobile/` | Flutter | The mobile app (Socius ERP). |
 | `docs/` | Markdown | `docs/legal/` holds the Terms and the Privacy Notice. |
 | `odd/tasks/` | Markdown | ODD feature documents (one per large feature). |
 

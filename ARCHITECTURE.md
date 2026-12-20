@@ -8,7 +8,7 @@ its own top-level directory.
 Nutringest_Arch/
 ├── serverapp/          # NestJS API (Fastify + Prisma + PostgreSQL)
 ├── webapp/             # Next.js web application
-├── nutringest_mobile/  # Flutter mobile application
+├── mobile/             # Flutter mobile application
 ├── docker/             # Nginx configs and local service data
 ├── docs/               # Product and architecture decision notes
 ├── scripts/            # Repository-level helper scripts
@@ -146,34 +146,38 @@ is a UX guard, **not** the security boundary — every rule is enforced again on
 the server by `SessionAuthGuard` and the entitlement guards. Client helpers in
 `shared/authz` and `shared/store/entitlement` only drive UI affordances.
 
-## Mobile (`nutringest_mobile/`, Flutter)
+## Mobile (`mobile/`, Flutter)
 
 Feature-based architecture. Shared infrastructure lives in `core`; each domain
 lives under `features` with its own widgets, models and services.
 
 ```
-nutringest_mobile/lib/
+mobile/lib/
 ├── main.dart           # Entry point
-├── core/               # Shared infrastructure
-│   ├── navigation/     # Router and route definitions
-│   ├── network/        # HTTP client (Dio) and interceptors
-│   ├── storage/        # Secure/persistent storage
-│   ├── theme/          # Design tokens and theming
-│   └── widgets/        # Reusable UI primitives
-└── features/           # Feature modules
-    ├── agenda/
-    ├── auth/
-    ├── calculators/
-    ├── clinical/
-    ├── community/
-    ├── dashboard/
-    ├── gestion/
-    ├── nutrition/
-    └── patients/
+└── src/
+    ├── core/           # Shared infrastructure
+    │   ├── api/        # HTTP client (Dio) and providers
+    │   ├── config/     # API host/port configuration
+    │   ├── exchange/   # Exchange rate helpers
+    │   ├── router/     # Router and route definitions
+    │   ├── storage/    # Secure/persistent storage
+    │   └── theme/      # Design tokens and theming
+    ├── features/       # Feature modules
+    │   ├── auth/
+    │   ├── clients/
+    │   ├── dashboard/
+    │   ├── inventory/
+    │   ├── pos/
+    │   ├── purchases/
+    │   ├── settings/
+    │   ├── shell/
+    │   └── suppliers/
+    └── shared/         # Reusable UI primitives
+        └── widgets/
 ```
 
-**Key stack:** Flutter (Dart SDK ^3.11), Provider for state, Dio for HTTP,
-`flutter_secure_storage` for tokens, `google_fonts` for typography.
+**Key stack:** Flutter (Dart SDK ^3.11), `flutter_riverpod` for state, Dio for HTTP,
+`flutter_secure_storage` for tokens.
 
 ## Infrastructure (`docker/`)
 
