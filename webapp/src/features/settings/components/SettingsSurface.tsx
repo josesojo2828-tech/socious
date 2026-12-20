@@ -12,7 +12,6 @@ import {
   Wallet,
   Map,
   Coins,
-  TruckElectric,
   Building2,
   Sparkles,
   Boxes,
@@ -43,7 +42,6 @@ import {
   getTenantSettings,
   updateTenantSettings,
 } from "@/features/settings/services/settings.service";
-import { ShippingEndpoints } from "@/features/shipping/services/shipping.endpoints";
 import { BranchEndpoints } from "@/features/branches/services/branches.endpoints";
 import type { Branch } from "@/features/branches/types/branch.type";
 import {
@@ -85,12 +83,9 @@ import {
 } from "@/features/settings/lib/collection-message";
 import {
   applySettingsPatch,
-  patchAgency,
   patchCashShiftControl,
   patchCoordination,
   patchCurrency,
-  patchDeliveryEnabled,
-  patchDeliveryFee,
   patchFulfillmentType,
   patchInventoryUseRawMaterials,
   patchInventoryUseServices,
@@ -107,12 +102,6 @@ import {
   type TenantSettings,
   type TenantSettingsPatch,
 } from "@/features/settings/types/tenant-settings.type";
-
-interface ShippingAgency {
-  id: string;
-  key: string;
-  name: string;
-}
 
 type SettingsTabKey =
   | "general"
@@ -166,7 +155,6 @@ export function SettingsSurface({
   const platformAdmin = isPlatformAdmin(user);
   const api = useSettingsApi();
   const [settings, setSettings] = useState<TenantSettings | null>(null);
-  const [agencies, setAgencies] = useState<ShippingAgency[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -231,9 +219,8 @@ export function SettingsSurface({
 
     void (async () => {
       try {
-        const [current, agencyList, branchList, planPage] = await Promise.all([
+        const [current, branchList, planPage] = await Promise.all([
           getTenantSettings(organizationId),
-          api.get<ShippingAgency[]>(ShippingEndpoints.agencies),
           api
             .get<Branch[]>(BranchEndpoints.list)
             .catch(() => ({ data: [] as Branch[] })),
@@ -245,7 +232,6 @@ export function SettingsSurface({
         ]);
         if (cancelled) return;
         setSettings(current);
-        setAgencies(agencyList.data);
         setBranches(branchList.data);
         setPlans(planPage.data.list ?? []);
       } catch {
@@ -669,113 +655,55 @@ export function SettingsSurface({
       </SectionPanel>
 
       {canManageShipping && canSeeSettingsSection("shipping", platformAdmin) ? (
-        <>
-      <SectionPanel
-        icon={<Truck className="h-5 w-5" />}
-        title="Tipos de entrega"
-        description="Lo que el cliente puede elegir al hacer el pedido, y cómo se coordina la entrega."
-      >
-        <div className="grid sm:grid-cols-2 gap-x-6">
-          {fulfillmentTypes.map((type) => {
-            const enabled = settings.fulfillment.enabledTypes.includes(type);
-            return (
-              <SectionRow key={type} label={FULFILLMENT_TYPE_LABELS[type]}>
-                <Checkbox
-                  checked={enabled}
-                  onChange={(event) =>
-                    void save((current) =>
-                      patchFulfillmentType(current, type, event.target.checked),
-                    )
-                  }
-                />
-              </SectionRow>
-            );
-          })}
-        </div>
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-          Sin ningún tipo marcado, todos los pedidos se coordinan con el dueño.
-        </p>
-        <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#261a66]/10 pt-3 dark:border-white/10">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            Coordinación por defecto
-          </p>          <select
-            className={`w-auto ${INPUT}`}
-            value={settings.fulfillment.coordination}
-            onChange={(event) =>
-              void save((current) =>
-                patchCoordination(
-                  current,
-                  event.target.value as CoordinationMethod,
-                ),
-              )
-            }
-          >
-            {coordinationMethods.map((method) => (
-              <option key={method} value={method}>
-                {COORDINATION_LABELS[method]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </SectionPanel>
-
-      <SectionPanel
-        icon={<TruckElectric className="h-5 w-5" />}
-        title="Agencias de envío"
-        description="Las agencias habilitadas son las que el cliente elige al pedir envío."
-      >
-        {agencies.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Todavía no hay agencias cargadas.
-          </p>
-        ) : (
+        <SectionPanel
+          icon={<Truck className="h-5 w-5" />}
+          title="Tipos de entrega"
+          description="Lo que el cliente puede elegir al hacer el pedido, y cómo se coordina la entrega."
+        >
           <div className="grid sm:grid-cols-2 gap-x-6">
-            {agencies.map((agency) => (
-              <SectionRow key={agency.id} label={agency.name}>
-                <Checkbox
-                  checked={settings.shipping.enabledAgencies.includes(
-                    agency.key,
-                  )}
-                  onChange={(event) =>
-                    void save((current) =>
-                      patchAgency(current, agency.key, event.target.checked),
-                    )
-                  }
-                />
-              </SectionRow>
-            ))}
+            {fulfillmentTypes.map((type) => {
+              const enabled = settings.fulfillment.enabledTypes.includes(type);
+              return (
+                <SectionRow key={type} label={FULFILLMENT_TYPE_LABELS[type]}>
+                  <Checkbox
+                    checked={enabled}
+                    onChange={(event) =>
+                      void save((current) =>
+                        patchFulfillmentType(current, type, event.target.checked),
+                      )
+                    }
+                  />
+                </SectionRow>
+              );
+            })}
           </div>
-        )}
-      </SectionPanel>
-
-      <SectionPanel
-        icon={<Truck className="h-5 w-5" />}
-        title="Delivery"
-        description="Cobro de envío a domicilio; el monto se congela en cada pedido."
-      >
-        <SectionRow label="Habilitar delivery">
-          <Toggle
-            checked={settings.delivery.enabled}
-            onChange={(event) =>
-              void save((current) =>
-                patchDeliveryEnabled(current, event.target.checked),
-              )
-            }
-          />
-        </SectionRow>
-        <SectionRow label="Costo del delivery (USD)" hint="Se aplica a los pedidos de tipo delivery.">
-          <DecimalInput
-            mode="money"
-            disabled={!settings.delivery.enabled}
-            value={settings.delivery.feeUSD}
-            onValueChange={(text) =>
-              void save(() => patchDeliveryFee(Number(text) || 0))
-            }
-            className={`w-28 font-mono tabular-nums disabled:opacity-50 ${INPUT}`}
-          />
-        </SectionRow>
-      </SectionPanel>
-        </>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            Sin ningún tipo marcado, todos los pedidos se coordinan con el dueño.
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#261a66]/10 pt-3 dark:border-white/10">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              Coordinación por defecto
+            </p>
+            <select
+              className={`w-auto ${INPUT}`}
+              value={settings.fulfillment.coordination}
+              onChange={(event) =>
+                void save((current) =>
+                  patchCoordination(
+                    current,
+                    event.target.value as CoordinationMethod,
+                  ),
+                )
+              }
+            >
+              {coordinationMethods.map((method) => (
+                <option key={method} value={method}>
+                  {COORDINATION_LABELS[method]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </SectionPanel>
       ) : null}
 
       {canManageRoutes && canSeeSettingsSection("routes", platformAdmin) ? (

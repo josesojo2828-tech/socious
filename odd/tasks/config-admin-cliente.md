@@ -83,7 +83,7 @@
 ## Nota para el cierre
 
 - `SettingsSurface` recibe `organizationId`/`organizationName`/`organizationSlug`; el scoping viaja por `X-Workspace-Id` (`useSettingsApi`), sin tocar el workspace global.
-- Pendiente de decisión: `Agencias de envío` y `Delivery` siguen visibles para el cliente (no estaban en la lista).
+- Resuelto: `Agencias de envío` y `Delivery` se ocultaron de la pantalla de configuración (pedido del usuario: «vamos a ocultar eso de Agencias de envio y delivery por ahora»). `Tipos de entrega` y coordinación siguen visibles; los helpers `patchAgency`/`patchDelivery*` quedan en `settings-form.ts` para cuando se reactiven.
 
 ---
 
