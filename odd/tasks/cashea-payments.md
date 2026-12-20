@@ -1,7 +1,7 @@
 # Cashea como medio de pago
 
 Objetivo: marcar una venta como Cashea con su inicial, sus cuotas y las fechas en que caen, sin ensuciar la cartera del cliente.
-Branch: `main` (sin commit todavía) · Delivery: `ask-on-risk` · Tests: `serverapp` jest · `webapp` vitest.
+Branch: `main` (code committed) · Delivery: `ask-on-risk` · Tests: `serverapp` jest · `webapp` vitest.
 
 ## Specs
 
@@ -33,4 +33,4 @@ Branch: `main` (sin commit todavía) · Delivery: `ask-on-risk` · Tests: `serve
 - Decisión: las ventas Cashea se excluyen del reporte de cuentas por cobrar (`openItemsWhere.casheaFinancedUSD = null`) porque el deudor es Cashea.
 - Verificación independiente: la primera pasada encontró 2 bloqueantes reales (un abono `CASHEA` bajaba el saldo del cliente en ventas normales; anular una venta Cashea cargaba lo financiado al cliente). Ambos corregidos con tests de regresión y confirmados en una segunda pasada.
 - Advisory conocido: si la inicial de una venta Cashea quedara impaga, ese saldo no aparece en el aging de cuentas por cobrar (sólo alcanzable por API: el POS siempre cobra la inicial).
-- Pendiente: aplicar `prisma migrate deploy` cuando la base local esté disponible (hoy falla la autenticación de `socius_user`); no se hizo commit ni push.
+- Cerrado: el código se commiteó (`2957817` servidor, `5b9da67` POS webapp, y los follow-ups de Cashea) y la migración `20261122120000_cashea_plan_on_sale` está aplicada en la base local (verificado en `_prisma_migrations`; columnas `cashea*` presentes en `Sale`). Sin push (regla del repo).
