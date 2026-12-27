@@ -3,4 +3,5 @@ export const ClientEndpoints = {
   list: "/api/clients",
   detail: (clientId: string) => `/api/clients/${clientId}`,
   balance: (clientId: string) => `/api/clients/${clientId}/balance`,
+  applyPayment: (clientId: string) => `/api/clients/${clientId}/payments`,
 };

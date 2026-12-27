@@ -101,6 +101,30 @@ export interface CreatePurchasePayload {
   }[];
 }
 
+/** One line resolved from a shared public invoice link. */
+export interface ImportedInvoiceLine {
+  productId: string | null;
+  productName: string;
+  quantity: number;
+  unitCostUSD: number;
+  sku?: string | null;
+  unit?: string | null;
+  /** True when a product of the buyer's catalog matched the seller's item. */
+  matched: boolean;
+}
+
+/** Response of POST /api/purchases/import-link. */
+export interface ImportedInvoiceLink {
+  publicId: string;
+  saleNumber: string;
+  issueDate: string;
+  issuerName: string | null;
+  items: ImportedInvoiceLine[];
+  matchedCount: number;
+  unmatchedCount: number;
+  totalUSD: number;
+}
+
 /** Body POST /api/purchases/:id/payments. */
 export interface AddPurchasePaymentPayload {
   amountOriginal: number;

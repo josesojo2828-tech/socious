@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Banknote,
   CalendarDays,
+  Download,
+  History,
   Loader2,
   Plus,
+  Printer,
   TrendingDown,
   TrendingUp,
   Unlock,
@@ -22,6 +25,7 @@ import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { getTenantSettings } from "@/features/settings/services/settings.service";
 import type { TenantSettings } from "@/features/settings/types/tenant-settings.type";
 import { CashEndpoints } from "@/features/cash/services/cash.endpoints";
+import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import type {
   CashDailySummary,
   CashMovement,
@@ -30,11 +34,30 @@ import type {
 } from "@/features/cash/types/cash.type";
 import {
   arqueoPreview,
+  buildCashMovementPayload,
   buildCloseShiftPayload,
   buildOpenShiftPayload,
   formatAmount,
+  movementsToCsv,
   todayISO,
+  type CashCurrency,
+  type CashMovementKind,
 } from "@/features/cash/lib/cash-form";
+
+interface PaymentOption {
+  code: string;
+  label: string;
+  currency: CashCurrency;
+}
+
+const FALLBACK_METHODS: PaymentOption[] = [
+  { code: "CASH_USD", label: "Efectivo USD", currency: "USD" },
+  { code: "CASH_VES", label: "Efectivo Bs", currency: "VES" },
+  { code: "PAGO_MOVIL", label: "Pago Móvil", currency: "VES" },
+  { code: "TRANSFER", label: "Transferencia", currency: "VES" },
+  { code: "ZELLE", label: "Zelle", currency: "USD" },
+  { code: "USDT_BINANCE", label: "USDT (Binance)", currency: "USDT" },
+];
 
 const VERDICT_LABEL = {
   CUADRA: { text: "Cuadra", className: "text-emerald-600" },
@@ -68,7 +91,10 @@ export default function CashPage() {
   const [registers, setRegisters] = useState<CashRegister[]>([]);
   const [shift, setShift] = useState<CashShift | null>(null);
   const [movements, setMovements] = useState<CashMovement[]>([]);
+  const [dayMovements, setDayMovements] = useState<CashMovement[]>([]);
+  const [closedShifts, setClosedShifts] = useState<CashShift[]>([]);
   const [daily, setDaily] = useState<CashDailySummary | null>(null);
+  const [methods, setMethods] = useState<PaymentOption[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [busy, setBusy] = useState<boolean>(false);
 
@@ -77,6 +103,14 @@ export default function CashPage() {
   const [countedAmount, setCountedAmount] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [day, setDay] = useState<string>(() => todayISO());
+
+  // Manual cash movement form (income / expense / withdrawal).
+  const [movementType, setMovementType] = useState<CashMovementKind>("EXPENSE");
+  const [movementAmount, setMovementAmount] = useState<string>("");
+  const [movementCurrency, setMovementCurrency] = useState<CashCurrency>("USD");
+  const [movementMethod, setMovementMethod] = useState<string>("CASH_USD");
+  const [movementReason, setMovementReason] = useState<string>("");
+  const [movementReference, setMovementReference] = useState<string>("");
 
   // Reloj vivo para el chip del encabezado (se actualiza cada30s en effect).
   const [now, setNow] = useState<Date>(() => new Date());
@@ -98,21 +132,63 @@ export default function CashPage() {
     setDaily(data);
   }, []);
 
+  const loadDayMovements = useCallback(async (date: string) => {
+    const { data } = await apiClient.get<CashMovement[]>(
+      CashEndpoints.organizationMovements,
+      { params: { date } },
+    );
+    setDayMovements(data);
+  }, []);
+
+  const loadClosedShifts = useCallback(async () => {
+    const { data } = await apiClient
+      .get<{ list: CashShift[] }>(CashEndpoints.shifts, {
+        params: { status: "CLOSED", limit: 10 },
+      })
+      .catch(() => ({ data: { list: [] as CashShift[] } }));
+    setClosedShifts(data.list ?? []);
+  }, []);
+
+  const loadMethods = useCallback(async () => {
+    const { data } = await apiClient
+      .get<PaymentOption[]>(TenantPaymentMethodEndpoints.posOptions)
+      .catch(() => ({ data: [] as PaymentOption[] }));
+    setMethods(Array.isArray(data) ? data : []);
+    if (Array.isArray(data) && data[0]) {
+      setMovementMethod(data[0].code);
+      setMovementCurrency(data[0].currency);
+    }
+  }, []);
+
   const bootstrap = useCallback(async () => {
     setLoading(true);
     try {
-      const [currentSettings, currentShift] = await Promise.all([
+      const [currentSettings, rawShift] = await Promise.all([
         getTenantSettings(),
         apiClient
           .get<CashShift | null>(CashEndpoints.currentShift)
           .then((response) => response.data),
       ]);
+      // The current shift endpoint returns the bare row; the detail endpoint
+      // computes the live cash/digital expectation for the open turn.
+      const currentShift = rawShift
+        ? (
+            await apiClient
+              .get<CashShift>(CashEndpoints.shift(rawShift.id))
+              .then((response) => response.data)
+              .catch(() => rawShift)
+          )
+        : null;
       setSettings(currentSettings);
       setShift(currentShift);
-      await loadRegisters();
-      if (!currentSettings.cash.shiftControl) {
-        await loadDaily(day);
-      }
+      await Promise.all([
+        loadRegisters(),
+        loadMethods(),
+        loadClosedShifts(),
+        !currentSettings.cash.shiftControl
+          ? Promise.all([loadDaily(day), loadDayMovements(day)])
+          : Promise.resolve(),
+      ]);
     } catch {
       addToast({
         type: "error",
@@ -122,7 +198,15 @@ export default function CashPage() {
     } finally {
       setLoading(false);
     }
-  }, [addToast, loadRegisters, loadDaily, day]);
+  }, [
+    addToast,
+    loadRegisters,
+    loadDaily,
+    loadDayMovements,
+    loadMethods,
+    loadClosedShifts,
+    day,
+  ]);
 
   useEffect(() => {
     void bootstrap();
@@ -132,8 +216,10 @@ export default function CashPage() {
 
   useEffect(() => {
     if (!settings || settings.cash.shiftControl) return;
-    void loadDaily(day).catch(() => undefined);
-  }, [day, settings, loadDaily]);
+    void Promise.all([loadDaily(day), loadDayMovements(day)]).catch(
+      () => undefined,
+    );
+  }, [day, settings, loadDaily, loadDayMovements]);
 
   useEffect(() => {
     if (!shift) {
@@ -191,13 +277,76 @@ export default function CashPage() {
       setShift(null);
       setCountedAmount("");
       setNotes("");
-      await loadRegisters();
+      await Promise.all([loadRegisters(), loadClosedShifts()]);
       addToast({
         type: "success",
         title: "Turno",
         message: "Turno cerrado y cuadrado.",
       });
     });
+
+  const handleAddMovement = () =>
+    run(async () => {
+      const payload = buildCashMovementPayload({
+        type: movementType,
+        amount: Number(movementAmount),
+        currency: movementCurrency,
+        paymentMethod: movementMethod,
+        reason: movementReason,
+        reference: movementReference,
+        ...(shiftControl && shift ? { cashShiftId: shift.id } : {}),
+      });
+      if (!payload) return;
+
+      await apiClient.post(CashEndpoints.organizationMovements, payload);
+      setMovementAmount("");
+      setMovementReason("");
+      setMovementReference("");
+
+      if (shiftControl && shift) {
+        const [{ data: refreshed }, { data: rows }] = await Promise.all([
+          apiClient.get<CashShift>(CashEndpoints.shift(shift.id)),
+          apiClient.get<CashMovement[]>(CashEndpoints.movements(shift.id)),
+        ]);
+        setShift(refreshed);
+        setMovements(rows);
+      } else {
+        await Promise.all([loadDaily(day), loadDayMovements(day)]);
+      }
+      addToast({
+        type: "success",
+        title: "Caja",
+        message:
+          movementType === "INCOME"
+            ? "Ingreso registrado."
+            : "Egreso registrado.",
+      });
+    });
+
+  const downloadMovementsCsv = () => {
+    const rows = shiftControl ? movements : dayMovements;
+    const csv = movementsToCsv(
+      rows.map((movement) => ({
+        createdAt: movement.createdAt,
+        type: movement.type,
+        paymentMethod: movement.paymentMethod,
+        amount: Number(movement.amount),
+        currency: movement.currency,
+        amountUSD: Number(movement.amountUSD ?? 0),
+        reason: movement.reason,
+        reference: movement.reference ?? null,
+      })),
+    );
+    const blob = new Blob([`\ufeff${csv}`], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `movimientos-caja-${day}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (loading || !settings) {
     return (
@@ -303,21 +452,149 @@ export default function CashPage() {
     </div>
   );
 
-  /** Tabla de movimientos del turno (estilo "Top SKUs" del mockup). */
-  const movementsCard = (
+  const paymentOptions = methods.length > 0 ? methods : FALLBACK_METHODS;
+  const visibleMovements = shiftControl ? movements : dayMovements;
+  const movementPayloadPreview = buildCashMovementPayload({
+    type: movementType,
+    amount: Number(movementAmount),
+    currency: movementCurrency,
+    paymentMethod: movementMethod,
+    reason: movementReason,
+    reference: movementReference,
+    ...(shiftControl && shift ? { cashShiftId: shift.id } : {}),
+  });
+
+  const movementFormCard = (
     <div className={`rounded-3xl p-6 ${GLASS}`}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
-          Movimientos
+          Registrar movimiento
         </h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-          turno actual
+          {shiftControl ? "turno abierto" : "caja siempre activa"}
         </span>
       </div>
 
-      {movements.length === 0 ? (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-xs text-slate-500 dark:text-slate-400">
+          Tipo
+          <select
+            value={movementType}
+            onChange={(event) =>
+              setMovementType(event.target.value as CashMovementKind)
+            }
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
+          >
+            <option value="EXPENSE">Egreso / retiro</option>
+            <option value="INCOME">Ingreso</option>
+          </select>
+        </label>
+        <label className="block text-xs text-slate-500 dark:text-slate-400">
+          Monto ({movementCurrency})
+          <DecimalInput
+            mode="money"
+            allowEmpty
+            value={movementAmount}
+            onValueChange={setMovementAmount}
+            placeholder="0.00"
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100"
+          />
+        </label>
+        <label className="block text-xs text-slate-500 dark:text-slate-400">
+          Moneda
+          <select
+            value={movementCurrency}
+            onChange={(event) =>
+              setMovementCurrency(event.target.value as CashCurrency)
+            }
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
+          >
+            <option value="USD">USD</option>
+            <option value="VES">VES</option>
+            <option value="USDT">USDT</option>
+          </select>
+        </label>
+        <label className="block text-xs text-slate-500 dark:text-slate-400">
+          Método
+          <select
+            value={movementMethod}
+            onChange={(event) => {
+              const code = event.target.value;
+              setMovementMethod(code);
+              const option = paymentOptions.find((item) => item.code === code);
+              if (option?.currency) setMovementCurrency(option.currency);
+            }}
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
+          >
+            {paymentOptions.map((option) => (
+              <option key={option.code} value={option.code}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-xs text-slate-500 dark:text-slate-400 sm:col-span-2">
+          Motivo
+          <input
+            type="text"
+            value={movementReason}
+            onChange={(event) => setMovementReason(event.target.value)}
+            placeholder="Ej: pago de luz, retiro a banco, fondo extra"
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
+          />
+        </label>
+        <label className="block text-xs text-slate-500 dark:text-slate-400 sm:col-span-2">
+          Referencia (opcional)
+          <input
+            type="text"
+            value={movementReference}
+            onChange={(event) => setMovementReference(event.target.value)}
+            placeholder="Recibo, factura o nota"
+            className="mt-1 w-full rounded-xl border border-[#261a66]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100"
+          />
+        </label>
+      </div>
+      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+        El monto se convierte con la tasa del día del movimiento.
+      </p>
+      <button
+        type="button"
+        disabled={busy || !movementPayloadPreview}
+        onClick={() => void handleAddMovement()}
+        className={`mt-4 w-full h-11 text-sm ${CTA_BRASS} disabled:opacity-50`}
+      >
+        <Plus className="h-4 w-4" /> Registrar movimiento
+      </button>
+    </div>
+  );
+
+  /** Tabla de movimientos manuales del turno o del día (siempre activa). */
+  const movementsCard = (
+    <div className={`rounded-3xl p-6 ${GLASS}`}>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 className="font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+            Movimientos
+          </h3>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+            {shiftControl ? "turno actual" : `día ${day}`}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={downloadMovementsCsv}
+          disabled={visibleMovements.length === 0}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 dark:border-white/15 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/5 disabled:opacity-40"
+        >
+          <Download className="h-3.5 w-3.5" /> CSV
+        </button>
+      </div>
+
+      {visibleMovements.length === 0 ? (
         <p className="text-sm text-slate-500 dark:text-slate-400 py-3">
-          Sin movimientos en este turno todavía.
+          {shiftControl
+            ? "Sin movimientos en este turno todavía."
+            : "Sin movimientos manuales para este día."}
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -331,7 +608,7 @@ export default function CashPage() {
               </tr>
             </thead>
             <tbody className="text-sm">
-              {movements.map((movement) => (
+              {visibleMovements.map((movement) => (
                 <tr
                   key={movement.id}
                   className="border-b border-base-300/70 last:border-0 hover:bg-secondary/[0.02] transition-colors"
@@ -341,9 +618,19 @@ export default function CashPage() {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
+                    {movement.cashShift?.cashRegister?.name ? (
+                      <span className="block text-[10px] opacity-70">
+                        {movement.cashShift.cashRegister.name}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="py-2.5 pr-3 text-[#0f0a26] dark:text-slate-100">
                     {movement.reason}
+                    {movement.reference ? (
+                      <span className="block font-mono text-[10px] text-slate-400">
+                        {movement.reference}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="py-2.5 pr-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                     <span className="flex items-center gap-1.5">
@@ -357,14 +644,95 @@ export default function CashPage() {
                     className={`py-2.5 text-right font-mono text-sm tabular-nums font-medium ${
                       movement.type === "INCOME"
                         ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400"
+                        : "text-red-600 dark:text-red-300"
                     }`}
                   >
                     {movement.type === "INCOME" ? "+" : "−"}
-                    {formatAmount(Number(movement.amount))}
+                    {Number(movement.amount).toLocaleString("es-VE", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    {movement.currency}
+                    {movement.currency !== "USD" &&
+                    Number(movement.amountUSD ?? 0) > 0 ? (
+                      <span className="block text-[10px] font-normal text-slate-400">
+                        ≈ {formatAmount(Number(movement.amountUSD))}
+                      </span>
+                    ) : null}
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+
+  const historyCard = (
+    <div className={`rounded-3xl p-6 ${GLASS}`}>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="flex items-center gap-2 font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+          <History className="h-4 w-4 text-[#ef5f18]" /> Turnos cerrados
+        </h3>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+          últimos {closedShifts.length}
+        </span>
+      </div>
+      {closedShifts.length === 0 ? (
+        <p className="text-sm text-slate-500 dark:text-slate-400 py-3">
+          Todavía no hay turnos cerrados.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="h-9 font-mono text-[11px] font-medium uppercase tracking-[0.07em] text-base-content/55 border-b border-base-300">
+                <th scope="col" className="py-2 font-medium pr-3">Cierre</th>
+                <th scope="col" className="py-2 font-medium pr-3">Caja</th>
+                <th scope="col" className="py-2 font-medium text-right">Efectivo</th>
+                <th scope="col" className="py-2 font-medium text-right">Digital</th>
+                <th scope="col" className="py-2 font-medium text-right">Contado</th>
+                <th scope="col" className="py-2 font-medium text-right">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs">
+              {closedShifts.map((row) => {
+                const diff = Number(row.differenceUSD ?? 0);
+                return (
+                  <tr key={row.id} className="border-b border-base-300/70 last:border-0">
+                    <td className="py-2 pr-3 font-mono text-slate-500 dark:text-slate-400">
+                      {row.closedAt
+                        ? new Date(row.closedAt).toLocaleDateString("es-VE")
+                        : "—"}
+                    </td>
+                    <td className="py-2 pr-3 text-[#0f0a26] dark:text-slate-100">
+                      {row.cashRegister?.name ?? "—"}
+                    </td>
+                    <td className="py-2 text-right font-mono tabular-nums">
+                      {formatAmount(Number(row.expectedAmountUSD ?? 0))}
+                    </td>
+                    <td className="py-2 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {formatAmount(Number(row.expectedDigitalUSD ?? 0))}
+                    </td>
+                    <td className="py-2 text-right font-mono tabular-nums">
+                      {formatAmount(Number(row.actualAmountUSD ?? 0))}
+                    </td>
+                    <td
+                      className={`py-2 text-right font-mono tabular-nums font-semibold ${
+                        Math.abs(diff) <= 0.01
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : diff > 0
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-red-600 dark:text-red-400"
+                      }`}
+                    >
+                      {diff >= 0 ? "+" : ""}
+                      {formatAmount(diff)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -400,21 +768,30 @@ export default function CashPage() {
             : "El control de turnos está apagado: el cuadre se hace por día."
         }
         actions={
-          <div
-            className={`flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
-            title="Hora local"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
-            </span>
-            <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
-              {clockTime}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              · {clockDay}
-            </span>
-          </div>
+          <>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#261a66]/15 dark:border-white/15 px-4 h-11 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/5"
+            >
+              <Printer className="h-4 w-4" /> Imprimir cuadre
+            </button>
+            <div
+              className={`flex items-center gap-2.5 rounded-full px-4 h-11 ${GLASS}`}
+              title="Hora local"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#ef5f18] opacity-60 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5f18]" />
+              </span>
+              <span className="font-mono text-sm tabular-nums text-[#0f0a26] dark:text-slate-100">
+                {clockTime}
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                · {clockDay}
+              </span>
+            </div>
+          </>
         }
       />
 
@@ -439,6 +816,10 @@ export default function CashPage() {
                 <div className="font-mono text-4xl sm:text-5xl leading-none tabular-nums">
                   {formatAmount(expected)}
                 </div>
+                <p className="mt-2 font-mono text-xs text-[#e5e8ef]/70">
+                  Efectivo en caja · Digital del turno{" "}
+                  {formatAmount(Number(shift.expectedDigitalUSD ?? 0))}
+                </p>
 
                 <div className="flex items-end justify-between mt-6 relative gap-4">
                   <div className="flex items-end gap-1.5 h-14">
@@ -550,10 +931,14 @@ export default function CashPage() {
               </div>
             </div>
 
-            {/* ===== Cajas + movimientos ===== */}
+            {/* ===== Cajas + registro manual ===== */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {registersCard}
+              {movementFormCard}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {movementsCard}
+              {historyCard}
             </div>
           </>
         ) : (
@@ -779,11 +1164,37 @@ export default function CashPage() {
                         </span>
                       </SectionRow>
                     ))}
+                    <p className="pt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      Cobrado en efectivo{" "}
+                      {formatAmount(
+                        Number(
+                          daily.collectedCashUSD ??
+                            daily.collectedByMethod
+                              .filter((m) => m.paymentMethod.startsWith("CASH_"))
+                              .reduce((sum, m) => sum + m.amountUSD, 0),
+                        ),
+                      )}{" "}
+                      · digital{" "}
+                      {formatAmount(
+                        Number(
+                          daily.collectedDigitalUSD ??
+                            daily.collectedByMethod
+                              .filter((m) => !m.paymentMethod.startsWith("CASH_"))
+                              .reduce((sum, m) => sum + m.amountUSD, 0),
+                        ),
+                      )}
+                    </p>
                   </div>
                 </>
               )}
             </div>
           </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {movementFormCard}
+            {movementsCard}
+          </div>
+          {historyCard}
         </>
       )}
 

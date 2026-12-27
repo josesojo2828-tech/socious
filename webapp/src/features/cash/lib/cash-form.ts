@@ -37,6 +37,94 @@ export function buildCloseShiftPayload(
   };
 }
 
+export type CashMovementKind = "INCOME" | "EXPENSE";
+export type CashCurrency = "USD" | "VES" | "USDT";
+
+export interface CashMovementPayload {
+  type: CashMovementKind;
+  amount: number;
+  currency: CashCurrency;
+  paymentMethod: string;
+  reason: string;
+  reference?: string;
+  cashShiftId?: string;
+}
+
+/**
+ * Builds the manual cash movement payload. Returns null when the form is not
+ * submittable (non-positive amount, missing reason/method) so the caller can
+ * disable the submit button with the same rule.
+ */
+export function buildCashMovementPayload(input: {
+  type: CashMovementKind;
+  amount: number;
+  currency: CashCurrency;
+  paymentMethod: string;
+  reason: string;
+  reference?: string;
+  cashShiftId?: string;
+}): CashMovementPayload | null {
+  const amount = Number(input.amount);
+  const reason = input.reason.trim();
+  const paymentMethod = input.paymentMethod.trim();
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (!reason || !paymentMethod) return null;
+
+  return {
+    type: input.type,
+    amount: Math.round(amount * 100) / 100,
+    currency: input.currency,
+    paymentMethod,
+    reason,
+    ...(input.reference?.trim() ? { reference: input.reference.trim() } : {}),
+    ...(input.cashShiftId ? { cashShiftId: input.cashShiftId } : {}),
+  };
+}
+
+/** CSV for the visible movements table (date, type, method, currency, amount, USD, reason, reference). */
+export function movementsToCsv(
+  rows: Array<{
+    createdAt: string;
+    type: CashMovementKind;
+    paymentMethod: string;
+    amount: number | string;
+    currency: string;
+    amountUSD?: number | string;
+    reason: string;
+    reference?: string | null;
+  }>,
+): string {
+  const escape = (value: unknown) => {
+    const text = String(value ?? "");
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const header = [
+    "fecha",
+    "tipo",
+    "metodo",
+    "moneda",
+    "monto",
+    "monto_usd",
+    "motivo",
+    "referencia",
+  ];
+  const lines = rows.map((row) =>
+    [
+      row.createdAt,
+      row.type === "INCOME" ? "Ingreso" : "Egreso",
+      row.paymentMethod,
+      row.currency,
+      row.amount,
+      row.amountUSD ?? "",
+      row.reason,
+      row.reference ?? "",
+    ]
+      .map(escape)
+      .join(","),
+  );
+  return [header.join(","), ...lines].join("\n");
+}
+
 export type ArqueoVerdict = "CUADRA" | "SOBRANTE" | "FALTANTE";
 
 /**

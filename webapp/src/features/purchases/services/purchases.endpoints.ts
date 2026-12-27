@@ -11,6 +11,8 @@ export const PurchaseEndpoints = {
   report: "/api/purchases/report",
   /** Signed URL of the attached invoice — private key (S14 #5). */
   invoice: (purchaseId: string) => `/api/purchases/${purchaseId}/invoice`,
+  /** Resolves a shared invoice link (`/f/<publicId>`) into purchase lines. */
+  importLink: "/api/purchases/import-link",
   /** Shared multipart upload; invoices go under the `purchase` prefix. */
   fileUpload: "/api/file/upload",
 };

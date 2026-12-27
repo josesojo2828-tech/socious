@@ -62,6 +62,10 @@ export interface Sale {
   /** Motivo capturado al anular la venta (obligatorio en el backend). */
   cancelReason?: string | null;
   notes?: string | null;
+  /** Opaque public invoice id for `/f/<publicId>` and purchase import. */
+  publicId?: string | null;
+  /** MinIO key of the generated invoice Excel (private). */
+  excelKey?: string | null;
   client?: { id: string; name: string; phone?: string | null } | null;
   items?: SaleItem[];
   payments?: SalePayment[];

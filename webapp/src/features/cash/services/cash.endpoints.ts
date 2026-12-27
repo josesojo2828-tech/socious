@@ -6,5 +6,8 @@ export const CashEndpoints = {
   currentShift: "/api/cash/shifts/current",
   closeShift: (shiftId: string) => `/api/cash/shifts/${shiftId}/close`,
   movements: (shiftId: string) => `/api/cash/shifts/${shiftId}/movements`,
+  organizationMovements: "/api/cash/movements",
+  shifts: "/api/cash/shifts",
+  shift: (shiftId: string) => `/api/cash/shifts/${shiftId}`,
   daily: "/api/cash/daily",
 };

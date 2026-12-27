@@ -16,4 +16,11 @@ export const SaleEndpoints = {
   importTemplate: "/api/sales/import/template",
   importValidate: "/api/sales/import/validate",
   import: "/api/sales/import",
+  share: (saleId: string) => `/api/sales/${saleId}/share`,
+  excelUpload: (saleId: string) => `/api/sales/${saleId}/excel`,
+  /** Public (no auth) invoice surface for `/f/<publicId>`. */
+  publicInvoice: (publicId: string) =>
+    `/api/public/invoices/${encodeURIComponent(publicId)}`,
+  publicInvoiceExcel: (publicId: string) =>
+    `/api/public/invoices/${encodeURIComponent(publicId)}/excel`,
 };

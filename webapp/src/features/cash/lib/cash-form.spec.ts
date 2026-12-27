@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   arqueoPreview,
+  buildCashMovementPayload,
   buildCloseShiftPayload,
   buildOpenShiftPayload,
   formatAmount,
+  movementsToCsv,
   todayISO,
 } from "./cash-form";
 
@@ -68,6 +70,81 @@ describe("cash-form (S5)", () => {
         verdict: "CUADRA",
       });
     });
+  });
+
+  describe("buildCashMovementPayload", () => {
+    it("builds an expense without a shift (always-active register)", () => {
+      expect(
+        buildCashMovementPayload({
+          type: "EXPENSE",
+          amount: 800.456,
+          currency: "VES",
+          paymentMethod: "CASH_VES",
+          reason: "  Luz del local  ",
+          reference: " rec-1 ",
+        }),
+      ).toEqual({
+        type: "EXPENSE",
+        amount: 800.46,
+        currency: "VES",
+        paymentMethod: "CASH_VES",
+        reason: "Luz del local",
+        reference: "rec-1",
+      });
+    });
+
+    it("attaches the shift when provided", () => {
+      expect(
+        buildCashMovementPayload({
+          type: "INCOME",
+          amount: 20,
+          currency: "USD",
+          paymentMethod: "CASH_USD",
+          reason: "Fondo extra",
+          cashShiftId: "sh-1",
+        }),
+      ).toMatchObject({ cashShiftId: "sh-1" });
+    });
+
+    it("returns null for an empty reason or non-positive amount", () => {
+      expect(
+        buildCashMovementPayload({
+          type: "INCOME",
+          amount: 0,
+          currency: "USD",
+          paymentMethod: "CASH_USD",
+          reason: "x",
+        }),
+      ).toBeNull();
+      expect(
+        buildCashMovementPayload({
+          type: "INCOME",
+          amount: 10,
+          currency: "USD",
+          paymentMethod: "CASH_USD",
+          reason: "   ",
+        }),
+      ).toBeNull();
+    });
+  });
+
+  it("exports movements as CSV with escaped cells", () => {
+    const csv = movementsToCsv([
+      {
+        createdAt: "2026-12-27T12:00:00.000Z",
+        type: "EXPENSE",
+        paymentMethod: "CASH_VES",
+        amount: 800,
+        currency: "VES",
+        amountUSD: 1,
+        reason: 'Luz, "local"',
+        reference: null,
+      },
+    ]);
+    expect(csv.split("\n")[0]).toBe(
+      "fecha,tipo,metodo,moneda,monto,monto_usd,motivo,referencia",
+    );
+    expect(csv).toContain('Egreso,CASH_VES,VES,800,1,"Luz, ""local""",');
   });
 
   describe("format helpers", () => {

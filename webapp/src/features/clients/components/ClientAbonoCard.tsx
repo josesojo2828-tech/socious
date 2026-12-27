@@ -10,6 +10,7 @@ import { useTranslation } from "@/context/i18n.context";
 import { DecimalInput } from "@/shared/components/atoms/DecimalInput";
 import { AmountEquivalents } from "@/shared/components/atoms/AmountEquivalents";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
+import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import type { Sale } from "@/features/sales/types/sale.type";
 import { TenantPaymentMethodEndpoints } from "@/features/tenant-payment-methods/services/tenant-payment-methods.endpoints";
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
@@ -17,7 +18,6 @@ import { todayISO } from "@/features/cash/lib/cash-form";
 import {
   allocateAbonoFifo,
   depositToUSD,
-  toOriginalCurrency,
   totalOpenUSD,
 } from "@/features/clients/lib/client-abono";
 import {
@@ -206,51 +206,35 @@ export function ClientAbonoCard({
     if (!canSubmit) return;
     setSubmitting(true);
     void (async () => {
-      let applied = 0;
-      let failed: unknown = null;
       try {
-        for (const allocation of allocations) {
-          const amountOriginal = toOriginalCurrency(
-            allocation.amountUSD,
-            currency,
-            rates,
-          );
-          if (amountOriginal <= 0) continue;
-          await apiClient.post(SaleEndpoints.payments(allocation.sale.id), {
-            amountOriginal,
-            currency,
-            paymentMethod: method,
-            paidAt: new Date(`${payDate}T12:00:00`).toISOString(),
-          });
-          applied += 1;
-        }
+        // ONE atomic backend call: the server distributes the deposit FIFO
+        // across every open sale of the client (no partial application).
+        const { data } = await apiClient.post<{
+          appliedUSD?: number;
+          payments?: Array<{ saleNumber?: string }>;
+        }>(ClientEndpoints.applyPayment(clientId), {
+          amountOriginal: Number(amount),
+          currency,
+          paymentMethod: method,
+          paidAt: new Date(`${payDate}T12:00:00`).toISOString(),
+        });
+        const appliedCount = data?.payments?.length ?? allocations.length;
         addToast({
           type: "success",
           title: "Abono",
           message:
-            applied === 1
+            appliedCount === 1
               ? "Abono aplicado a 1 venta."
-              : `Abono aplicado a ${applied} ventas.`,
+              : `Abono aplicado a ${appliedCount} ventas.`,
         });
         setAmount("");
         await loadSales();
         onPaid?.();
       } catch (error) {
-        failed = error;
-        if (applied > 0) {
-          await loadSales();
-          onPaid?.();
-        }
         addToast({
           type: "error",
           title: "Abono",
-          message:
-            applied > 0
-              ? `Se aplicó a ${applied} venta(s); el resto falló: ${apiMessage(
-                  failed,
-                  "error desconocido",
-                )}`
-              : apiMessage(error, "No se pudo registrar el abono."),
+          message: apiMessage(error, "No se pudo registrar el abono."),
         });
       } finally {
         setSubmitting(false);

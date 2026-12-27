@@ -130,6 +130,20 @@ interface AppointmentHeatRow {
   status?: string;
 }
 
+const EMPTY_SALES_REPORT: SalesReportSlice = {
+  issued: { count: 0, totalUSD: 0 },
+  collectionsByMonth: [],
+  recentCollections: [],
+  aging: { current: 0, days1_30: 0, days31_60: 0, over60: 0 },
+  openItems: [],
+};
+
+const EMPTY_PURCHASES_REPORT: PurchasesReportSlice = {
+  aging: { current: 0, days1_30: 0, days31_60: 0, over60: 0 },
+  accrualByMonth: [],
+  openItems: [],
+};
+
 const ORDER_STATUS: Record<OrderRow["status"], { label: string; className: string }> = {
   PENDING: {
     label: "Pendiente",
@@ -286,18 +300,22 @@ export default function HomeDashboard() {
           .get<SalesReportSlice>(
             `${SaleEndpoints.report}?${todayRange}`,
           )
-          .then((r) => r.data),
+          .then((r) => r.data)
+          .catch(() => EMPTY_SALES_REPORT),
         apiClient
           .get<SalesReportSlice>(
             `${SaleEndpoints.report}?${yesterdayRange}`,
           )
-          .then((r) => r.data),
+          .then((r) => r.data)
+          .catch(() => EMPTY_SALES_REPORT),
         apiClient
           .get<SalesReportSlice>(SaleEndpoints.report)
-          .then((r) => r.data),
+          .then((r) => r.data)
+          .catch(() => EMPTY_SALES_REPORT),
         apiClient
           .get<PurchasesReportSlice>(PurchaseEndpoints.report)
-          .then((r) => r.data),
+          .then((r) => r.data)
+          .catch(() => EMPTY_PURCHASES_REPORT),
         hasOrders
           ? apiClient
               .get<{ total: number }>(OrderEndpoints.list, {
@@ -338,7 +356,8 @@ export default function HomeDashboard() {
         .get<{ list: SaleRow[]; totalPages: number }>(SaleEndpoints.list, {
           params: { from, limit: 100, page: 1 },
         })
-        .then((r) => r.data);
+        .then((r) => r.data)
+        .catch(() => ({ list: [] as SaleRow[], totalPages: 0 }));
       const extraPages = Math.min(Math.max(firstPage.totalPages - 1, 0), 4);
       const restPages =
         extraPages > 0

@@ -5,12 +5,17 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Coins,
+  Copy,
+  Download,
+  ExternalLink,
+  FileSpreadsheet,
   Loader2,
   Minus,
   Plus,
   Receipt,
   Search,
   Trash2,
+  X,
   Zap,
 } from "lucide-react";
 import { apiClient } from "@/shared/api/api.client";
@@ -24,8 +29,26 @@ import { CasheaLogo } from "@/shared/components/atoms/CasheaLogo";
 import { resolveUnitDecimals, isMeatOrWeight } from "@/features/units/lib/unit-decimals";
 import { useWorkspaceStore } from "@/shared/store/workspace/useWorkspaceStore";
 import { ProductEndpoints } from "@/features/products/services/products.endpoints";
-import type { Product } from "@/features/products/types/product.type";
+import type { Category, Product } from "@/features/products/types/product.type";
 import { SaleEndpoints } from "@/features/sales/services/sales.endpoints";
+import type { Sale } from "@/features/sales/types/sale.type";
+import { CategoryEndpoints } from "@/features/categories/services/categories.endpoints";
+import {
+  PRODUCT_KIND_LABELS,
+  PRODUCT_KIND_NOUN,
+  PRODUCT_STOCK_LABELS,
+  filterPosProducts,
+  flattenCategoryTree,
+  kindParams,
+  type FlatCategory,
+  type ProductKindFilter,
+  type ProductStockFilter,
+} from "@/features/sales/lib/pos-filters";
+import {
+  buildInvoiceDataFromSale,
+  buildSaleInvoiceExcelFile,
+  downloadSaleInvoiceExcelFile,
+} from "@/features/sales/lib/sale-invoice-excel";
 import { OrderEndpoints } from "@/features/orders/services/orders.endpoints";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import { ClientQuickCreateModal } from "@/features/clients/components/ClientQuickCreateModal";
@@ -74,42 +97,8 @@ interface RateSnapshot {
 
 type Paged<T> = { list: T[]; total: number };
 
-/**
- * POS type filter. The backend does the filtering (`isService`,
- * `isRawMaterial`) so the grid never depends on how many products fit in one
- * page; the text search stays local for instant feedback.
- */
-type ProductKindFilter = "todos" | "producto" | "material" | "servicio";
-
-const PRODUCT_KIND_LABELS: Record<ProductKindFilter, string> = {
-  todos: "Todos",
-  producto: "Productos",
-  material: "Materiales",
-  servicio: "Servicios",
-};
-
-const PRODUCT_KIND_NOUN: Record<ProductKindFilter, string> = {
-  todos: "productos",
-  producto: "productos",
-  material: "materiales",
-  servicio: "servicios",
-};
-
 const PRODUCT_PAGE_SIZE = 100;
 const PRODUCT_FETCH_CAP = 1000;
-
-function kindParams(kind: ProductKindFilter): Record<string, unknown> {
-  switch (kind) {
-    case "producto":
-      return { excludeRawMaterials: true, isService: false };
-    case "material":
-      return { isRawMaterial: true };
-    case "servicio":
-      return { isService: true };
-    default:
-      return {};
-  }
-}
 
 /** Every page of the selected kind, so a >100 catalog is not silently cut. */
 async function fetchProductsByKind(kind: ProductKindFilter): Promise<Product[]> {
@@ -159,6 +148,9 @@ export default function PosPage() {
 
   const [query, setQuery] = useState<string>("");
   const [kind, setKind] = useState<ProductKindFilter>("todos");
+  const [stockFilter, setStockFilter] = useState<ProductStockFilter>("todos");
+  const [categoryId, setCategoryId] = useState<string>("todos");
+  const [categories, setCategories] = useState<FlatCategory[]>([]);
   const [productsLoading, setProductsLoading] = useState<boolean>(true);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [clientId, setClientId] = useState<string>("");
@@ -195,6 +187,13 @@ export default function PosPage() {
   >([]);
   const [amount, setAmount] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
+  const [completedSale, setCompletedSale] = useState<{
+    saleNumber: string;
+    publicId: string | null;
+    link: string | null;
+    excelFile: File | null;
+    excelStored: boolean;
+  } | null>(null);
 
   // Reloj vivo para el chip del encabezado.
   const [now, setNow] = useState<Date>(() => new Date());
@@ -247,6 +246,7 @@ export default function PosPage() {
           rateView,
           currentShift,
           settings,
+          categoryRes,
         ] = await Promise.all([
           apiClient.get<Paged<Client>>(ClientEndpoints.list, {
             params: { limit: 100 },
@@ -259,6 +259,9 @@ export default function PosPage() {
             .get<CashShift | null>(CashEndpoints.currentShift)
             .then((response) => response.data),
           getTenantSettings(),
+          apiClient
+            .get<Category[]>(CategoryEndpoints.mine)
+            .catch(() => ({ data: [] as Category[] })),
         ]);
 
         if (cancelled) return;
@@ -268,6 +271,7 @@ export default function PosPage() {
         setShift(currentShift);
         setShiftControl(settings.cash.shiftControl);
         setSettings(settings);
+        setCategories(flattenCategoryTree(categoryRes.data));
         setCreditCadence(settings.credit?.cadence ?? "QUINCENAL");
         setCreditDays(settings.credit?.everyNDays ?? 15);
         setCreditMonthlyDay(settings.credit?.monthlyDay ?? 1);
@@ -453,16 +457,29 @@ export default function PosPage() {
     };
   }, [casheaConfig, casheaFinancedTotal]);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return products;
-    return products.filter((product) =>
-      [product.name, product.sku, product.barcode ?? ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(term),
-    );
-  }, [products, query]);
+  const filtered = useMemo(
+    () =>
+      filterPosProducts(products, {
+        kind,
+        stock: stockFilter,
+        categoryId,
+        query,
+      }),
+    [products, kind, stockFilter, categoryId, query],
+  );
+
+  const hasActiveFilters =
+    kind !== "todos" ||
+    stockFilter !== "todos" ||
+    categoryId !== "todos" ||
+    query.trim() !== "";
+
+  const clearFilters = () => {
+    setKind("todos");
+    setStockFilter("todos");
+    setCategoryId("todos");
+    setQuery("");
+  };
 
   /**
    * Units already in the cart per product, across presentations. The catalog
@@ -536,13 +553,39 @@ export default function PosPage() {
     name: string;
     salePriceUSD?: string | number | null;
   }) => {
-    if (pickProduct) {
-      setCart((current) =>
-        addToCart(current, pickProduct, 1, presentation, wholesaler),
-      );
-    }
+    if (!pickProduct) return;
+    setCart((current) =>
+      addToCart(current, pickProduct, 1, presentation, wholesaler),
+    );
     setPickProduct(null);
     setPickPresentations([]);
+  };
+
+  const closeCompletedSale = () => setCompletedSale(null);
+
+  const copyCompletedLink = async () => {
+    const link = completedSale?.link;
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      addToast({
+        type: "success",
+        title: "Factura",
+        message: "Enlace copiado al portapapeles.",
+      });
+    } catch {
+      addToast({
+        type: "warning",
+        title: "Factura",
+        message: "No se pudo copiar. Copia el enlace manualmente.",
+      });
+    }
+  };
+
+  const downloadCompletedExcel = () => {
+    if (completedSale?.excelFile) {
+      downloadSaleInvoiceExcelFile(completedSale.excelFile);
+    }
   };
 
   /** After a sale or order the POS returns to a clean sheet. */
@@ -805,10 +848,59 @@ export default function PosPage() {
 
     setBusy(true);
     try {
-      const { data } = await apiClient.post<{ saleNumber: string }>(
+      const { data } = await apiClient.post<Sale>(
         SaleEndpoints.create,
         payload,
       );
+
+      // Invoice Excel: generated in the browser, stored in MinIO through the
+      // sale endpoint (`invoice_*.xlsx`, private key) and available offline
+      // for the success modal download.
+      const excelData = buildInvoiceDataFromSale(
+        data,
+        products,
+        activeWorkspace?.name ?? null,
+      );
+      const excelFile =
+        excelData.items.length > 0
+          ? buildSaleInvoiceExcelFile(excelData)
+          : null;
+      let excelStored = false;
+      if (excelFile && data.id) {
+        try {
+          const body = new FormData();
+          body.append("file", excelFile);
+          await apiClient.post(SaleEndpoints.excelUpload(data.id), body, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+          excelStored = true;
+        } catch {
+          // The sale exists; the modal still offers the local download.
+        }
+      }
+
+      let publicId = data.publicId ?? null;
+      if (!publicId && data.id) {
+        try {
+          const { data: shared } = await apiClient.post<{
+            publicId: string;
+          }>(SaleEndpoints.share(data.id));
+          publicId = shared.publicId ?? null;
+        } catch {
+          publicId = null;
+        }
+      }
+      const link = publicId
+        ? `${window.location.origin}/f/${publicId}`
+        : null;
+
+      setCompletedSale({
+        saleNumber: data.saleNumber,
+        publicId,
+        link,
+        excelFile,
+        excelStored,
+      });
       addToast({
         type: "success",
         title: "Venta registrada",
@@ -981,39 +1073,90 @@ export default function PosPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* --------- Productos --------- */}
         <section className="lg:col-span-8">
-          <div className="mb-4 space-y-3">
-            <div className="flex flex-wrap gap-1.5">
-              {(Object.keys(PRODUCT_KIND_LABELS) as ProductKindFilter[]).map(
-                (value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setKind(value)}
-                    aria-pressed={kind === value}
-                    className={
-                      kind === value
-                        ? "rounded-full bg-[#261a66] px-3.5 py-1.5 text-xs font-semibold text-[#e5e8ef]"
-                        : "rounded-full border border-[#261a66]/15 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#261a66]/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
-                    }
-                  >
-                    {PRODUCT_KIND_LABELS[value]}
-                  </button>
-                ),
-              )}
+          <div className={`mb-4 rounded-2xl p-3 sm:p-4 space-y-3 ${GLASS}`}>
+            <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+              <div className="min-w-0">
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  Tipo
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(PRODUCT_KIND_LABELS) as ProductKindFilter[]).map(
+                    (value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setKind(value)}
+                        aria-pressed={kind === value}
+                        className={
+                          kind === value
+                            ? "rounded-full bg-[#261a66] px-3 py-1.5 text-xs font-semibold text-[#e5e8ef] shadow-sm"
+                            : "rounded-full border border-[#261a66]/15 bg-white/50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-[#261a66]/35 hover:bg-[#261a66]/5 dark:border-white/15 dark:bg-transparent dark:text-slate-300 dark:hover:bg-white/5"
+                        }
+                      >
+                        {PRODUCT_KIND_LABELS[value]}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  Disponibilidad
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(PRODUCT_STOCK_LABELS) as ProductStockFilter[]).map(
+                    (value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setStockFilter(value)}
+                        aria-pressed={stockFilter === value}
+                        className={
+                          stockFilter === value
+                            ? "rounded-full bg-[#ef5f18] px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
+                            : "rounded-full border border-[#261a66]/15 bg-white/50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-[#ef5f18]/50 hover:bg-[#ef5f18]/5 dark:border-white/15 dark:bg-transparent dark:text-slate-300 dark:hover:bg-white/5"
+                        }
+                      >
+                        {PRODUCT_STOCK_LABELS[value]}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              <label className="block min-w-[180px] flex-1">
+                <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  Categoría
+                </span>
+                <select
+                  value={categoryId}
+                  onChange={(event) => setCategoryId(event.target.value)}
+                  className="h-[34px] w-full rounded-full border border-[#261a66]/15 bg-white/60 px-3 text-xs font-semibold text-[#0f0a26] outline-none focus:border-[#261a66]/40 dark:border-white/15 dark:bg-slate-950/40 dark:text-slate-100"
+                >
+                  <option value="todos">Todas las categorías</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <div className="flex items-center justify-between">
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#261a66]/10 pt-2.5 dark:border-white/10">
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                 {productsLoading
                   ? "Cargando…"
                   : `Mostrando ${filtered.length} de ${products.length} ${PRODUCT_KIND_NOUN[kind]}`}
               </span>
-              {query.trim() ? (
+              {hasActiveFilters ? (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
-                  className="text-[11px] uppercase tracking-[0.16em] text-[#ef5f18] font-semibold hover:underline"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#ef5f18] font-semibold hover:underline"
                 >
-                  Limpiar búsqueda
+                  <X className="h-3 w-3" /> Limpiar filtros
                 </button>
               ) : null}
             </div>
@@ -1879,6 +2022,89 @@ export default function PosPage() {
           </div>
         </aside>
       </div>
+      {completedSale ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pos-sale-done-title"
+        >
+          <div className={`w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 ${GLASS}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                  Venta registrada
+                </p>
+                <h2
+                  id="pos-sale-done-title"
+                  className="mt-1 text-xl font-semibold tracking-tight text-[#0f0a26] dark:text-slate-100"
+                >
+                  Factura {completedSale.saleNumber}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                onClick={closeCompletedSale}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/60 dark:hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {completedSale.link ? (
+              <div className="rounded-xl border border-[#261a66]/12 dark:border-white/10 p-3 space-y-2">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Enlace público de la factura (el comprador lo puede pegar en
+                  Compras → Importar):
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-lg bg-white/70 dark:bg-slate-950/40 px-2.5 py-1.5 font-mono text-xs text-[#0f0a26] dark:text-slate-200">
+                    {completedSale.link}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void copyCompletedLink()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#261a66] px-3 py-1.5 text-xs font-semibold text-[#e5e8ef] hover:bg-[#33237f]"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copiar
+                  </button>
+                  <Link
+                    href={completedSale.link}
+                    target="_blank"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#261a66]/15 dark:border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/5"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> Ver factura
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-amber-700 dark:text-amber-400">
+                No se pudo generar el enlace público ahora. La venta quedó
+                registrada y el Excel sigue disponible.
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {completedSale.excelFile ? (
+                <button
+                  type="button"
+                  onClick={downloadCompletedExcel}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#ef5f18] px-4 py-2 text-sm font-semibold text-white hover:bg-[#ff7a3d]"
+                >
+                  <Download className="h-4 w-4" /> Descargar Excel
+                </button>
+              ) : null}
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                {completedSale.excelStored
+                  ? "Excel guardado en MinIO"
+                  : "Excel generado localmente"}
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

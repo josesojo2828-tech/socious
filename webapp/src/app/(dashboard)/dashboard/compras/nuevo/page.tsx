@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Download,
+  Link2,
   Loader2,
   Paperclip,
   Plus,
@@ -36,7 +38,10 @@ import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoin
 import type { ExchangeRates } from "@/features/products/lib/price-currency";
 import type { Product } from "@/features/products/types/product.type";
 import { resolveUnitDecimals } from "@/features/units/lib/unit-decimals";
-import type { Purchase } from "@/features/purchases/types/purchase.type";
+import type {
+  ImportedInvoiceLink,
+  Purchase,
+} from "@/features/purchases/types/purchase.type";
 import type { Supplier } from "@/features/suppliers/types/supplier.type";
 import type { TenantSettings } from "@/features/settings/types/tenant-settings.type";
 import {
@@ -164,6 +169,11 @@ export default function NewPurchasePage() {
   const [invoiceFileName, setInvoiceFileName] = useState<string | null>(null);
   const invoiceInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Shared invoice link import (`/f/<publicId>`): fills the lines from the
+  // seller's invoice so the buyer does not re-type products manually.
+  const [invoiceLinkUrl, setInvoiceLinkUrl] = useState<string>("");
+  const [importLinkBusy, setImportLinkBusy] = useState<boolean>(false);
+
   const [pendingDraft, setPendingDraft] = useState<PurchaseDraft | null>(null);
   const [draftOrigin, setDraftOrigin] = useState<"server" | "local">("server");
   const [draftSyncFailed, setDraftSyncFailed] = useState<boolean>(false);
@@ -287,6 +297,70 @@ export default function NewPurchasePage() {
       });
     });
   }, [addToast]);
+
+  const importFromInvoiceLink = async () => {
+    const url = invoiceLinkUrl.trim();
+    if (!url) {
+      addToast({
+        type: "warning",
+        title: "Importar factura",
+        message: "Pegá el enlace de la factura compartida.",
+      });
+      return;
+    }
+    setImportLinkBusy(true);
+    try {
+      const { data } = await apiClient.post<ImportedInvoiceLink>(
+        PurchaseEndpoints.importLink,
+        { url },
+      );
+      const importedLines = data.items.map((item) => ({
+        ...(item.productId ? { productId: item.productId } : {}),
+        productName: item.productName,
+        quantity: String(item.quantity),
+        unitCostUSD: String(item.unitCostUSD),
+      }));
+      if (importedLines.length > 0) {
+        setForm((current) => {
+          const seller = data.issuerName?.trim().toLowerCase();
+          const matchedSupplier = seller
+            ? suppliers.find(
+                (supplier) => supplier.name.trim().toLowerCase() === seller,
+              )
+            : undefined;
+          return {
+            ...current,
+            ...(matchedSupplier ? { supplierId: matchedSupplier.id } : {}),
+            notes: current.notes.trim()
+              ? current.notes
+              : `Importado de factura ${data.saleNumber}${data.issuerName ? ` · ${data.issuerName}` : ""}`,
+            items: importedLines,
+          };
+        });
+        setCatalogSearch("");
+      }
+      addToast({
+        type: data.unmatchedCount > 0 ? "warning" : "success",
+        title: "Importar factura",
+        message:
+          data.matchedCount === data.items.length
+            ? `${data.items.length} producto(s) cargados desde ${data.saleNumber}.`
+            : `${data.matchedCount} de ${data.items.length} productos coincidieron con tu catálogo; el resto quedó como artículo libre.`,
+      });
+      setInvoiceLinkUrl("");
+    } catch (error) {
+      addToast({
+        type: "error",
+        title: "Importar factura",
+        message: apiMessage(
+          error,
+          "No se pudo importar la factura desde ese enlace.",
+        ),
+      });
+    } finally {
+      setImportLinkBusy(false);
+    }
+  };
 
   const handleSaveDraft = async () => {
     if (draftBusy) return;
@@ -639,6 +713,47 @@ export default function NewPurchasePage() {
       ) : null}
 
       <form onSubmit={submitCreate} className="space-y-5">
+        {/* ===== 0 · Importar desde enlace de factura compartida ===== */}
+        <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-3`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-semibold text-[17px] tracking-tight text-[#0f0a26] dark:text-slate-100">
+              <Link2 className="h-4 w-4 text-[#ef5f18]" />
+              Importar desde enlace de factura
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              opcional
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Pegá el enlace público de una factura Socius (
+            <span className="font-mono">…/f/&lt;id&gt;</span>). Se cargan los
+            productos, cantidades y costos; reemplaza las líneas actuales.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="url"
+              value={invoiceLinkUrl}
+              onChange={(event) => setInvoiceLinkUrl(event.target.value)}
+              placeholder="https://tu-dominio.com/f/abc123"
+              aria-label="Enlace de factura compartida"
+              className={`flex-1 ${INPUT}`}
+            />
+            <button
+              type="button"
+              disabled={importLinkBusy || !invoiceLinkUrl.trim()}
+              onClick={() => void importFromInvoiceLink()}
+              className={`h-10 shrink-0 px-4 text-sm disabled:opacity-50 ${CTA_NAVY}`}
+            >
+              {importLinkBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Importar productos
+            </button>
+          </div>
+        </section>
+
         {/* ===== 1 · Proveedor (S14 #1: el flujo empieza acá) ===== */}
         <section className={`rounded-2xl ${GLASS} p-5 sm:p-6 space-y-4`}>
           <div className="flex items-center justify-between gap-3">
