@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../shared/widgets/states.dart';
 import 'data/purchases_api.dart';
 import 'purchase_detail_page.dart';
+import 'purchase_import_page.dart';
 
 class PurchasesPage extends ConsumerStatefulWidget {
   const PurchasesPage({super.key});
@@ -29,6 +30,17 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
     super.dispose();
   }
 
+  Future<void> _openImport() async {
+    final purchaseNumber = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const PurchaseImportPage()),
+    );
+    if (!mounted || purchaseNumber == null) return;
+    ref.invalidate(purchasesProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Compra $purchaseNumber registrada.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final purchases = ref.watch(purchasesProvider(_query));
@@ -45,6 +57,18 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
             decoration: const InputDecoration(
               hintText: 'Número, proveedor o nota',
               prefixIcon: Icon(Icons.search),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonalIcon(
+              key: const Key('purchase-import-button'),
+              onPressed: _openImport,
+              icon: const Icon(Icons.link),
+              label: const Text('Importar factura'),
             ),
           ),
         ),

@@ -4,6 +4,30 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_providers.dart';
 import 'product_models.dart';
 
+/// POS catalog filter key (kind + availability + search). Equality lets
+/// Riverpod cache/family keys behave predictably.
+class CatalogFilter {
+  const CatalogFilter({
+    this.query = '',
+    this.kind = 'todos',
+    this.stock = 'todos',
+  });
+
+  final String query;
+  final String kind;
+  final String stock;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CatalogFilter &&
+      other.query == query &&
+      other.kind == kind &&
+      other.stock == stock;
+
+  @override
+  int get hashCode => Object.hash(query, kind, stock);
+}
+
 class InventoryApi {
   InventoryApi(this._client);
 
@@ -13,16 +37,36 @@ class InventoryApi {
   /// to feed the same search the keyboard uses.
   Future<ProductPage> search({
     String? q,
+    String? kind,
+    String? stockStatus,
     int page = 1,
     int limit = 30,
   }) async {
+    final query = <String, dynamic>{
+      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+      'page': page,
+      'limit': limit,
+    };
+    switch (kind) {
+      case 'producto':
+        query['excludeRawMaterials'] = true;
+        query['isService'] = false;
+        break;
+      case 'material':
+        query['isRawMaterial'] = true;
+        break;
+      case 'servicio':
+        query['isService'] = true;
+        break;
+    }
+    if (stockStatus != null &&
+        stockStatus.isNotEmpty &&
+        stockStatus != 'todos') {
+      query['stockStatus'] = stockStatus;
+    }
     final data = await _client.get<Map<String, dynamic>>(
       '/api/products',
-      query: {
-        if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
-        'page': page,
-        'limit': limit,
-      },
+      query: query,
     );
     return ProductPage.fromJson(data);
   }
@@ -65,6 +109,17 @@ final inventoryApiProvider = Provider<InventoryApi>((ref) {
 final productsProvider = FutureProvider.autoDispose
     .family<ProductPage, String>((ref, query) {
   return ref.watch(inventoryApiProvider).search(q: query);
+});
+
+/// POS catalog: always browsable (empty query shows the catalog) and filtered
+/// server-side by kind and availability.
+final posProductsProvider = FutureProvider.autoDispose
+    .family<ProductPage, CatalogFilter>((ref, filter) {
+  return ref.watch(inventoryApiProvider).search(
+        q: filter.query,
+        kind: filter.kind,
+        stockStatus: filter.stock,
+      );
 });
 
 final productProvider = FutureProvider.autoDispose

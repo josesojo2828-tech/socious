@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/config/app_config.dart';
 import '../../core/exchange/rates.dart';
 import '../../shared/widgets/states.dart';
 import '../clients/client_form_page.dart';
@@ -21,6 +23,20 @@ class _CartLine {
   double quantity;
 }
 
+const _kindLabels = <String, String>{
+  'todos': 'Todos',
+  'producto': 'Productos',
+  'material': 'Materiales',
+  'servicio': 'Servicios',
+};
+
+const _stockLabels = <String, String>{
+  'todos': 'Todos',
+  'con_stock': 'Con stock',
+  'sin_stock': 'Sin stock',
+  'bajo_pedido': 'Bajo pedido',
+};
+
 /// Point of sale: search, cart, totals and one collection. Registering the
 /// sale is `POST /api/sales`; there is no online payment gateway.
 class PosPage extends ConsumerStatefulWidget {
@@ -35,6 +51,8 @@ class _PosPageState extends ConsumerState<PosPage> {
   final _amount = TextEditingController();
   Timer? _debounce;
   String _query = '';
+  String _kind = 'todos';
+  String _stock = 'todos';
   final List<_CartLine> _cart = [];
   String? _methodCode;
   String? _clientId;
@@ -79,6 +97,10 @@ class _PosPageState extends ConsumerState<PosPage> {
   double get _total => _subtotal + _tax;
 
   void _add(ProductSummary product) {
+    if (product.isOutOfStock) {
+      _toast('"${product.name}" no tiene stock.');
+      return;
+    }
     final index =
         _cart.indexWhere((line) => line.product.id == product.id);
     setState(() {
@@ -138,6 +160,7 @@ class _PosPageState extends ConsumerState<PosPage> {
     );
     if (created == null) return;
     ref.invalidate(productsProvider);
+    ref.invalidate(posProductsProvider);
     _add(created);
   }
 
@@ -187,19 +210,31 @@ class _PosPageState extends ConsumerState<PosPage> {
       });
 
       final saleNumber = '${data['saleNumber'] ?? ''}';
+      final saleId = '${data['id'] ?? ''}';
+      String? publicId = data['publicId'] as String?;
+      var excelStored = false;
+      if (saleId.isNotEmpty) {
+        try {
+          final excel = await ref
+              .read(posApiProvider)
+              .generateInvoiceExcel(saleId);
+          publicId = (excel['publicId'] as String?) ?? publicId;
+          excelStored = true;
+        } catch (_) {
+          // The sale exists; the public id from create may still work.
+        }
+      }
+      final link = (publicId != null && publicId.isNotEmpty)
+          ? '${AppConfig.publicBaseUrl}/f/$publicId'
+          : null;
       if (!mounted) return;
+      ref.invalidate(posProductsProvider);
       setState(() {
         _cart.clear();
         _clientId = null;
         _amount.clear();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            saleNumber.isEmpty ? 'Venta registrada.' : 'Venta $saleNumber registrada.',
-          ),
-        ),
-      );
+      await _showSaleDone(saleNumber, link, excelStored);
     } on ApiException catch (error) {
       _toast(error.message);
     } catch (error) {
@@ -207,6 +242,69 @@ class _PosPageState extends ConsumerState<PosPage> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _showSaleDone(
+    String saleNumber,
+    String? link,
+    bool excelStored,
+  ) async {
+    if (!mounted) return;
+    final theme = Theme.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          saleNumber.isEmpty ? 'Venta registrada' : 'Factura $saleNumber',
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (link != null) ...[
+                const Text('Enlace público de la factura:'),
+                const SizedBox(height: 6),
+                SelectableText(
+                  link,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  excelStored
+                      ? 'Excel guardado en MinIO y disponible para descargar.'
+                      : 'El enlace está disponible; el Excel no se pudo guardar ahora.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ] else
+                const Text(
+                  'No se pudo generar el enlace público de esta venta.',
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          if (link != null)
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: link));
+                _toast('Enlace copiado.');
+              },
+              icon: const Icon(Icons.copy, size: 18),
+              label: const Text('Copiar enlace'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Listo'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _toast(String message) {
@@ -220,7 +318,11 @@ class _PosPageState extends ConsumerState<PosPage> {
   Widget build(BuildContext context) {
     final options = ref.watch(paymentOptionsProvider);
     final clients = ref.watch(clientsProvider(''));
-    final results = _query.isEmpty ? null : ref.watch(productsProvider(_query));
+    final results = ref.watch(
+      posProductsProvider(
+        CatalogFilter(query: _query, kind: _kind, stock: _stock),
+      ),
+    );
     final method = _selectedMethod(options.valueOrNull);
     final theme = Theme.of(context);
 
@@ -249,40 +351,98 @@ class _PosPageState extends ConsumerState<PosPage> {
             ),
           ),
         ),
-        if (results != null)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 200),
-            child: results.when(
-              loading: () => const LinearProgressIndicator(minHeight: 2),
-              error: (error, _) => Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text('$error'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final entry in _kindLabels.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text(entry.value),
+                          selected: _kind == entry.key,
+                          showCheckmark: false,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) => setState(() => _kind = entry.key),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              data: (page) {
-                if (page.isEmpty) {
-                  return const EmptyState(
-                    message: 'Nada coincide.',
-                    icon: Icons.search_off,
-                  );
-                }
-                return ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: page.items.length,
-                  itemBuilder: (context, index) {
-                    final product = page.items[index];
-                    return ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.inventory_2_outlined),
-                      title: Text(product.name),
-                      subtitle: Text(_money.format(product.salePriceUSD)),
-                      trailing: const Icon(Icons.add_circle_outline),
-                      onTap: () => _add(product),
-                    );
-                  },
-                );
-              },
-            ),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final entry in _stockLabels.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text(entry.value),
+                          selected: _stock == entry.key,
+                          showCheckmark: false,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) =>
+                              setState(() => _stock = entry.key),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 240),
+          child: results.when(
+            loading: () => const LinearProgressIndicator(minHeight: 2),
+            error: (error, _) => Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text('$error'),
+            ),
+            data: (page) {
+              if (page.isEmpty) {
+                return const EmptyState(
+                  message: 'No hay productos con esos filtros.',
+                  icon: Icons.search_off,
+                );
+              }
+              return ListView.builder(
+                shrinkWrap: true,
+                itemCount: page.items.length,
+                itemBuilder: (context, index) {
+                  final product = page.items[index];
+                  final stock = product.isService
+                      ? 'Servicio'
+                      : product.madeToOrder
+                          ? 'Bajo pedido'
+                          : product.isOutOfStock
+                              ? 'Sin stock'
+                              : '${product.stock.toStringAsFixed(product.stock == product.stock.roundToDouble() ? 0 : 2)} ${product.unit}';
+                  return ListTile(
+                    dense: true,
+                    leading: Icon(
+                      product.isOutOfStock
+                          ? Icons.remove_shopping_cart_outlined
+                          : Icons.inventory_2_outlined,
+                    ),
+                    title: Text(product.name),
+                    subtitle: Text(
+                      '${_money.format(product.salePriceUSD)} · $stock',
+                    ),
+                    trailing: const Icon(Icons.add_circle_outline),
+                    onTap: () => _add(product),
+                  );
+                },
+              );
+            },
+          ),
+        ),
         Expanded(
           child: _cart.isEmpty
               ? const EmptyState(

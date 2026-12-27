@@ -84,6 +84,78 @@ class PurchaseDetail {
   }
 }
 
+class ImportedInvoiceLine {
+  const ImportedInvoiceLine({
+    required this.productName,
+    required this.quantity,
+    required this.unitCostUSD,
+    required this.matched,
+    this.productId,
+    this.sku,
+    this.unit,
+  });
+
+  final String? productId;
+  final String productName;
+  final double quantity;
+  final double unitCostUSD;
+  final bool matched;
+  final String? sku;
+  final String? unit;
+
+  factory ImportedInvoiceLine.fromJson(Map<String, dynamic> json) =>
+      ImportedInvoiceLine(
+        productId: json['productId'] as String?,
+        productName: '${json['productName'] ?? 'Producto'}',
+        quantity: toDouble(json['quantity']),
+        unitCostUSD: toDouble(json['unitCostUSD']),
+        matched: json['matched'] == true,
+        sku: json['sku'] as String?,
+        unit: json['unit'] as String?,
+      );
+}
+
+class ImportedInvoice {
+  const ImportedInvoice({
+    required this.publicId,
+    required this.saleNumber,
+    required this.issueDate,
+    required this.items,
+    required this.matchedCount,
+    required this.unmatchedCount,
+    required this.totalUSD,
+    this.issuerName,
+  });
+
+  final String publicId;
+  final String saleNumber;
+  final DateTime? issueDate;
+  final String? issuerName;
+  final List<ImportedInvoiceLine> items;
+  final int matchedCount;
+  final int unmatchedCount;
+  final double totalUSD;
+
+  factory ImportedInvoice.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'];
+    return ImportedInvoice(
+      publicId: '${json['publicId'] ?? ''}',
+      saleNumber: '${json['saleNumber'] ?? ''}',
+      issueDate: DateTime.tryParse('${json['issueDate'] ?? ''}'),
+      issuerName: json['issuerName'] as String?,
+      items: rawItems is List
+          ? rawItems
+              .whereType<Map<String, dynamic>>()
+              .map(ImportedInvoiceLine.fromJson)
+              .toList(growable: false)
+          : const [],
+      matchedCount: (json['matchedCount'] as num?)?.toInt() ?? 0,
+      unmatchedCount: (json['unmatchedCount'] as num?)?.toInt() ?? 0,
+      totalUSD: toDouble(json['totalUSD']),
+    );
+  }
+}
+
 class PurchasesApi {
   PurchasesApi(this._client);
 
@@ -112,6 +184,18 @@ class PurchasesApi {
 
   Future<void> receive(String id) async {
     await _client.post<dynamic>('/api/purchases/$id/receive');
+  }
+
+  Future<ImportedInvoice> importInvoiceLink(String url) async {
+    final data = await _client.post<Map<String, dynamic>>(
+      '/api/purchases/import-link',
+      body: {'url': url.trim()},
+    );
+    return ImportedInvoice.fromJson(data);
+  }
+
+  Future<Map<String, dynamic>> create(Map<String, dynamic> body) {
+    return _client.post<Map<String, dynamic>>('/api/purchases', body: body);
   }
 }
 

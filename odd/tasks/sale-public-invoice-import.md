@@ -29,6 +29,11 @@
 ### S5 — Better POS filters
 - POS adds a visible filter bar with **Tipo** (Todos / Productos / Materiales / Servicios), **Disponibilidad** (Todos / Con stock / Sin stock / Bajo pedido), **Categoría** and a **Limpiar filtros** action.
 
+### S6 — Mobile parity
+- Mobile POS: always-browsable catalog filtered server-side by kind/availability (`stockStatus`), stock-aware add guard, after-sale dialog with public link + copy button and server-generated Excel stored in MinIO.
+- Mobile purchases: "Importar factura" screen pastes a `/f/<publicId>` link, previews matched/unmatched lines, auto-selects supplier by issuer name when possible and registers the purchase.
+- Mobile link origin resolves from `PUBLIC_APP_URL` (`--dart-define`), falling back to the API base without `/api`.
+
 ---
 
 ## Tasks
@@ -39,6 +44,7 @@
 | T2 | S3 | done |
 | T3 | S4 | done |
 | T4 | S5 | done |
+| T5 | S6 | done |
 
 ---
 
@@ -46,3 +52,4 @@
 
 - **L1** (user): "lo podemos hacer desde el POS, que el mismo POS exporte un excel… que el excel si es posible que se almacene en el minio… se exporte una factura por un enlace, tipo, dominio.com/f/id_publico… y que ese enlace tipo factura se pueda colocar en algo tipo 'importar' en donde se crean las compras".
 - **L2** (user): "en la caja debemos agregar mas filtros, para mostrar productos sin cantidad, y todo eso, y que se vean los filtros bien".
+- **L3** (user): "lanzate unos commits de eso, y porfa, metele a la app movil, para tener todo eso operativo."

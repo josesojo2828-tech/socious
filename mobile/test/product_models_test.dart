@@ -51,6 +51,34 @@ void main() {
       expect(product.isLowStock, isFalse);
     });
 
+    test('flags out-of-stock products but not services or made-to-order', () {
+      final empty = ProductSummary.fromJson({
+        'id': 'p-1',
+        'name': 'Harina PAN',
+        'sku': 'PAN-1KG',
+        'stock': 0,
+      });
+      final madeToOrder = ProductSummary.fromJson({
+        'id': 'p-2',
+        'name': 'Torta',
+        'sku': 'TOR-1',
+        'stock': 0,
+        'madeToOrder': true,
+      });
+      final service = ProductSummary.fromJson({
+        'id': 'p-3',
+        'name': 'Delivery',
+        'sku': 'SRV-1',
+        'stock': 0,
+        'isService': true,
+      });
+
+      expect(empty.isOutOfStock, isTrue);
+      expect(madeToOrder.madeToOrder, isTrue);
+      expect(madeToOrder.isOutOfStock, isFalse);
+      expect(service.isOutOfStock, isFalse);
+    });
+
     test('only renders absolute image URLs', () {
       final key = ProductSummary.fromJson({
         'id': 'p-1',

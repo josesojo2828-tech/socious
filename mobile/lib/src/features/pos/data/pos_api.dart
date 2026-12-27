@@ -41,6 +41,19 @@ class PosApi {
   Future<Map<String, dynamic>> createSale(Map<String, dynamic> body) {
     return _client.post<Map<String, dynamic>>('/api/sales', body: body);
   }
+
+  /// Generates the invoice Excel on the server, stores it in MinIO and
+  /// ensures the sale has a public link id.
+  Future<Map<String, dynamic>> generateInvoiceExcel(String saleId) {
+    return _client.post<Map<String, dynamic>>(
+      '/api/sales/$saleId/excel/generate',
+    );
+  }
+
+  /// Ensures a public id exists for legacy sales.
+  Future<Map<String, dynamic>> ensureShare(String saleId) {
+    return _client.post<Map<String, dynamic>>('/api/sales/$saleId/share');
+  }
 }
 
 final posApiProvider = Provider<PosApi>((ref) {

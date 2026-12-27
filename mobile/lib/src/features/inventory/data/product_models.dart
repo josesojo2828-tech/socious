@@ -18,6 +18,7 @@ class ProductSummary {
     this.categoryName,
     this.isService = false,
     this.isRawMaterial = false,
+    this.madeToOrder = false,
   });
 
   final String id;
@@ -34,10 +35,13 @@ class ProductSummary {
   final String? categoryName;
   final bool isService;
   final bool isRawMaterial;
+  final bool madeToOrder;
 
   bool get isActive => status == 'ACTIVE';
 
   bool get isLowStock => !isService && stock <= minStock;
+
+  bool get isOutOfStock => !isService && !madeToOrder && stock <= 0;
 
   /// Only absolute URLs render; a MinIO key would need the file endpoint.
   bool get hasRenderableImage =>
@@ -60,6 +64,7 @@ class ProductSummary {
       categoryName: category is Map ? category['name'] as String? : null,
       isService: json['isService'] == true,
       isRawMaterial: json['isRawMaterial'] == true,
+      madeToOrder: json['madeToOrder'] == true,
     );
   }
 }
