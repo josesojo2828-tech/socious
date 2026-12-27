@@ -1,5 +1,7 @@
 "use client";
 
+// POS catalog filters + public invoice link share (rebuild trigger).
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
