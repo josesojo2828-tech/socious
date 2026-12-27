@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -9,10 +10,14 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor, type File } from "@nest-lab/fastify-multer";
 import type { FastifyReply } from "fastify";
 import { PrismaService } from "nestjs-prisma";
+import { StorageService } from "../file/storage.service";
 import { SaleService, SaleScope } from "./sale.service";
 import { SaleReturnService } from "./sale-return.service";
 import { SaleImportService } from "./import/sale-import.service";
@@ -31,6 +36,8 @@ import {
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
 import type { RequestWithUser } from "src/shared/types/server.type";
 
 /**
@@ -38,7 +45,8 @@ import type { RequestWithUser } from "src/shared/types/server.type";
  * dated independently and the accrual/collections report.
  */
 @Controller("api/sales")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("sales.view")
 export class SaleController {
   private readonly organizationScope: OrganizationScopeService;
 
@@ -48,6 +56,7 @@ export class SaleController {
     private readonly saleImportService: SaleImportService,
     private readonly workspaceContext: WorkspaceContextService,
     private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
   ) {
     this.organizationScope = new OrganizationScopeService(this.prisma);
   }
@@ -192,6 +201,51 @@ export class SaleController {
   ) {
     const scope = await this.resolveScope(request);
     return this.saleService.waive(scope, id, body, request.user?.id);
+  }
+
+  /** Ensures the sale has an opaque public invoice id (legacy sales too). */
+  @Post(":id/share")
+  async share(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.saleService.ensurePublicShare(scope, id);
+  }
+
+  /**
+   * Stores the POS-generated invoice Excel in MinIO under a private
+   * `invoice_*` key (served only through the public invoice token route).
+   */
+  @Post(":id/excel")
+  @UseInterceptors(FileInterceptor("file"))
+  async uploadExcel(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @UploadedFile() file: File,
+  ) {
+    const scope = await this.resolveScope(request);
+    if (!file || !file.buffer) {
+      throw new BadRequestException("Debe adjuntar el Excel de la factura.");
+    }
+    if (file.size && file.size > 5 * 1024 * 1024) {
+      throw new BadRequestException("El Excel excede el máximo de 5MB.");
+    }
+    const validMime =
+      file.mimetype ===
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const validName = /\.xlsx$/i.test(file.originalname ?? "");
+    if (!validMime && !validName) {
+      throw new BadRequestException("El archivo debe ser un Excel (.xlsx).");
+    }
+
+    const key = `invoice_${id}_${Date.now()}.xlsx`;
+    await this.storageService.uploadFile(
+      file.buffer,
+      key,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    return this.saleService.setInvoiceExcel(scope, id, key);
   }
 
   @Patch(":id/client")

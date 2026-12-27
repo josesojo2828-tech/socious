@@ -49,26 +49,59 @@ const makeService = (settings: any = { cash: { shiftControl: true } }) => {
   const tx = makeTx();
   const prisma = { ...tx, $transaction: jest.fn(async (fn: any) => fn(tx)) };
   const tenantSettings = { get: jest.fn().mockResolvedValue(settings) };
+  const exchangeService = {
+    resolveRatesAt: jest.fn().mockResolvedValue({ rateBcv: 800, rateUsdt: 900 }),
+  };
   return {
-    service: new CashService(prisma as any, tenantSettings as any),
+    service: new CashService(
+      prisma as any,
+      tenantSettings as any,
+      exchangeService as any,
+    ),
     prisma,
     tx,
     tenantSettings,
+    exchangeService,
   };
 };
 
-/**
- * Every `computeExpected` call runs the same four aggregates, so the mocks
- * return stable values for all of them (the shift detail and the mutation
- * both recompute the drawer).
- */
-const queueMovementAggregates = (
+/** Sets the rows `computeShiftTotals` reads for a shift. */
+const queueShiftRows = (
   tx: ReturnType<typeof makeTx>,
-  income: number,
-  expense: number,
+  rows: {
+    income?: number;
+    expense?: number;
+    salePayments?: Array<{ amountUSD: number; paymentMethod?: string }>;
+    purchasePayments?: Array<{ amountUSD: number; paymentMethod?: string }>;
+  },
 ) => {
-  tx.cashMovement.aggregate.mockImplementation(async (args: any) =>
-    sum(args.where.type === "EXPENSE" ? expense : income),
+  const movements: any[] = [];
+  if (rows.income !== undefined) {
+    movements.push({
+      type: "INCOME",
+      amountUSD: rows.income,
+      paymentMethod: "CASH_USD",
+    });
+  }
+  if (rows.expense !== undefined) {
+    movements.push({
+      type: "EXPENSE",
+      amountUSD: rows.expense,
+      paymentMethod: "CASH_USD",
+    });
+  }
+  tx.cashMovement.findMany.mockResolvedValue(movements);
+  tx.salePayment.findMany.mockResolvedValue(
+    (rows.salePayments ?? []).map((row) => ({
+      paymentMethod: "CASH_USD",
+      ...row,
+    })),
+  );
+  tx.purchasePayment.findMany.mockResolvedValue(
+    (rows.purchasePayments ?? []).map((row) => ({
+      paymentMethod: "CASH_USD",
+      ...row,
+    })),
   );
 };
 
@@ -101,9 +134,12 @@ describe("CashService", () => {
   it("recomputes the expected drawer after a movement", async () => {
     const { service, tx } = makeService();
     tx.cashShift.findFirst.mockResolvedValue(SHIFT);
-    queueMovementAggregates(tx, 40, 15);
-    tx.salePayment.aggregate.mockResolvedValue(sumUSD(20));
-    tx.purchasePayment.aggregate.mockResolvedValue(sumUSD(5));
+    queueShiftRows(tx, {
+      income: 40,
+      expense: 15,
+      salePayments: [{ amountUSD: 20 }],
+      purchasePayments: [{ amountUSD: 5 }],
+    });
 
     await service.addMovement({ organizationId: ORG_A, userId: "u-1" }, "sh-1", {
       type: "INCOME",
@@ -118,9 +154,12 @@ describe("CashService", () => {
   it("closes the shift with the expected amount and the difference", async () => {
     const { service, tx } = makeService();
     tx.cashShift.findFirst.mockResolvedValue(SHIFT);
-    queueMovementAggregates(tx, 30, 10);
-    tx.salePayment.aggregate.mockResolvedValue(sumUSD(150));
-    tx.purchasePayment.aggregate.mockResolvedValue(sumUSD(20));
+    queueShiftRows(tx, {
+      income: 30,
+      expense: 10,
+      salePayments: [{ amountUSD: 150 }],
+      purchasePayments: [{ amountUSD: 20 }],
+    });
 
     const closed = await service.closeShift(
       { organizationId: ORG_A, userId: "u-9" },
@@ -134,6 +173,81 @@ describe("CashService", () => {
     expect(closed.differenceUSD).toBe(-5);
     expect(closed.status).toBe("CLOSED");
     expect(closed.closedById).toBe("u-9");
+  });
+
+  it("separates cash from digital methods in the shift drawer", async () => {
+    const { service, prisma } = makeService();
+    prisma.cashShift.findFirst.mockResolvedValue(SHIFT);
+    queueShiftRows(prisma, {
+      salePayments: [
+        { amountUSD: 100, paymentMethod: "CASH_USD" },
+        { amountUSD: 50, paymentMethod: "ZELLE" },
+        { amountUSD: 25, paymentMethod: "CASH_VES" },
+      ],
+      purchasePayments: [{ amountUSD: 20, paymentMethod: "TRANSFER" }],
+    });
+
+    const shift = await service.getShift({ organizationId: ORG_A }, "sh-1");
+
+    // cash: 100 opening + 100 + 25 = 225; digital: 50 Zelle − 20 transfer = 30
+    expect(shift.expectedAmountUSD).toBe(225);
+    expect(shift.expectedDigitalUSD).toBe(30);
+    expect(shift.digitalBreakdown.byMethod).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ paymentMethod: "ZELLE", netUSD: 50 }),
+        expect.objectContaining({ paymentMethod: "TRANSFER", netUSD: -20 }),
+      ]),
+    );
+  });
+
+  it("records a movement without a shift when shift control is off", async () => {
+    const { service, prisma, tx, exchangeService } = makeService({
+      cash: { shiftControl: false },
+    });
+    tx.cashMovement.create.mockImplementation(async (args: any) =>
+      Promise.resolve({ id: "mv-1", ...args.data }),
+    );
+
+    const movement = await service.recordMovement(
+      { organizationId: ORG_A, userId: "u-1" },
+      {
+        type: "EXPENSE",
+        amount: 800,
+        currency: "VES",
+        paymentMethod: "CASH_VES",
+        reason: "Luz",
+      },
+    );
+
+    expect(prisma.$transaction).toHaveBeenCalled();
+    expect(tx.cashMovement.create.mock.calls[0][0].data).toEqual(
+      expect.objectContaining({
+        cashShiftId: null,
+        organizationId: ORG_A,
+        currency: "VES",
+        paymentMethod: "CASH_VES",
+        amountUSD: 1,
+        amountVES: 800,
+        rateBcv: 800,
+      }),
+    );
+    expect(exchangeService.resolveRatesAt).toHaveBeenCalledWith(
+      ORG_A,
+      expect.any(Date),
+    );
+    expect(movement.id).toBe("mv-1");
+  });
+
+  it("refuses a movement without an open shift when shift control is on", async () => {
+    const { service, tx } = makeService();
+    tx.cashShift.findFirst.mockResolvedValue(null);
+
+    await expect(
+      service.recordMovement(
+        { organizationId: ORG_A, userId: "u-1" },
+        { type: "EXPENSE", amount: 10, reason: "Papelería" },
+      ),
+    ).rejects.toThrow(/Abre un turno/);
   });
 
   it("raises NotFound when the shift belongs to another tenant", async () => {
@@ -157,8 +271,8 @@ describe("CashService", () => {
         { amountUSD: "3.00" },
       ]);
       ctx.tx.cashMovement.aggregate
-        .mockResolvedValueOnce({ _sum: { amount: "7.00" } })
-        .mockResolvedValueOnce({ _sum: { amount: "2.00" } });
+        .mockResolvedValueOnce({ _sum: { amountUSD: "7.00" } })
+        .mockResolvedValueOnce({ _sum: { amountUSD: "2.00" } });
       return ctx;
     };
 

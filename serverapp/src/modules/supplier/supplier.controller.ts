@@ -21,12 +21,15 @@ import {
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
 import type { RequestWithUser } from "src/shared/types/server.type";
 import { CreateSupplierLocationDto, UpdateSupplierLocationDto } from "./dto/supplier-location.dto";
 
 /** Supplier directory (S4), tenant-scoped like the client module. */
 @Controller("api/suppliers")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("suppliers.manage")
 export class SupplierController {
   private readonly organizationScope: OrganizationScopeService;
 

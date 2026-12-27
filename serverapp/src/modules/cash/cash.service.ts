@@ -8,7 +8,15 @@ import {
 import { PrismaService } from "nestjs-prisma";
 import type { Prisma } from "@prisma/client";
 import { TenantSettingsService } from "src/shared/services/tenant-settings.service";
-import { round2 } from "src/shared/utils/money";
+import { ExchangeService } from "../exchange/exchange.service";
+import { round2, buildPaymentAmounts, type RateSnapshot } from "src/shared/utils/money";
+import {
+  currencyForPaymentMethod,
+  defaultCashMethodForCurrency,
+  isCashPaymentMethod,
+  isSupportedCurrency,
+  type CurrencyCode,
+} from "src/shared/constants/payment-methods";
 import {
   CreateCashMovementDto,
   CreateCashRegisterDto,
@@ -29,19 +37,172 @@ export interface CashScope {
   userId?: string | null;
 }
 
+export interface ShiftMovementRow {
+  type: string;
+  amountUSD: unknown;
+  paymentMethod?: string | null;
+}
+
+export interface ShiftPaymentRow {
+  amountUSD: unknown;
+  paymentMethod?: string | null;
+}
+
+export interface ShiftCashBucket {
+  openingUSD: number;
+  incomeUSD: number;
+  expenseUSD: number;
+  salesUSD: number;
+  purchasesUSD: number;
+  expectedUSD: number;
+}
+
+export interface ShiftDigitalMethodRow {
+  paymentMethod: string;
+  inflowUSD: number;
+  outflowUSD: number;
+  netUSD: number;
+  count: number;
+}
+
+export interface ShiftDigitalBucket {
+  incomeUSD: number;
+  expenseUSD: number;
+  salesUSD: number;
+  purchasesUSD: number;
+  netUSD: number;
+  byMethod: ShiftDigitalMethodRow[];
+}
+
+export interface ShiftTotals {
+  expectedCashUSD: number;
+  expectedDigitalUSD: number;
+  cash: ShiftCashBucket;
+  digital: ShiftDigitalBucket;
+}
+
+/**
+ * Single source of truth for the drawer math: physical cash (opening float +
+ * cash movements + cash collections − cash supplier payments) is separated
+ * from digital flow (Zelle, Pago Móvil, transfer, Card, Cashea, customs).
+ * Every amount is normalized to USD (amountUSD) with the day's rate.
+ */
+export function computeShiftTotals(input: {
+  initialAmountUSD: unknown;
+  movements: ShiftMovementRow[];
+  salePayments: ShiftPaymentRow[];
+  purchasePayments: ShiftPaymentRow[];
+}): ShiftTotals {
+  const opening = round2(Number(input.initialAmountUSD ?? 0));
+  let cashIncome = 0;
+  let cashExpense = 0;
+  let digitalIncome = 0;
+  let digitalExpense = 0;
+  let cashSales = 0;
+  let cashPurchases = 0;
+  let digitalSales = 0;
+  let digitalPurchases = 0;
+  const byMethod = new Map<string, ShiftDigitalMethodRow>();
+
+  const addDigital = (
+    paymentMethod: string,
+    inflow: number,
+    outflow: number,
+  ) => {
+    const method = paymentMethod || "OTHER";
+    const row =
+      byMethod.get(method) ??
+      { paymentMethod: method, inflowUSD: 0, outflowUSD: 0, netUSD: 0, count: 0 };
+    row.inflowUSD = round2(row.inflowUSD + inflow);
+    row.outflowUSD = round2(row.outflowUSD + outflow);
+    row.netUSD = round2(row.inflowUSD - row.outflowUSD);
+    row.count += 1;
+    byMethod.set(method, row);
+  };
+
+  for (const movement of input.movements ?? []) {
+    const amount = round2(Number(movement.amountUSD ?? 0));
+    const isCash = isCashPaymentMethod(movement.paymentMethod);
+    if (movement.type === "INCOME") {
+      if (isCash) cashIncome = round2(cashIncome + amount);
+      else {
+        digitalIncome = round2(digitalIncome + amount);
+        addDigital(movement.paymentMethod ?? "OTHER", amount, 0);
+      }
+    } else {
+      if (isCash) cashExpense = round2(cashExpense + amount);
+      else {
+        digitalExpense = round2(digitalExpense + amount);
+        addDigital(movement.paymentMethod ?? "OTHER", 0, amount);
+      }
+    }
+  }
+
+  for (const payment of input.salePayments ?? []) {
+    const amount = round2(Number(payment.amountUSD ?? 0));
+    if (isCashPaymentMethod(payment.paymentMethod)) {
+      cashSales = round2(cashSales + amount);
+    } else {
+      digitalSales = round2(digitalSales + amount);
+      addDigital(payment.paymentMethod ?? "OTHER", amount, 0);
+    }
+  }
+
+  for (const payment of input.purchasePayments ?? []) {
+    const amount = round2(Number(payment.amountUSD ?? 0));
+    if (isCashPaymentMethod(payment.paymentMethod)) {
+      cashPurchases = round2(cashPurchases + amount);
+    } else {
+      digitalPurchases = round2(digitalPurchases + amount);
+      addDigital(payment.paymentMethod ?? "OTHER", 0, amount);
+    }
+  }
+
+  const expectedCashUSD = round2(
+    opening + cashIncome - cashExpense + cashSales - cashPurchases,
+  );
+  const expectedDigitalUSD = round2(
+    digitalIncome + digitalSales - digitalExpense - digitalPurchases,
+  );
+
+  return {
+    expectedCashUSD,
+    expectedDigitalUSD,
+    cash: {
+      openingUSD: opening,
+      incomeUSD: cashIncome,
+      expenseUSD: cashExpense,
+      salesUSD: cashSales,
+      purchasesUSD: cashPurchases,
+      expectedUSD: expectedCashUSD,
+    },
+    digital: {
+      incomeUSD: digitalIncome,
+      expenseUSD: digitalExpense,
+      salesUSD: digitalSales,
+      purchasesUSD: digitalPurchases,
+      netUSD: expectedDigitalUSD,
+      byMethod: [...byMethod.values()].sort((a, b) =>
+        a.paymentMethod.localeCompare(b.paymentMethod),
+      ),
+    },
+  };
+}
+
 /**
  * Cash registers, shifts and manual movements (S7 support).
  *
- * A shift's `expectedAmountUSD` is the system view: opening float plus every
- * cash movement, plus the sale payments collected in the shift, minus the
- * supplier payments made from it. The difference against the blind count is
- * what the owner reviews at close.
+ * A shift's `expectedAmountUSD` is the physical cash system view: opening
+ * float plus cash movements and cash collections minus cash supplier payments.
+ * Digital methods are reported separately so the blind count only compares
+ * what is actually in the drawer.
  */
 @Injectable()
 export class CashService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tenantSettings: TenantSettingsService,
+    private readonly exchangeService: ExchangeService,
     private readonly eventEmitter?: EventEmitter2,
   ) {}
 
@@ -69,7 +230,7 @@ export class CashService {
    * `date` is a `YYYY-MM-DD` interpreted as a UTC day; `from`/`to` are full
    * timestamps for callers that know the business timezone (the frontend
    * computes the local day). Sales and purchases are filtered by the tenant,
-   * movements by their shift's register.
+   * movements by their tenant (with or without a shift).
    */
   async getDailySummary(
     scope: CashScope,
@@ -85,9 +246,12 @@ export class CashService {
       paidAt: { gte: start, lt: end },
       purchase: { organizationId: scope.organizationId, deletedAt: null },
     };
-    const movementWhere = {
+    const movementWhere: Prisma.CashMovementWhereInput = {
       createdAt: { gte: start, lt: end },
-      cashShift: { cashRegister: { organizationId: scope.organizationId } },
+      OR: [
+        { organizationId: scope.organizationId },
+        { cashShift: { cashRegister: { organizationId: scope.organizationId } } },
+      ],
     };
 
     const [salePayments, purchasePayments, income, expense] =
@@ -98,24 +262,31 @@ export class CashService {
         }),
         this.prisma.purchasePayment.findMany({
           where: purchaseWhere,
-          select: { amountUSD: true },
+          select: { paymentMethod: true, amountUSD: true },
         }),
         this.prisma.cashMovement.aggregate({
           where: { ...movementWhere, type: "INCOME" },
-          _sum: { amount: true },
+          _sum: { amountUSD: true },
         }),
         this.prisma.cashMovement.aggregate({
           where: { ...movementWhere, type: "EXPENSE" },
-          _sum: { amount: true },
+          _sum: { amountUSD: true },
         }),
       ]);
 
     const byMethod = new Map<string, { count: number; amountUSD: number }>();
     let collectedUSD = 0;
+    let collectedCashUSD = 0;
+    let collectedDigitalUSD = 0;
 
     for (const payment of salePayments) {
       const amount = round2(Number(payment.amountUSD ?? 0));
       collectedUSD = round2(collectedUSD + amount);
+      if (isCashPaymentMethod(payment.paymentMethod)) {
+        collectedCashUSD = round2(collectedCashUSD + amount);
+      } else {
+        collectedDigitalUSD = round2(collectedDigitalUSD + amount);
+      }
 
       const bucket = byMethod.get(payment.paymentMethod) ?? {
         count: 0,
@@ -126,14 +297,21 @@ export class CashService {
       byMethod.set(payment.paymentMethod, bucket);
     }
 
-    const paidToSuppliersUSD = round2(
-      purchasePayments.reduce(
-        (sum, payment) => sum + Number(payment.amountUSD ?? 0),
-        0,
-      ),
-    );
-    const incomeUSD = round2(Number(income._sum.amount ?? 0));
-    const expenseUSD = round2(Number(expense._sum.amount ?? 0));
+    let paidToSuppliersUSD = 0;
+    let paidToSuppliersCashUSD = 0;
+    let paidToSuppliersDigitalUSD = 0;
+    for (const payment of purchasePayments) {
+      const amount = round2(Number(payment.amountUSD ?? 0));
+      paidToSuppliersUSD = round2(paidToSuppliersUSD + amount);
+      if (isCashPaymentMethod(payment.paymentMethod)) {
+        paidToSuppliersCashUSD = round2(paidToSuppliersCashUSD + amount);
+      } else {
+        paidToSuppliersDigitalUSD = round2(paidToSuppliersDigitalUSD + amount);
+      }
+    }
+
+    const incomeUSD = round2(Number(income._sum.amountUSD ?? 0));
+    const expenseUSD = round2(Number(expense._sum.amountUSD ?? 0));
 
     return {
       from: start.toISOString(),
@@ -141,6 +319,8 @@ export class CashService {
       shiftControl: (await this.tenantSettings.get(scope.organizationId)).cash
         .shiftControl,
       collectedUSD,
+      collectedCashUSD,
+      collectedDigitalUSD,
       collectedByMethod: [...byMethod.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([paymentMethod, value]) => ({
@@ -148,6 +328,8 @@ export class CashService {
           ...value,
         })),
       paidToSuppliersUSD,
+      paidToSuppliersCashUSD,
+      paidToSuppliersDigitalUSD,
       movementsIncomeUSD: incomeUSD,
       movementsExpenseUSD: expenseUSD,
       // What entered the business that day, whatever the source.
@@ -155,6 +337,35 @@ export class CashService {
         collectedUSD + incomeUSD - expenseUSD - paidToSuppliersUSD,
       ),
     };
+  }
+
+  /** Manual movements of the tenant in a date window (shift or always-open). */
+  async listOrganizationMovements(
+    scope: CashScope,
+    query: { date?: string; from?: string; to?: string },
+  ) {
+    if (!scope.organizationId) return [];
+    const { start, end } = resolveDayRange(query);
+
+    return this.prisma.cashMovement.findMany({
+      where: {
+        createdAt: { gte: start, lt: end },
+        OR: [
+          { organizationId: scope.organizationId },
+          { cashShift: { cashRegister: { organizationId: scope.organizationId } } },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+      include: {
+        cashShift: {
+          select: {
+            id: true,
+            cashRegister: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
   }
 
   private registerWhere(
@@ -358,9 +569,23 @@ export class CashService {
       }),
     ]);
 
-    const expected = await this.computeExpected(shift);
+    const totals = computeShiftTotals({
+      initialAmountUSD: shift.initialAmountUSD,
+      movements: movements as unknown as ShiftMovementRow[],
+      salePayments: salePayments as unknown as ShiftPaymentRow[],
+      purchasePayments: purchasePayments as unknown as ShiftPaymentRow[],
+    });
 
-    return { ...shift, movements, salePayments, purchasePayments, expectedAmountUSD: expected };
+    return {
+      ...shift,
+      movements,
+      salePayments,
+      purchasePayments,
+      expectedAmountUSD: totals.expectedCashUSD,
+      expectedDigitalUSD: totals.expectedDigitalUSD,
+      cashBreakdown: totals.cash,
+      digitalBreakdown: totals.digital,
+    };
   }
 
   async listMovements(scope: CashScope, shiftId: string) {
@@ -372,6 +597,10 @@ export class CashService {
     });
   }
 
+  /**
+   * Creates a movement inside an open shift (legacy shift route). The
+   * always-active/tenant route is `recordMovement`.
+   */
   async addMovement(
     scope: CashScope,
     shiftId: string,
@@ -385,38 +614,27 @@ export class CashService {
       );
     }
 
+    const prepared = await this.prepareMovement(scope, data);
+
     const movement = await this.prisma.$transaction(async (tx) => {
       const created = await tx.cashMovement.create({
         data: {
           cashShiftId: shiftId,
-          type: data.type,
-          amount: data.amount,
-          currency: data.currency?.trim() || "USD",
-          paymentMethod: data.paymentMethod?.trim() || "CASH_USD",
-          reason: data.reason.trim(),
-          reference: data.reference?.trim() || null,
-          createdById: scope.userId ?? null,
+          organizationId: scope.organizationId,
+          ...prepared,
         },
       });
 
-      const expected = await this.computeExpected(shift, tx);
+      const totals = await this.computeExpected(shift, tx);
       await tx.cashShift.update({
         where: { id: shiftId },
-        data: { expectedAmountUSD: expected },
+        data: {
+          expectedAmountUSD: totals.expectedCashUSD,
+          expectedDigitalUSD: totals.expectedDigitalUSD,
+        },
       });
 
-      this.emitBusinessEvent(
-        "erp.cash.movement_recorded",
-        scope.userId,
-        scope.organizationId,
-        {
-          shiftId,
-          type: data.type,
-          amount: data.amount,
-          currency: data.currency ?? "USD",
-          paymentMethod: data.paymentMethod ?? "CASH_USD",
-        },
-      );
+      this.emitMovementEvent(scope, shiftId, created);
 
       return created;
     });
@@ -425,8 +643,167 @@ export class CashService {
   }
 
   /**
+   * Records a manual income/expense/withdrawal for the tenant.
+   *
+   * With `cash.shiftControl = true` the movement attaches to the caller's open
+   * shift (or the explicit `cashShiftId`). With shift control off there is no
+   * shift: the movement is stored with `organizationId` and null shift, so the
+   * daily ledger and the always-active drawer see it.
+   */
+  async recordMovement(scope: CashScope, data: CreateCashMovementDto) {
+    if (!scope.organizationId) {
+      throw new ForbiddenException(
+        "Crea una organización para registrar movimientos de caja.",
+      );
+    }
+
+    const settings = await this.tenantSettings.get(scope.organizationId);
+    const shiftControl = settings.cash.shiftControl;
+
+    if (!shiftControl && data.cashShiftId) {
+      throw new ConflictException(
+        "El control de caja está desactivado: registra el movimiento sin turno o habilita el control en Configuración.",
+      );
+    }
+
+    const prepared = await this.prepareMovement(scope, data);
+
+    return this.prisma.$transaction(async (tx) => {
+      let shiftId: string | null = null;
+      let shiftForTotals: {
+        id: string;
+        initialAmountUSD: Prisma.Decimal | number;
+      } | null = null;
+
+      if (shiftControl) {
+        const where: Prisma.CashShiftWhereInput = data.cashShiftId
+          ? {
+              id: data.cashShiftId,
+              cashRegister: { organizationId: scope.organizationId },
+            }
+          : {
+              status: "OPEN",
+              openedById: scope.userId ?? "",
+              cashRegister: { organizationId: scope.organizationId },
+            };
+
+        const shift = await tx.cashShift.findFirst({ where });
+        if (!shift) {
+          throw data.cashShiftId
+            ? new NotFoundException("Turno no encontrado.")
+            : new ConflictException(
+                "Abre un turno de caja antes de registrar movimientos.",
+              );
+        }
+        if (shift.status !== "OPEN") {
+          throw new ConflictException(
+            "Solo se pueden registrar movimientos en un turno abierto.",
+          );
+        }
+        shiftId = shift.id;
+        shiftForTotals = shift;
+      }
+
+      const created = await tx.cashMovement.create({
+        data: {
+          cashShiftId: shiftId,
+          organizationId: scope.organizationId,
+          ...prepared,
+        },
+      });
+
+      if (shiftId && shiftForTotals) {
+        const totals = await this.computeExpected(shiftForTotals, tx);
+        await tx.cashShift.update({
+          where: { id: shiftId },
+          data: {
+            expectedAmountUSD: totals.expectedCashUSD,
+            expectedDigitalUSD: totals.expectedDigitalUSD,
+          },
+        });
+      }
+
+      this.emitMovementEvent(scope, shiftId, created);
+
+      return created;
+    });
+  }
+
+  /**
+   * Resolves method/currency and normalizes the amount with the rate of the
+   * movement day. Payment method owns currency (CASH_VES is VES, etc.); a
+   * custom method falls back to the explicit currency or USD.
+   */
+  private async prepareMovement(
+    scope: CashScope,
+    data: CreateCashMovementDto,
+  ) {
+    const currency: CurrencyCode = isSupportedCurrency(data.currency ?? "")
+      ? (data.currency as CurrencyCode)
+      : "USD";
+    const methodCode =
+      data.paymentMethod?.trim() || defaultCashMethodForCurrency(currency);
+    const methodCurrency = currencyForPaymentMethod(methodCode);
+    const effectiveCurrency: CurrencyCode = methodCurrency ?? currency;
+
+    const now = new Date();
+    const rates: RateSnapshot = await this.exchangeService.resolveRatesAt(
+      scope.organizationId,
+      now,
+    );
+    const amounts = buildPaymentAmounts(
+      Number(data.amount),
+      effectiveCurrency,
+      rates,
+    );
+
+    return {
+      type: data.type,
+      amount: amounts.amountOriginal,
+      currency: effectiveCurrency,
+      paymentMethod: methodCode,
+      amountUSD: amounts.amountUSD,
+      amountVES: amounts.amountVES,
+      amountUSDT: amounts.amountUSDT,
+      rateBcv: rates.rateBcv,
+      rateUsdt: rates.rateUsdt,
+      reason: data.reason.trim(),
+      reference: data.reference?.trim() || null,
+      createdById: scope.userId ?? null,
+      createdAt: now,
+    };
+  }
+
+  private emitMovementEvent(
+    scope: CashScope,
+    shiftId: string | null,
+    movement: {
+      type: string;
+      amountUSD: unknown;
+      currency: string;
+      paymentMethod: string;
+      amount: unknown;
+    },
+  ): void {
+    this.emitBusinessEvent(
+      "erp.cash.movement_recorded",
+      scope.userId,
+      scope.organizationId,
+      {
+        shiftId,
+        type: movement.type,
+        amount: Number(movement.amount ?? 0),
+        amountUSD: Number(movement.amountUSD ?? 0),
+        currency: movement.currency,
+        paymentMethod: movement.paymentMethod,
+      },
+    );
+  }
+
+  /**
    * Closes the shift with the blind count. The difference (sobrante/faltante)
-   * is stored, never corrected automatically.
+   * compares the physical count against the cash-only expectation and is
+   * stored, never corrected automatically.
    */
   async closeShift(scope: CashScope, shiftId: string, data: CloseShiftDto) {
     return this.prisma.$transaction(async (tx) => {
@@ -442,7 +819,8 @@ export class CashService {
         throw new ConflictException("El turno ya está cerrado.");
       }
 
-      const expectedAmountUSD = await this.computeExpected(shift, tx);
+      const totals = await this.computeExpected(shift, tx);
+      const expectedAmountUSD = totals.expectedCashUSD;
 
       const closed = await tx.cashShift.update({
         where: { id: shiftId },
@@ -451,6 +829,7 @@ export class CashService {
           closedAt: new Date(),
           closedById: scope.userId ?? null,
           expectedAmountUSD,
+          expectedDigitalUSD: totals.expectedDigitalUSD,
           actualAmountUSD: data.actualAmountUSD,
           differenceUSD: data.actualAmountUSD - expectedAmountUSD,
           notes: data.notes?.trim() || shift.notes,
@@ -476,7 +855,8 @@ export class CashService {
 
   /**
    * System view of the drawer:
-   *   float + (income - expenses) + sale collections - supplier payments.
+   *   cash float + cash movements + cash collections − cash supplier payments.
+   * Digital methods are summed separately (never part of the physical count).
    */
   private async computeExpected(
     shift: {
@@ -484,33 +864,28 @@ export class CashService {
       initialAmountUSD: Prisma.Decimal | number;
     },
     tx: Prisma.TransactionClient | PrismaService = this.prisma,
-  ): Promise<number> {
-    const [income, expense, salePayments, purchasePayments] = await Promise.all([
-      tx.cashMovement.aggregate({
-        where: { cashShiftId: shift.id, type: "INCOME" },
-        _sum: { amount: true },
-      }),
-      tx.cashMovement.aggregate({
-        where: { cashShiftId: shift.id, type: "EXPENSE" },
-        _sum: { amount: true },
-      }),
-      tx.salePayment.aggregate({
+  ): Promise<ShiftTotals> {
+    const [movements, salePayments, purchasePayments] = await Promise.all([
+      tx.cashMovement.findMany({
         where: { cashShiftId: shift.id },
-        _sum: { amountUSD: true },
+        select: { type: true, amountUSD: true, paymentMethod: true },
       }),
-      tx.purchasePayment.aggregate({
+      tx.salePayment.findMany({
         where: { cashShiftId: shift.id },
-        _sum: { amountUSD: true },
+        select: { amountUSD: true, paymentMethod: true },
+      }),
+      tx.purchasePayment.findMany({
+        where: { cashShiftId: shift.id },
+        select: { amountUSD: true, paymentMethod: true },
       }),
     ]);
 
-    return (
-      Number(shift.initialAmountUSD ?? 0) +
-      Number(income._sum.amount ?? 0) -
-      Number(expense._sum.amount ?? 0) +
-      Number(salePayments._sum.amountUSD ?? 0) -
-      Number(purchasePayments._sum.amountUSD ?? 0)
-    );
+    return computeShiftTotals({
+      initialAmountUSD: shift.initialAmountUSD,
+      movements: (movements ?? []) as unknown as ShiftMovementRow[],
+      salePayments: (salePayments ?? []) as unknown as ShiftPaymentRow[],
+      purchasePayments: (purchasePayments ?? []) as unknown as ShiftPaymentRow[],
+    });
   }
 
   /** Fire-and-forget business telemetry (S11). */
@@ -530,7 +905,6 @@ export class CashService {
       payload,
     });
   }
-
 }
 
 /** Resolves the day window for `GET /api/cash/daily`. */

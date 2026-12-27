@@ -10,8 +10,8 @@ const line = (overrides: any = {}) => ({
 function make(tracked: boolean, lots: any[], productStock: string) {
   const state = { lots: lots.map((l) => ({ active: true, presentationId: null, productId: "p-1", ...l })), movements: [] as any[] };
   const tx: any = {
-    sale: { findFirst: async () => ({ id: "sale-1", saleNumber: "VTA-1", status: "COMPLETED", clientId: null, organizationId: ORG, rateBcv: "1", rateUsdt: "1", items: [line()] }) },
-    saleReturn: { create: async (a: any) => ({ id: "ret-1", ...a.data }), findFirst: async () => null, findUnique: async () => ({ id: "ret-1" }), count: async () => 0, findMany: async () => [], update: async () => ({}) },
+    sale: { findFirst: async () => ({ id: "sale-1", saleNumber: "VTA-1", status: "COMPLETED", clientId: null, organizationId: ORG, rateBcv: "1", rateUsdt: "1", items: [line()] }), update: async () => ({}) },
+    saleReturn: { create: async (a: any) => ({ id: "ret-1", ...a.data }), findFirst: async () => null, findUnique: async () => ({ id: "ret-1" }), count: async () => 0, findMany: async () => [], update: async () => ({}), aggregate: async () => ({ _sum: { totalUSD: 0 } }) },
     saleReturnItem: { create: async (a: any) => ({ id: "ri-1", ...a.data }), findMany: async () => [] },
     product: {
       findFirst: async () => ({ id: "p-1", stock: productStock, isService: false, status: "ACTIVE", tracksLots: tracked }),

@@ -4,6 +4,7 @@ import { JwtService } from "@nestjs/jwt";
 import {  Module, forwardRef } from "@nestjs/common";
 import { ClientController } from "./client.controller";
 import { ClientService } from "./client.service";
+import { SaleModule } from "../sale/sale.module";
 
 /**
  * Client CRM (S3). Tenant-scoped through the global `OrganizationScopeService`.
@@ -12,6 +13,7 @@ import { ClientService } from "./client.service";
   imports: [
     forwardRef(() => PermitModule),
     forwardRef(() => UserModule),
+    SaleModule,
   ],
   controllers: [ClientController],
   providers: [ClientService,

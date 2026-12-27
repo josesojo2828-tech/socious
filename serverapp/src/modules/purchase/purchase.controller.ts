@@ -19,6 +19,7 @@ import { PurchaseService, PurchaseScope } from "./purchase.service";
 import {
   AddPurchasePaymentDto,
   CreatePurchaseDto,
+  ImportPurchaseFromLinkDto,
   CreatePurchaseReturnDto,
   ListPurchasesQueryDto,
   PurchasesReportQueryDto,
@@ -27,13 +28,16 @@ import {
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
 import type { FastifyReply } from "fastify";
 import type { RequestWithUser } from "src/shared/types/server.type";
 import { StorageService } from "src/modules/file/storage.service";
 
 /** Purchases from suppliers (S8), tenant-scoped. */
 @Controller("api/purchases")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("purchases.manage")
 export class PurchaseController {
   private readonly organizationScope: OrganizationScopeService;
 
@@ -67,6 +71,11 @@ export class PurchaseController {
   }
 
   @Get("report")
+  @RequireOrganizationPermission(
+    "purchases.manage",
+    "finance.manage",
+    "reports.view",
+  )
   async getReport(
     @Req() request: RequestWithUser,
     @Query() query: PurchasesReportQueryDto,
@@ -196,6 +205,15 @@ export class PurchaseController {
     return this.purchaseService.create(scope, body);
   }
 
+  @Post("import-link")
+  async importFromInvoiceLink(
+    @Req() request: RequestWithUser,
+    @Body() body: ImportPurchaseFromLinkDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.purchaseService.importFromInvoiceLink(scope, body);
+  }
+
   @Post(":id/receive")
   async receive(@Req() request: RequestWithUser, @Param("id") id: string) {
     const scope = await this.resolveScope(request);
@@ -203,6 +221,7 @@ export class PurchaseController {
   }
 
   @Post(":id/payments")
+  @RequireOrganizationPermission("purchases.manage", "finance.manage")
   async addPayment(
     @Req() request: RequestWithUser,
     @Param("id") id: string,

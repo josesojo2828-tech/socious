@@ -4,6 +4,7 @@ import {
   IsDateString,
   IsEnum,
   IsIn,
+  IsNotEmpty,
   IsNumber,
   IsObject,
   IsOptional,
@@ -243,4 +244,12 @@ export class SavePurchaseDraftDto {
   @IsObject({ message: "El borrador debe ser un objeto." })
   @IsPurchaseDraftPayload()
   payload: Record<string, unknown>;
+}
+
+/** Body POST /api/purchases/import-link — shared invoice URL (`/f/<id>`). */
+export class ImportPurchaseFromLinkDto {
+  @IsString({ message: "El enlace de la factura es obligatorio." })
+  @IsNotEmpty({ message: "El enlace de la factura es obligatorio." })
+  @MaxLength(500)
+  url: string;
 }

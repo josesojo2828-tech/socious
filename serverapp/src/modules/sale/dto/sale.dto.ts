@@ -232,6 +232,16 @@ export class AddSaleItemsDto {
 
 export class AddSalePaymentDto extends SalePaymentInputDto {}
 
+/**
+ * One client deposit applied FIFO across every open sale of the client in a
+ * single transaction (atomic collection endpoint).
+ */
+export class ApplyClientPaymentDto extends SalePaymentInputDto {
+  @IsOptional()
+  @IsString()
+  cashShiftId?: string;
+}
+
 /** Optional reason for waiving (forgiving) the remaining balance of a sale. */
 export class WaiveSaleDto {
   @IsOptional()

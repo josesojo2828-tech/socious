@@ -45,6 +45,24 @@ export const BUSINESS_PAYMENT_METHODS: readonly BusinessPaymentMethodOption[] =
  */
 export const CASHEA_PAYMENT_METHOD = "CASHEA";
 
+/**
+ * Payment methods that physically enter/leave the cash drawer. Everything
+ * else (Zelle, Pago Móvil, transfer, card, Cashea, tenant customs) is tracked
+ * as digital flow: it never counts toward the blind physical count.
+ */
+export const CASH_PAYMENT_METHOD_CODES = ["CASH_USD", "CASH_VES"] as const;
+
+export function isCashPaymentMethod(code: string | null | undefined): boolean {
+  return (CASH_PAYMENT_METHOD_CODES as readonly string[]).includes(code ?? "");
+}
+
+/** Fallback cash method for a currency when the caller did not pick one. */
+export function defaultCashMethodForCurrency(currency: string): string {
+  if (currency === "VES") return "CASH_VES";
+  if (currency === "USDT") return "USDT_BINANCE";
+  return "CASH_USD";
+}
+
 export const BUSINESS_PAYMENT_METHOD_CODES: readonly string[] =
   BUSINESS_PAYMENT_METHODS.map((method) => method.code);
 

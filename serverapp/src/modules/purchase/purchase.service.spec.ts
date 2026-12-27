@@ -52,6 +52,7 @@ const makeTx = () => ({
   },
   product: {
     findFirst: jest.fn().mockResolvedValue(null),
+    findMany: jest.fn().mockResolvedValue([]),
     update: jest.fn(),
   },
   productLot: {
@@ -62,6 +63,7 @@ const makeTx = () => ({
     create: jest.fn((args: any) => Promise.resolve({ id: "m-1", ...args.data })),
   },
   supplier: { update: jest.fn() },
+  sale: { findFirst: jest.fn().mockResolvedValue(null) },
 });
 
 const makeService = () => {
@@ -75,13 +77,17 @@ const makeService = () => {
       .fn()
       .mockResolvedValue("https://minio.local/signed/invoice.pdf"),
   };
+  const exchangeService = {
+    resolveRates: jest.fn().mockResolvedValue(RATES),
+    resolveRatesAt: jest.fn().mockResolvedValue(RATES),
+  };
   const service = new PurchaseService(
     prisma as any,
-    { resolveRates: jest.fn().mockResolvedValue(RATES) } as any,
+    exchangeService as any,
     { nextFormatted: jest.fn().mockResolvedValue("COM-00001") } as any,
     tenantSettings as any,
   );
-  return { service, prisma, tx, tenantSettings, storage };
+  return { service, prisma, tx, tenantSettings, storage, exchangeService };
 };
 
 const PURCHASE = {
@@ -196,6 +202,36 @@ describe("PurchaseService", () => {
     expect(result.paymentStatus).toBe("PAID");
     expect(tx.supplier.update.mock.calls[0][0].data).toEqual({
       currentBalanceUSD: { increment: -100 },
+    });
+  });
+
+  it("values a later supplier payment with the rate of the payment day, not the purchase rate", async () => {
+    const { service, tx, exchangeService } = makeService();
+    tx.purchase.findFirst.mockResolvedValue(PURCHASE);
+    tx.purchasePayment.findMany.mockResolvedValue([{ amountUSD: "100.00" }]);
+    exchangeService.resolveRatesAt.mockResolvedValue({
+      rateBcv: 900,
+      rateUsdt: 1000,
+    });
+
+    await service.addPayment({ organizationId: ORG_A }, "pu-1", {
+      amountOriginal: 900,
+      currency: "VES",
+      paymentMethod: "PAGO_MOVIL",
+      paidAt: "2026-06-01T12:00:00.000Z",
+    });
+
+    expect(exchangeService.resolveRatesAt).toHaveBeenCalledWith(
+      ORG_A,
+      new Date("2026-06-01T12:00:00.000Z"),
+    );
+    expect(tx.purchasePayment.create.mock.calls[0][0].data).toMatchObject({
+      amountOriginal: 900,
+      currency: "VES",
+      amountUSD: 1,
+      amountVES: 900,
+      rateBcv: 900,
+      rateUsdt: 1000,
     });
   });
 
@@ -481,5 +517,92 @@ describe("PurchaseService.getInvoice — org-scoped private key", () => {
     await expect(service.getInvoice({ organizationId: ORG_A }, "pu-1")).rejects.toThrow(
       /factura/,
     );
+  });
+});
+
+describe("PurchaseService.importFromInvoiceLink", () => {
+  const invoice = {
+    publicId: "abc123xyz",
+    saleNumber: "VTA-00007",
+    issueDate: new Date("2026-12-20T12:00:00.000Z"),
+    status: "COMPLETED",
+    organization: { name: "Proveedor Norte" },
+    items: [
+      {
+        productName: "Arroz 1kg",
+        quantity: "2.00",
+        totalUSD: "10.00",
+        product: { sku: "ARROZ-1", barcode: "7791", unit: "UND" },
+      },
+      {
+        productName: "Producto nuevo",
+        quantity: "1.50",
+        totalUSD: "7.50",
+        product: null,
+      },
+    ],
+  };
+
+  it("extracts the public id from /f/<id> and maps matching catalog lines", async () => {
+    const { service, tx } = makeService();
+    tx.sale.findFirst.mockResolvedValue(invoice);
+    tx.product.findMany.mockResolvedValue([
+      {
+        id: "prod-buyer",
+        name: "Arroz 1kg",
+        sku: "ARROZ-1",
+        barcode: "7791",
+        unit: "UND",
+      },
+    ]);
+
+    const result = await service.importFromInvoiceLink(
+      { organizationId: ORG_A },
+      { url: "https://dominio.com/f/abc123xyz" },
+    );
+
+    expect(tx.sale.findFirst.mock.calls[0][0].where).toMatchObject({
+      publicId: "abc123xyz",
+      deletedAt: null,
+    });
+    expect(result.issuerName).toBe("Proveedor Norte");
+    expect(result.items[0]).toMatchObject({
+      productId: "prod-buyer",
+      productName: "Arroz 1kg",
+      quantity: 2,
+      unitCostUSD: 5,
+      matched: true,
+    });
+    expect(result.items[1]).toMatchObject({
+      productId: null,
+      productName: "Producto nuevo",
+      quantity: 1.5,
+      unitCostUSD: 5,
+      matched: false,
+    });
+    expect(result.matchedCount).toBe(1);
+    expect(result.unmatchedCount).toBe(1);
+  });
+
+  it("rejects a URL that is not an invoice link", async () => {
+    const { service, tx } = makeService();
+    await expect(
+      service.importFromInvoiceLink(
+        { organizationId: ORG_A },
+        { url: "https://dominio.com/productos/arroz" },
+      ),
+    ).rejects.toThrow(/no corresponde a una factura/);
+    expect(tx.sale.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("rejects a cancelled invoice", async () => {
+    const { service, tx } = makeService();
+    tx.sale.findFirst.mockResolvedValue({ ...invoice, status: "CANCELLED" });
+    await expect(
+      service.importFromInvoiceLink(
+        { organizationId: ORG_A },
+        { url: "abc123xyz" },
+      ),
+    ).rejects.toThrow(/anulada/);
   });
 });

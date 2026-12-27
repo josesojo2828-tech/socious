@@ -24,6 +24,8 @@ import {
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
 import type { RequestWithUser } from "src/shared/types/server.type";
 
 /**
@@ -31,7 +33,8 @@ import type { RequestWithUser } from "src/shared/types/server.type";
  * blind-count close and the drawer summary the POS reads before ringing up.
  */
 @Controller("api/cash")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("finance.manage")
 export class CashController {
   private readonly organizationScope: OrganizationScopeService;
 
@@ -115,7 +118,36 @@ export class CashController {
     return this.cashService.getDailySummary(scope, { date, from, to });
   }
 
+  /**
+   * Tenant-level manual movements: works both with shifts (attached to the
+   * caller's open shift) and with the always-open register (no shift).
+   */
+  @Get("movements")
+  async listOrganizationMovements(
+    @Req() request: RequestWithUser,
+    @Query("date") date?: string,
+    @Query("from") from?: string,
+    @Query("to") to?: string,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.cashService.listOrganizationMovements(scope, {
+      date,
+      from,
+      to,
+    });
+  }
+
+  @Post("movements")
+  async recordMovement(
+    @Req() request: RequestWithUser,
+    @Body() body: CreateCashMovementDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.cashService.recordMovement(scope, body);
+  }
+
   @Get("shifts/current")
+  @RequireOrganizationPermission("pos.use", "finance.manage")
   async getCurrentShift(@Req() request: RequestWithUser) {
     const scope = await this.resolveScope(request);
     return this.cashService.getCurrentShift(scope);

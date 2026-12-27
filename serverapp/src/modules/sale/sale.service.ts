@@ -39,19 +39,21 @@ import {
   type LotAllocation,
 } from "../product-lot/lot-stock";
 import { currencyForPaymentMethod } from "src/shared/constants/payment-methods";
+import { randomBytes } from "crypto";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { emitEvent } from "src/shared/event/event-envelope";
 import type { EventName } from "src/shared/event/event-taxonomy";
 import {
   AddSaleItemsDto,
   AddSalePaymentDto,
+  ApplyClientPaymentDto,
   CreateSaleDto,
   ListSalesQueryDto,
   SaleItemInputDto,
   SalesReportQueryDto,
   WaiveSaleDto,
 } from "./dto/sale.dto";
-import { computeSaleBalance } from "./sale-balance";
+import { computeSaleBalance, summarizeClientBalances } from "./sale-balance";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -127,6 +129,11 @@ export class SaleService {
 
   private scopeWhere(organizationId: string | null): Prisma.SaleWhereInput {
     return { organizationId, deletedAt: null };
+  }
+
+  /** URL-safe opaque invoice id (never the sequential sale number). */
+  private generatePublicId(): string {
+    return randomBytes(9).toString("base64url");
   }
 
   /**
@@ -243,6 +250,24 @@ export class SaleService {
         }
       }
 
+      // Client validity + credit-limit enforcement (server-side authority):
+      // a credit sale (or any unpaid balance left on the client) may never
+      // exceed `creditLimitUSD`. A limit of 0 means "no limit configured".
+      let clientRow: { id: string; creditLimitUSD: unknown } | null = null;
+      if (data.clientId) {
+        clientRow = await tx.client.findFirst({
+          where: {
+            id: data.clientId,
+            organizationId: scope.organizationId,
+            deletedAt: null,
+          },
+          select: { id: true, creditLimitUSD: true },
+        });
+        if (!clientRow) {
+          throw new NotFoundException("Cliente no encontrado.");
+        }
+      }
+
       // Cashea (BNPL): the plan is frozen on the document. The financed part is
       // a receivable against Cashea, so it never becomes the client's debt.
       let casheaPlan: {
@@ -273,6 +298,70 @@ export class SaleService {
           casheaInstallmentUSD: round2(data.cashea.installmentUSD),
           casheaFirstDueDate: firstDueDate,
         };
+      }
+
+      if (clientRow) {
+        const clientPaidInputUSD = round2(
+          (data.payments ?? []).reduce((sum, payment) => {
+            if (payment.paymentMethod === CASHEA_PAYMENT_METHOD) return sum;
+            const paymentCurrency =
+              currencyForPaymentMethod(payment.paymentMethod) ??
+              payment.currency;
+            const converted = buildPaymentAmounts(
+              Number(payment.amountOriginal),
+              paymentCurrency,
+              rates,
+            );
+            return sum + converted.amountUSD;
+          }, 0),
+        );
+        const owedByClient = Math.max(
+          0,
+          round2(
+            remainingBalance(totals.totalUSD, clientPaidInputUSD) -
+              (casheaPlan?.casheaFinancedUSD ?? 0),
+          ),
+        );
+        const creditLimitUSD = Number(clientRow.creditLimitUSD ?? 0);
+        if (owedByClient > 0.01 && creditLimitUSD > 0) {
+          const existingSales = await tx.sale.findMany({
+            where: {
+              organizationId: scope.organizationId,
+              clientId: clientRow.id,
+              deletedAt: null,
+              status: SaleStatus.COMPLETED,
+            },
+            select: {
+              clientId: true,
+              totalUSD: true,
+              waivedUSD: true,
+              casheaFinancedUSD: true,
+              payments: {
+                where: { paymentMethod: { not: CASHEA_PAYMENT_METHOD } },
+                select: { amountUSD: true },
+              },
+              returns: {
+                where: { deletedAt: null },
+                select: { totalUSD: true },
+              },
+            },
+          });
+          const currentOutstandingUSD =
+            summarizeClientBalances(existingSales).get(clientRow.id)
+              ?.outstandingUSD ?? 0;
+          const nextOutstandingUSD = round2(
+            currentOutstandingUSD + owedByClient,
+          );
+          if (nextOutstandingUSD > creditLimitUSD + 0.01) {
+            const availableUSD = Math.max(
+              0,
+              round2(creditLimitUSD - currentOutstandingUSD),
+            );
+            throw new BadRequestException(
+              `La venta a crédito supera el límite del cliente: límite $${creditLimitUSD.toFixed(2)}, saldo actual $${currentOutstandingUSD.toFixed(2)}, disponible $${availableUSD.toFixed(2)}, esta venta deja $${owedByClient.toFixed(2)} pendientes.`,
+            );
+          }
+        }
       }
 
       const providedSaleNumber = data.saleNumber?.trim();      const saleNumber =
@@ -308,6 +397,7 @@ export class SaleService {
           status: SaleStatus.COMPLETED,
           notes: data.notes?.trim() || null,
           createdById: scope.createdById ?? null,
+          publicId: this.generatePublicId(),
         },
       });
 
@@ -499,6 +589,186 @@ export class SaleService {
       );
 
       return { payment, paymentStatus, paidUSD };
+    });
+  }
+
+  /**
+   * Applies ONE client deposit FIFO across every open sale of the client,
+   * atomically inside a single transaction. If any step fails, nothing is
+   * persisted: no half-applied deposit between invoices.
+   */
+  async applyClientPayment(
+    scope: SaleScope,
+    clientId: string,
+    data: ApplyClientPaymentDto,
+  ) {
+    if (data.paymentMethod === CASHEA_PAYMENT_METHOD) {
+      throw new BadRequestException(
+        "Cashea no es un cobro al cliente: usa el método con que el cliente pagó su inicial.",
+      );
+    }
+    await this.assertPaymentMethod(scope.organizationId, data.paymentMethod);
+    await this.assertCashShiftAllowed(scope, data.cashShiftId);
+
+    const paidAt = data.paidAt ? new Date(data.paidAt) : new Date();
+    const rates = await this.exchangeService.resolveRatesAt(
+      scope.organizationId ?? null,
+      paidAt,
+    );
+    const currency =
+      currencyForPaymentMethod(data.paymentMethod) ?? data.currency;
+    const deposit = buildPaymentAmounts(
+      Number(data.amountOriginal),
+      currency,
+      rates,
+    );
+
+    return this.prisma.$transaction(async (tx) => {
+      const client = await tx.client.findFirst({
+        where: {
+          id: clientId,
+          organizationId: scope.organizationId,
+          deletedAt: null,
+        },
+        select: { id: true, name: true },
+      });
+      if (!client) throw new NotFoundException("Cliente no encontrado.");
+
+      const openSales = await tx.sale.findMany({
+        where: {
+          organizationId: scope.organizationId,
+          clientId,
+          deletedAt: null,
+          status: SaleStatus.COMPLETED,
+          paymentStatus: {
+            in: [PaymentStatus.UNPAID, PaymentStatus.PARTIAL],
+          },
+        },
+        select: {
+          id: true,
+          saleNumber: true,
+          totalUSD: true,
+          waivedUSD: true,
+          casheaFinancedUSD: true,
+          issueDate: true,
+          payments: {
+            where: { paymentMethod: { not: CASHEA_PAYMENT_METHOD } },
+            select: { amountUSD: true, paymentMethod: true },
+          },
+          returns: {
+            where: { deletedAt: null },
+            select: { totalUSD: true },
+          },
+        },
+        orderBy: { issueDate: "asc" },
+      });
+
+      const openBalances = openSales
+        .map((sale) => ({
+          sale,
+          balance: computeSaleBalance(sale),
+        }))
+        .filter((row) => row.balance.outstandingUSD > 0.005);
+
+      const totalOpenUSD = round2(
+        openBalances.reduce((sum, row) => sum + row.balance.outstandingUSD, 0),
+      );
+      if (openBalances.length === 0) {
+        throw new ConflictException("El cliente no tiene ventas abiertas.");
+      }
+      if (deposit.amountUSD > totalOpenUSD + 0.01) {
+        throw new BadRequestException(
+          `El abono ($${deposit.amountUSD.toFixed(2)}) supera el saldo total del cliente ($${totalOpenUSD.toFixed(2)}).`,
+        );
+      }
+
+      let leftUSD = round2(deposit.amountUSD);
+      let appliedUSD = 0;
+      const payments: Array<{
+        id: string;
+        saleId: string;
+        saleNumber: string;
+        amountUSD: number;
+        paymentStatus: PaymentStatus;
+      }> = [];
+
+      for (const { sale, balance } of openBalances) {
+        if (leftUSD <= 0.005) break;
+        const allocationUSD = round2(
+          Math.min(balance.outstandingUSD, leftUSD),
+        );
+        if (allocationUSD <= 0.005) continue;
+
+        const amountVES = round2(allocationUSD * rates.rateBcv);
+        const amountOriginal =
+          currency === "USD"
+            ? allocationUSD
+            : currency === "VES"
+              ? amountVES
+              : round2(amountVES / rates.rateUsdt);
+
+        const payment = await tx.salePayment.create({
+          data: {
+            saleId: sale.id,
+            cashShiftId: data.cashShiftId ?? null,
+            amountUSD: allocationUSD,
+            amountVES,
+            amountOriginal,
+            currency,
+            paymentMethod: data.paymentMethod,
+            rateBcv: rates.rateBcv,
+            rateUsdt: rates.rateUsdt,
+            reference: data.reference?.trim() || null,
+            paidAt,
+            notes: data.notes?.trim() || null,
+            createdById: scope.createdById ?? null,
+          },
+        });
+
+        const paidAfterUSD = round2(balance.paidUSD + allocationUSD);
+        const paymentStatus = derivePaymentStatus(
+          balance.netTotalUSD,
+          paidAfterUSD,
+          balance.waivedUSD,
+        ) as PaymentStatus;
+        await tx.sale.update({
+          where: { id: sale.id },
+          data: { paymentStatus },
+        });
+
+        leftUSD = round2(leftUSD - allocationUSD);
+        appliedUSD = round2(appliedUSD + allocationUSD);
+        payments.push({
+          id: payment.id,
+          saleId: sale.id,
+          saleNumber: sale.saleNumber,
+          amountUSD: allocationUSD,
+          paymentStatus,
+        });
+
+        this.emitBusinessEvent(
+          "erp.sale.payment_received",
+          scope.createdById,
+          scope.organizationId,
+          {
+            saleId: sale.id,
+            saleNumber: sale.saleNumber,
+            amount: allocationUSD,
+            currency,
+            paymentMethod: data.paymentMethod,
+          },
+        );
+      }
+
+      await this.addToClientBalance(tx, clientId, -appliedUSD);
+
+      return {
+        clientId,
+        appliedUSD,
+        totalOpenUSD,
+        remainingOpenUSD: round2(Math.max(0, totalOpenUSD - appliedUSD)),
+        payments,
+      };
     });
   }
 
@@ -921,6 +1191,130 @@ export class SaleService {
 
     if (!sale) throw new NotFoundException("Venta no encontrada.");
     return this.withSaleBalance(sale);
+  }
+
+  /**
+   * Ensures the sale has a public invoice id and returns the share payload.
+   * Old sales created before public ids existed get one lazily here.
+   */
+  async ensurePublicShare(scope: SaleScope, saleId: string) {
+    const sale = await this.prisma.sale.findFirst({
+      where: { id: saleId, ...this.scopeWhere(scope.organizationId) },
+      select: { id: true, saleNumber: true, publicId: true, excelKey: true },
+    });
+    if (!sale) throw new NotFoundException("Venta no encontrada.");
+
+    if (sale.publicId) return sale;
+    return this.prisma.sale.update({
+      where: { id: sale.id },
+      data: { publicId: this.generatePublicId() },
+      select: { id: true, saleNumber: true, publicId: true, excelKey: true },
+    });
+  }
+
+  /** Stores the MinIO key of the generated invoice Excel on the sale. */
+  async setInvoiceExcel(scope: SaleScope, saleId: string, key: string) {
+    const shared = await this.ensurePublicShare(scope, saleId);
+    await this.prisma.sale.update({
+      where: { id: shared.id },
+      data: { excelKey: key },
+    });
+    return {
+      saleId: shared.id,
+      saleNumber: shared.saleNumber,
+      publicId: shared.publicId,
+      excelKey: key,
+      excelUrl: `/api/public/invoices/${shared.publicId}/excel`,
+    };
+  }
+
+  /**
+   * Public, token-scoped invoice data for `/f/<publicId>` and the purchase
+   * import. Only what an invoice needs is exposed — never internal ids,
+   * payments, notes or the client's contact details.
+   */
+  async getPublicInvoice(publicId: string) {
+    const token = publicId?.trim();
+    if (!token) throw new NotFoundException("Factura no encontrada.");
+
+    const sale = await this.prisma.sale.findFirst({
+      where: { publicId: token, deletedAt: null },
+      include: {
+        organization: {
+          select: {
+            name: true,
+            logoUrl: true,
+            taxId: true,
+            address: true,
+            phone: true,
+            email: true,
+          },
+        },
+        client: { select: { name: true } },
+        items: {
+          include: {
+            product: { select: { sku: true, barcode: true, unit: true } },
+          },
+        },
+      },
+    });
+    if (!sale) throw new NotFoundException("Factura no encontrada.");
+
+    return {
+      publicId: sale.publicId,
+      saleNumber: sale.saleNumber,
+      issueDate: sale.issueDate,
+      status: sale.status,
+      issuer: sale.organization
+        ? {
+            name: sale.organization.name,
+            logoUrl: sale.organization.logoUrl,
+            taxId: sale.organization.taxId,
+            address: sale.organization.address,
+            phone: sale.organization.phone,
+            email: sale.organization.email,
+          }
+        : null,
+      customerName: sale.client?.name ?? null,
+      items: sale.items.map((item) => ({
+        productName: item.productName,
+        sku: item.product?.sku ?? null,
+        barcode: item.product?.barcode ?? null,
+        unit: item.product?.unit ?? null,
+        quantity: Number(item.quantity),
+        unitPriceUSD: Number(item.unitPriceUSD),
+        discountUSD: Number(item.discountUSD ?? 0),
+        taxRate: Number(item.taxRate ?? 0),
+        totalUSD: Number(item.totalUSD),
+      })),
+      totals: {
+        subtotalUSD: Number(sale.subtotalUSD),
+        discountUSD: Number(sale.discountUSD ?? 0),
+        taxUSD: Number(sale.taxUSD ?? 0),
+        totalUSD: Number(sale.totalUSD),
+        totalVES: Number(sale.totalVES),
+        totalUSDT: Number(sale.totalUSDT),
+        rateBcv: Number(sale.rateBcv),
+        rateUsdt: Number(sale.rateUsdt),
+      },
+      hasExcel: Boolean(sale.excelKey),
+    };
+  }
+
+  /** Public lookup of the stored Excel key for the share download route. */
+  async getPublicInvoiceExcel(publicId: string) {
+    const token = publicId?.trim();
+    if (!token) throw new NotFoundException("Factura no encontrada.");
+
+    const sale = await this.prisma.sale.findFirst({
+      where: { publicId: token, deletedAt: null },
+      select: { saleNumber: true, excelKey: true },
+    });
+    if (!sale) throw new NotFoundException("Factura no encontrada.");
+    if (!sale.excelKey) {
+      throw new NotFoundException("Esta factura no tiene Excel disponible.");
+    }
+    return { saleNumber: sale.saleNumber, excelKey: sale.excelKey };
   }
 
   /**

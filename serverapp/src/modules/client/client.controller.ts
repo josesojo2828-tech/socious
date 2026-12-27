@@ -21,6 +21,10 @@ import {
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
+import { SaleService } from "../sale/sale.service";
+import { ApplyClientPaymentDto } from "../sale/dto/sale.dto";
 import type { RequestWithUser } from "src/shared/types/server.type";
 
 /**
@@ -30,12 +34,14 @@ import type { RequestWithUser } from "src/shared/types/server.type";
  * expose another organization's clients.
  */
 @Controller("api/clients")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("clients.manage")
 export class ClientController {
   private readonly organizationScope: OrganizationScopeService;
 
   constructor(
     private readonly clientService: ClientService,
+    private readonly saleService: SaleService,
     private readonly workspaceContext: WorkspaceContextService,
     private readonly prisma: PrismaService,
   ) {
@@ -90,6 +96,27 @@ export class ClientController {
   ) {
     const scope = await this.resolveScope(request);
     return this.clientService.create(scope, body);
+  }
+
+  /**
+   * Atomic FIFO deposit: one payment applied to every open sale of the client
+   * in a single transaction.
+   */
+  @Post(":id/payments")
+  async applyPayment(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: ApplyClientPaymentDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.saleService.applyClientPayment(
+      {
+        organizationId: scope.organizationId,
+        createdById: scope.createdById,
+      },
+      id,
+      body,
+    );
   }
 
   @Patch(":id")

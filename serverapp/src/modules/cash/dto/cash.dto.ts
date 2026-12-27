@@ -1,13 +1,16 @@
 import {
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   Min,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { CashMovementType } from "@prisma/client";
+import { CURRENCY_CODES } from "src/shared/constants/payment-methods";
 
 const NOTES_MAX = 1000;
 
@@ -67,14 +70,20 @@ export class CreateCashMovementDto {
   amount: number;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(10)
+  @IsIn(CURRENCY_CODES, { message: "Moneda no soportada." })
   currency?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(40)
+  @Matches(/^[A-Z][A-Z0-9_]{1,39}$/, {
+    message: "Método de pago no reconocido.",
+  })
   paymentMethod?: string;
+
+  /** Shift to attach the movement to (only valid when shift control is on). */
+  @IsOptional()
+  @IsString()
+  cashShiftId?: string;
 
   @IsString({ message: "El motivo del movimiento es obligatorio." })
   @MaxLength(200)

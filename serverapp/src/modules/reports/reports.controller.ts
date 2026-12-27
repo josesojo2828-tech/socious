@@ -11,10 +11,13 @@ import { ReportsService } from "./reports.service";
 import { SessionAuthGuard } from "../auth/guards/authenticated.guard";
 import { WorkspaceContextService } from "src/shared/services/workspace-context.service";
 import { OrganizationScopeService } from "src/shared/services/organization-scope.service";
+import { OrganizationPermissionGuard } from "src/shared/guards/organization-permission.guard";
+import { RequireOrganizationPermission } from "src/shared/decorators/require-organization-permission.decorator";
 import type { RequestWithUser } from "src/shared/types/server.type";
 
 @Controller("api/reports")
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
+@RequireOrganizationPermission("reports.view", "finance.manage")
 export class ReportsController {
   private readonly organizationScope: OrganizationScopeService;
 

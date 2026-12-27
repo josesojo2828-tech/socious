@@ -143,6 +143,11 @@ export class DashboardService {
             link: "/dashboard/ventas",
           },
           {
+            title: "Caja",
+            icon: "wallet",
+            link: "/dashboard/caja",
+          },
+          {
             title: "Clientes",
             icon: "users",
             link: "/dashboard/clientes",
@@ -156,6 +161,11 @@ export class DashboardService {
             title: "Cobros / Pagos",
             icon: "credit-card",
             link: "/dashboard/cobros-pagos",
+          },
+          {
+            title: "Finanzas",
+            icon: "arrows-down-up",
+            link: "/dashboard/finanzas",
           },
           {
             title: "Inventario",

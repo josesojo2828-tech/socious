@@ -588,6 +588,7 @@ model Organization {
   offers                   Offer[]
   tenantPaymentMethods     TenantPaymentMethod[]
   cashRegisters            CashRegister[]
+  cashMovements            CashMovement[]
   sales                    Sale[]
   purchases                Purchase[]
   orders                   Order[]
@@ -1258,6 +1259,7 @@ model CashShift {
   initialAmountUSD  Decimal         @default(0.00) @db.Decimal(14, 2)
   initialAmountVES  Decimal         @default(0.00) @db.Decimal(14, 2)
   expectedAmountUSD Decimal         @default(0.00) @db.Decimal(14, 2)
+  expectedDigitalUSD Decimal        @default(0.00) @db.Decimal(14, 2)
   actualAmountUSD   Decimal?        @db.Decimal(14, 2)
   differenceUSD     Decimal?        @db.Decimal(14, 2)
   status            CashShiftStatus @default(OPEN)
@@ -1283,21 +1285,35 @@ enum CashMovementType {
 }
 
 model CashMovement {
-  id            String           @id @default(uuid())
-  cashShiftId   String
-  type          CashMovementType // INCOME = Entrada, EXPENSE = Retiro / Gasto
-  amount        Decimal          @db.Decimal(14, 2)
-  currency      String           @default("USD")
-  paymentMethod String           @default("CASH")
-  reason        String
-  reference     String?
-  createdById   String?
-  createdAt     DateTime         @default(now())
+  id             String           @id @default(uuid())
+  /// Null when the tenant works with `cash.shiftControl = false` (always-open register).
+  cashShiftId    String?
+  /// Tenant owner of the movement. Present in both modes; required for the daily
+  /// ledger when there is no shift to walk up to the organization.
+  organizationId String?
+  type           CashMovementType // INCOME = Entrada, EXPENSE = Retiro / Gasto
+  /// Original amount captured by the cashier + its currency/payment method.
+  amount         Decimal          @db.Decimal(14, 2)
+  currency       String           @default("USD")
+  paymentMethod  String           @default("CASH_USD")
+  /// Normalized ledger amounts, valued with the rate of the movement day.
+  amountUSD      Decimal          @default(0.00) @db.Decimal(14, 2)
+  amountVES      Decimal          @default(0.00) @db.Decimal(14, 2)
+  amountUSDT     Decimal          @default(0.00) @db.Decimal(14, 2)
+  rateBcv        Decimal          @default(1.00) @db.Decimal(14, 4)
+  rateUsdt       Decimal          @default(1.00) @db.Decimal(14, 4)
+  reason         String
+  reference      String?
+  createdById    String?
+  createdAt      DateTime         @default(now())
 
-  cashShift CashShift @relation(fields: [cashShiftId], references: [id])
-  createdBy User?     @relation("CreatedCashMovements", fields: [createdById], references: [id])
+  cashShift    CashShift?    @relation(fields: [cashShiftId], references: [id])
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  createdBy    User?         @relation("CreatedCashMovements", fields: [createdById], references: [id])
 
   @@index([cashShiftId])
+  @@index([organizationId])
+  @@index([createdAt])
 }
 
 // ======================================
@@ -1780,6 +1796,11 @@ model Sale {
   waivedAt      DateTime?
   waivedById    String?
   createdById   String?
+  /// Opaque public id for the shareable invoice link (/f/<publicId>) and the
+  /// cross-tenant purchase import. Never the sequential sale number.
+  publicId      String?       @unique
+  /// MinIO key of the generated invoice Excel (`invoice_*.xlsx`, private).
+  excelKey      String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   deletedAt     DateTime?

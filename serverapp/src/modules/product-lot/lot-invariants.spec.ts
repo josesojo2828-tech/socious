@@ -107,6 +107,7 @@ function makeDb(state: any) {
       update: async ({ data }: any) => ({ ...state.sale, ...data }),
     },
     salePayment: { aggregate: async () => ({ _sum: { amountUSD: 0 } }) },
+    saleReturn: { aggregate: async () => ({ _sum: { totalUSD: 0 } }) },
     client: { update: async () => ({}) },
   };
   return db;

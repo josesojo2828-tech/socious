@@ -7,7 +7,7 @@ import {
 import { TenantSettingsService } from "src/shared/services/tenant-settings.service";
 import { BUSINESS_PAYMENT_METHOD_CODES } from "src/shared/constants/payment-methods";
 import { PrismaService } from "nestjs-prisma";
-import { PaymentStatus, PurchaseStatus } from "@prisma/client";
+import { PaymentStatus, PurchaseStatus, SaleStatus } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
 import { ExchangeService } from "../exchange/exchange.service";
 import { ensureOpeningLot, syncAggregateStock } from "../product-lot/lot-stock";
@@ -27,12 +27,14 @@ import type { EventName } from "src/shared/event/event-taxonomy";
 import {
   AddPurchasePaymentDto,
   CreatePurchaseDto,
+  ImportPurchaseFromLinkDto,
   CreatePurchaseReturnDto,
   ListPurchasesQueryDto,
   PurchasePaymentInputDto,
   PurchasesReportQueryDto,
 } from "./dto/purchase.dto";
 import { computePurchaseBalance } from "./purchase-balance";
+import { extractPublicInvoiceId } from "./public-invoice-link";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -222,6 +224,144 @@ export class PurchaseService {
 
       return created;
     });
+  }
+
+  /**
+   * Resolves a shared public invoice link (`/f/<publicId>`) and maps its lines
+   * into purchase lines for the caller's tenant. Catalog products are matched
+   * by SKU, then barcode, then name; unmatched lines stay as free-text lines
+   * with the seller's product name and unit cost so nothing is lost.
+   */
+  async importFromInvoiceLink(
+    scope: PurchaseScope,
+    data: ImportPurchaseFromLinkDto,
+  ) {
+    const publicId = extractPublicInvoiceId(data?.url ?? "");
+    if (!publicId) {
+      throw new BadRequestException(
+        "El enlace no corresponde a una factura válida.",
+      );
+    }
+    if (!scope.organizationId) {
+      throw new BadRequestException(
+        "Selecciona una organización para importar productos.",
+      );
+    }
+
+    const sale = await this.prisma.sale.findFirst({
+      where: { publicId, deletedAt: null },
+      include: {
+        organization: { select: { name: true } },
+        items: {
+          include: {
+            product: { select: { sku: true, barcode: true, unit: true } },
+          },
+        },
+      },
+    });
+    if (!sale) {
+      throw new NotFoundException(
+        "No se encontró una factura con ese enlace.",
+      );
+    }
+    if (sale.status !== SaleStatus.COMPLETED) {
+      throw new BadRequestException(
+        "La factura fue anulada y no se puede importar.",
+      );
+    }
+    if (sale.items.length === 0) {
+      throw new BadRequestException("La factura no tiene productos.");
+    }
+
+    const skus = [
+      ...new Set(
+        sale.items
+          .map((item) => item.product?.sku?.trim())
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ];
+    const barcodes = [
+      ...new Set(
+        sale.items
+          .map((item) => item.product?.barcode?.trim())
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ];
+    const names = [
+      ...new Set(sale.items.map((item) => item.productName.trim()).filter(Boolean)),
+    ];
+    const conditions: Prisma.ProductWhereInput[] = [];
+    if (skus.length > 0) conditions.push({ sku: { in: skus } });
+    if (barcodes.length > 0) conditions.push({ barcode: { in: barcodes } });
+    if (names.length > 0) {
+      conditions.push({ name: { in: names, mode: "insensitive" } });
+    }
+
+    const catalog =
+      conditions.length > 0
+        ? await this.prisma.product.findMany({
+            where: {
+              organizationId: scope.organizationId,
+              deletedAt: null,
+              OR: conditions,
+            },
+            select: {
+              id: true,
+              name: true,
+              sku: true,
+              barcode: true,
+              unit: true,
+            },
+          })
+        : [];
+
+    const normalize = (value: string | null | undefined) =>
+      (value ?? "").trim().toLowerCase();
+    const bySku = new Map<string, (typeof catalog)[number]>();
+    const byBarcode = new Map<string, (typeof catalog)[number]>();
+    const byName = new Map<string, (typeof catalog)[number]>();
+    for (const product of catalog) {
+      if (product.sku) bySku.set(normalize(product.sku), product);
+      if (product.barcode) byBarcode.set(normalize(product.barcode), product);
+      byName.set(normalize(product.name), product);
+    }
+
+    const items = sale.items.map((item) => {
+      const sku = item.product?.sku ?? null;
+      const barcode = item.product?.barcode ?? null;
+      const matched =
+        (sku ? bySku.get(normalize(sku)) : undefined) ??
+        (barcode ? byBarcode.get(normalize(barcode)) : undefined) ??
+        byName.get(normalize(item.productName));
+      const quantity = Number(item.quantity);
+      const lineTotal = Number(item.totalUSD);
+      const unitCostUSD =
+        quantity > 0 ? round2(lineTotal / quantity) : 0;
+
+      return {
+        productId: matched?.id ?? null,
+        productName: matched?.name ?? item.productName,
+        quantity,
+        unitCostUSD,
+        sku: matched?.sku ?? sku,
+        unit: matched?.unit ?? item.product?.unit ?? null,
+        matched: Boolean(matched),
+      };
+    });
+
+    const matchedCount = items.filter((item) => item.matched).length;
+    return {
+      publicId,
+      saleNumber: sale.saleNumber,
+      issueDate: sale.issueDate,
+      issuerName: sale.organization?.name ?? null,
+      items,
+      matchedCount,
+      unmatchedCount: items.length - matchedCount,
+      totalUSD: round2(
+        items.reduce((sum, item) => sum + item.quantity * item.unitCostUSD, 0),
+      ),
+    };
   }
 
   /**
@@ -597,17 +737,21 @@ export class PurchaseService {
         );
       }
 
-      const rates: RateSnapshot = {
-        rateBcv: Number(purchase.rateBcv),
-        rateUsdt: Number(purchase.rateUsdt),
-      };
+      // A payment is valued with the rate of the day it happened (same rule
+      // as sales collections), never with the rate frozen when the purchase
+      // was issued.
+      const paidAt = data.paidAt ? new Date(data.paidAt) : new Date();
+      const rates: RateSnapshot = await this.exchangeService.resolveRatesAt(
+        scope.organizationId,
+        paidAt,
+      );
 
       const [payment] = await this.persistPayments(
         tx,
         scope,
         purchase.id,
         rates,
-        [data],
+        [{ ...data, paidAt: paidAt.toISOString() }],
       );
 
       const payments = await tx.purchasePayment.findMany({

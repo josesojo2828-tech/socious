@@ -64,9 +64,11 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "Vender",
       "Comprar",
       "Ventas",
+      "Caja",
       "Clientes",
       "Proveedores",
       "Cobros / Pagos",
+      "Finanzas",
       "Inventario",
       "Reportes",
       "Pedidos / Web",
@@ -76,9 +78,11 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "/dashboard/pos",
       "/dashboard/compras",
       "/dashboard/ventas",
+      "/dashboard/caja",
       "/dashboard/clientes",
       "/dashboard/proveedores",
       "/dashboard/cobros-pagos",
+      "/dashboard/finanzas",
       "/dashboard/inventario",
       "/dashboard/reportes",
       "/dashboard/pedidos",
@@ -127,9 +131,10 @@ describe("DashboardService — entitlement-driven sidebar", () => {
     );
 
     expect(links).toContain("/dashboard/pedidos");
+    expect(links).toContain("/dashboard/caja");
+    expect(links).toContain("/dashboard/finanzas");
     for (const hidden of [
       "/dashboard/tienda",
-      "/dashboard/caja",
       "/dashboard/cuentas-por-cobrar",
       "/dashboard/cuentas-por-pagar",
       "/dashboard/productos",
@@ -138,7 +143,6 @@ describe("DashboardService — entitlement-driven sidebar", () => {
       "/dashboard/rutas",
       "/dashboard/espacios",
       "/dashboard/agenda",
-      "/dashboard/finanzas",
       "/dashboard/configuracion",
     ]) {
       expect(links).not.toContain(hidden);

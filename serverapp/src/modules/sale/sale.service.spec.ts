@@ -59,7 +59,12 @@ const makeTx = () => ({
   productComponent: {
     findMany: jest.fn().mockResolvedValue([]),
   },
-  client: { update: jest.fn(), findFirst: jest.fn() },
+  client: {
+    update: jest.fn(),
+    findFirst: jest
+      .fn()
+      .mockResolvedValue({ id: "c-1", creditLimitUSD: "0" }),
+  },
   saleReturn: {
     updateMany: jest.fn(),
     aggregate: jest.fn().mockResolvedValue({ _sum: { totalUSD: 0 } }),
@@ -1262,6 +1267,199 @@ describe("SaleService", () => {
     });
   });
 
+  describe("credit limit (server-side)", () => {
+    const item = [
+      {
+        productId: "prod-1",
+        productName: "Arroz 1kg",
+        quantity: 10,
+        unitPriceUSD: 2,
+      },
+    ];
+
+    it("refuses a credit sale that exceeds the client's limit", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", creditLimitUSD: "50" });
+      tx.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "40.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [],
+          returns: [],
+        },
+      ]);
+
+      await expect(
+        service.create(
+          { organizationId: ORG_A, createdById: "u-1" },
+          { clientId: "c-1", creditCadence: "QUINCENAL", items: item },
+        ),
+      ).rejects.toThrow(/límite/);
+
+      expect(tx.sale.create).not.toHaveBeenCalled();
+    });
+
+    it("allows a credit sale within the available limit", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", creditLimitUSD: "50" });
+      tx.sale.findMany.mockResolvedValue([
+        {
+          clientId: "c-1",
+          totalUSD: "20.00",
+          waivedUSD: "0",
+          casheaFinancedUSD: null,
+          payments: [],
+          returns: [],
+        },
+      ]);
+
+      await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        { clientId: "c-1", creditCadence: "QUINCENAL", items: item },
+      );
+
+      expect(tx.sale.create).toHaveBeenCalled();
+    });
+
+    it("does not validate a credit sale when the limit is 0 (not configured)", async () => {
+      const { service, tx } = makeService();
+      tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", creditLimitUSD: "0" });
+
+      await service.create(
+        { organizationId: ORG_A, createdById: "u-1" },
+        { clientId: "c-1", creditCadence: "QUINCENAL", items: item },
+      );
+
+      expect(tx.sale.create).toHaveBeenCalled();
+    });
+  });
+
+  describe("applyClientPayment (atomic FIFO)", () => {
+    const openSale = (overrides: any = {}) => ({
+      id: "s-1",
+      saleNumber: "VTA-00001",
+      totalUSD: "50.00",
+      waivedUSD: "0",
+      casheaFinancedUSD: null,
+      issueDate: new Date("2026-01-01T12:00:00Z"),
+      payments: [],
+      returns: [],
+      ...overrides,
+    });
+
+    it("distributes one deposit FIFO across open sales and updates the client balance once", async () => {
+      const { service, tx } = makeService();
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", name: "Acme" });
+      tx.sale.findMany.mockResolvedValue([
+        openSale({
+          id: "s-1",
+          saleNumber: "VTA-00001",
+          payments: [{ amountUSD: "20.00", paymentMethod: "CASH_USD" }],
+        }),
+        openSale({
+          id: "s-2",
+          saleNumber: "VTA-00002",
+          totalUSD: "40.00",
+          issueDate: new Date("2026-01-02T12:00:00Z"),
+        }),
+      ]);
+      tx.salePayment.create.mockImplementation(async (args: any) =>
+        Promise.resolve({ id: `p-${args.data.saleId}`, ...args.data }),
+      );
+
+      const result = await service.applyClientPayment(
+        { organizationId: ORG_A, createdById: "u-1" },
+        "c-1",
+        {
+          amountOriginal: 40,
+          currency: "USD",
+          paymentMethod: "CASH_USD",
+          paidAt: "2026-02-01T12:00:00.000Z",
+        },
+      );
+
+      expect(tx.salePayment.create.mock.calls.map((c) => c[0].data)).toEqual([
+        expect.objectContaining({
+          saleId: "s-1",
+          amountUSD: 30,
+          paymentMethod: "CASH_USD",
+        }),
+        expect.objectContaining({
+          saleId: "s-2",
+          amountUSD: 10,
+          paymentMethod: "CASH_USD",
+        }),
+      ]);
+      expect(tx.sale.update.mock.calls.map((c) => c[0])).toEqual([
+        { where: { id: "s-1" }, data: { paymentStatus: "PAID" } },
+        { where: { id: "s-2" }, data: { paymentStatus: "PARTIAL" } },
+      ]);
+      expect(tx.client.update).toHaveBeenCalledWith({
+        where: { id: "c-1" },
+        data: { currentBalanceUSD: { increment: -40 } },
+      });
+      expect(result.appliedUSD).toBe(40);
+      expect(result.remainingOpenUSD).toBe(30);
+      expect(result.payments).toHaveLength(2);
+    });
+
+    it("rejects a deposit larger than the client's total open balance before writing anything", async () => {
+      const { service, tx } = makeService();
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", name: "Acme" });
+      tx.sale.findMany.mockResolvedValue([openSale()]);
+
+      await expect(
+        service.applyClientPayment(
+          { organizationId: ORG_A, createdById: "u-1" },
+          "c-1",
+          { amountOriginal: 80, currency: "USD", paymentMethod: "CASH_USD" },
+        ),
+      ).rejects.toThrow(/supera el saldo total/);
+
+      expect(tx.salePayment.create).not.toHaveBeenCalled();
+      expect(tx.client.update).not.toHaveBeenCalled();
+    });
+
+    it("converts the deposit with the rate of the payment day", async () => {
+      const { service, tx, exchangeService } = makeService();
+      exchangeService.resolveRatesAt.mockResolvedValue({
+        rateBcv: 900,
+        rateUsdt: 1000,
+      });
+      tx.client.findFirst.mockResolvedValue({ id: "c-1", name: "Acme" });
+      tx.sale.findMany.mockResolvedValue([openSale()]);
+
+      const result = await service.applyClientPayment(
+        { organizationId: ORG_A, createdById: "u-1" },
+        "c-1",
+        {
+          amountOriginal: 9000,
+          currency: "VES",
+          paymentMethod: "PAGO_MOVIL",
+          paidAt: "2026-02-01T12:00:00.000Z",
+        },
+      );
+
+      expect(exchangeService.resolveRatesAt).toHaveBeenCalledWith(
+        ORG_A,
+        new Date("2026-02-01T12:00:00.000Z"),
+      );
+      expect(tx.salePayment.create.mock.calls[0][0].data).toMatchObject({
+        amountUSD: 10,
+        amountVES: 9000,
+        amountOriginal: 9000,
+        currency: "VES",
+        rateBcv: 900,
+      });
+      expect(result.appliedUSD).toBe(10);
+    });
+  });
+
   describe("addPayment", () => {
     it("recomputes the payment status when a balance is settled", async () => {
       const { service, tx } = makeService();
@@ -2283,6 +2481,105 @@ describe("SaleService", () => {
 
       expect(tx.sale.findFirst).not.toHaveBeenCalled();
       expect(tx.sale.update).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("SaleService — public invoice link & Excel key", () => {
+  it("assigns an opaque publicId on create", async () => {
+    const { service, tx } = makeService();
+    tx.product.findFirst.mockResolvedValue(productOnShelf(50));
+
+    await service.create(
+      { organizationId: ORG_A, createdById: "u-1" },
+      {
+        items: [
+          {
+            productId: "prod-1",
+            productName: "Arroz 1kg",
+            quantity: 1,
+            unitPriceUSD: 2,
+          },
+        ],
+      },
+    );
+
+    const publicId = tx.sale.create.mock.calls[0][0].data.publicId;
+    expect(typeof publicId).toBe("string");
+    expect(publicId.length).toBeGreaterThanOrEqual(10);
+    expect(publicId).not.toContain(" ");
+  });
+
+  it("lazily assigns a publicId to a legacy sale", async () => {
+    const { service, tx } = makeService();
+    tx.sale.findFirst.mockResolvedValue({
+      id: "s-old",
+      saleNumber: "VTA-00001",
+      publicId: null,
+      excelKey: null,
+    });
+
+    const shared = await service.ensurePublicShare(
+      { organizationId: ORG_A },
+      "s-old",
+    );
+    expect(shared.publicId).toBeTruthy();
+    expect(tx.sale.update.mock.calls[0][0].data.publicId).toBe(shared.publicId);
+  });
+
+  it("returns the sanitized public invoice payload", async () => {
+    const { service, tx } = makeService();
+    tx.sale.findFirst.mockResolvedValue({
+      publicId: "tok123abc",
+      saleNumber: "VTA-00004",
+      issueDate: new Date("2026-12-20T12:00:00.000Z"),
+      status: "COMPLETED",
+      organization: { name: "Mi Tienda", logoUrl: "identity_x.png", taxId: "J-1" },
+      client: { name: "Cliente" },
+      subtotalUSD: "10.00",
+      discountUSD: "0.00",
+      taxUSD: "0.00",
+      totalUSD: "10.00",
+      totalVES: "8000.00",
+      totalUSDT: "9.00",
+      rateBcv: "800",
+      rateUsdt: "888",
+      excelKey: "invoice_1.xlsx",
+      items: [
+        {
+          productName: "Arroz",
+          quantity: "2",
+          unitPriceUSD: "5",
+          discountUSD: "0",
+          taxRate: "0",
+          totalUSD: "10",
+          product: { sku: "ARROZ-1", barcode: null, unit: "UND" },
+        },
+      ],
+    });
+
+    const invoice = await service.getPublicInvoice("tok123abc");
+    expect(invoice.issuer?.name).toBe("Mi Tienda");
+    expect(invoice.customerName).toBe("Cliente");
+    expect(invoice.items[0]).toMatchObject({
+      productName: "Arroz",
+      sku: "ARROZ-1",
+      unit: "UND",
+      quantity: 2,
+    });
+    expect(invoice.hasExcel).toBe(true);
+    expect((invoice as any).excelKey).toBeUndefined();
+  });
+
+  it("returns the excel key only through the public excel lookup", async () => {
+    const { service, tx } = makeService();
+    tx.sale.findFirst.mockResolvedValue({
+      saleNumber: "VTA-00004",
+      excelKey: "invoice_1.xlsx",
+    });
+    await expect(service.getPublicInvoiceExcel("tok123abc")).resolves.toEqual({
+      saleNumber: "VTA-00004",
+      excelKey: "invoice_1.xlsx",
     });
   });
 });
