@@ -372,6 +372,14 @@ export class ListProductsQueryDto {
   @IsBoolean()
   isRawMaterial?: boolean;
 
+  /**
+   * POS availability filter. `con_stock` = sellable physical stock > 0,
+   * `sin_stock` = physical stock <= 0, `bajo_pedido` = made-to-order.
+   */
+  @IsOptional()
+  @IsIn(["con_stock", "sin_stock", "bajo_pedido"])
+  stockStatus?: "con_stock" | "sin_stock" | "bajo_pedido";
+
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

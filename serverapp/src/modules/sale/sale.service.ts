@@ -54,6 +54,7 @@ import {
   WaiveSaleDto,
 } from "./dto/sale.dto";
 import { computeSaleBalance, summarizeClientBalances } from "./sale-balance";
+import { buildSaleInvoiceWorkbookBuffer } from "./sale-invoice-excel";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -1315,6 +1316,49 @@ export class SaleService {
       throw new NotFoundException("Esta factura no tiene Excel disponible.");
     }
     return { saleNumber: sale.saleNumber, excelKey: sale.excelKey };
+  }
+
+  /** Builds the invoice Excel on the server (mobile and fallback export). */
+  async buildInvoiceExcel(scope: SaleScope, saleId: string) {
+    const sale = await this.prisma.sale.findFirst({
+      where: { id: saleId, ...this.scopeWhere(scope.organizationId) },
+      include: {
+        organization: { select: { name: true } },
+        client: { select: { name: true } },
+        items: {
+          include: {
+            product: { select: { sku: true, unit: true } },
+          },
+        },
+      },
+    });
+    if (!sale) throw new NotFoundException("Venta no encontrada.");
+
+    const buffer = buildSaleInvoiceWorkbookBuffer({
+      issuerName: sale.organization?.name ?? null,
+      saleNumber: sale.saleNumber,
+      issueDate: sale.issueDate,
+      customerName: sale.client?.name ?? null,
+      items: sale.items.map((item) => ({
+        sku: item.product?.sku ?? null,
+        productName: item.productName,
+        quantity: Number(item.quantity),
+        unit: item.product?.unit ?? null,
+        unitPriceUSD: Number(item.unitPriceUSD),
+        discountUSD: Number(item.discountUSD ?? 0),
+        taxRate: Number(item.taxRate ?? 0),
+        totalUSD: Number(item.totalUSD),
+      })),
+      subtotalUSD: Number(sale.subtotalUSD),
+      discountUSD: Number(sale.discountUSD ?? 0),
+      taxUSD: Number(sale.taxUSD ?? 0),
+      totalUSD: Number(sale.totalUSD),
+      totalVES: Number(sale.totalVES),
+      totalUSDT: Number(sale.totalUSDT),
+      rateBcv: Number(sale.rateBcv),
+      rateUsdt: Number(sale.rateUsdt),
+    });
+    return { saleNumber: sale.saleNumber, buffer };
   }
 
   /**

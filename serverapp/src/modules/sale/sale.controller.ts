@@ -44,6 +44,9 @@ import type { RequestWithUser } from "src/shared/types/server.type";
  * Sales and invoicing (S7): accrual document with frozen rates, collections
  * dated independently and the accrual/collections report.
  */
+const XLSX_MIME =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 @Controller("api/sales")
 @UseGuards(SessionAuthGuard, OrganizationPermissionGuard)
 @RequireOrganizationPermission("sales.view")
@@ -211,6 +214,23 @@ export class SaleController {
   ) {
     const scope = await this.resolveScope(request);
     return this.saleService.ensurePublicShare(scope, id);
+  }
+
+  /** Server-side invoice Excel generation (used by mobile POS). */
+  @Post(":id/excel/generate")
+  async generateExcel(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+  ) {
+    const scope = await this.resolveScope(request);
+    const { buffer } = await this.saleService.buildInvoiceExcel(scope, id);
+    const key = `invoice_${id}_${Date.now()}.xlsx`;
+    await this.storageService.uploadFile(
+      buffer,
+      key,
+      XLSX_MIME,
+    );
+    return this.saleService.setInvoiceExcel(scope, id, key);
   }
 
   /**

@@ -86,6 +86,14 @@ export class ProductService {
     // Catalog screen hides materials; POS/compras omit the flag and still see them.
     if (query.excludeRawMaterials) filters.push({ isRawMaterial: false });
 
+    if (query.stockStatus === "con_stock") {
+      filters.push({ isService: false, madeToOrder: false, stock: { gt: 0 } });
+    } else if (query.stockStatus === "sin_stock") {
+      filters.push({ isService: false, madeToOrder: false, stock: { lte: 0 } });
+    } else if (query.stockStatus === "bajo_pedido") {
+      filters.push({ madeToOrder: true });
+    }
+
     if (query.lowStock) {
       const lowStockIds = await this.findLowStockIds(scope.organizationId);
       if (lowStockIds.length === 0) {
