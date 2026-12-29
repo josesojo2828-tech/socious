@@ -100,29 +100,67 @@ class InventoryApi {
       payload is Map<String, dynamic> ? payload : data,
     );
   }
+
+  /// Active units of measure visible to the workspace (system + own).
+  Future<List<String>> units() async {
+    final data = await _client.get<List<dynamic>>('/api/units');
+    final seen = <String>{};
+    final result = <String>[];
+    for (final row in data) {
+      if (row is! Map) continue;
+      if (row['active'] == false) continue;
+      final abbreviation = '${row['abbreviation'] ?? ''}'.trim();
+      if (abbreviation.isEmpty || !seen.add(abbreviation)) continue;
+      result.add(abbreviation);
+    }
+    return result;
+  }
 }
+
+/// Fallback when `/api/units` is unavailable.
+const kDefaultProductUnits = [
+  'UND',
+  'kg',
+  'g',
+  'lb',
+  'oz',
+  'L',
+  'mL',
+  'm',
+  'cm',
+];
+
+final unitOptionsProvider = FutureProvider.autoDispose<List<String>>((
+  ref,
+) async {
+  final units = await ref.watch(inventoryApiProvider).units();
+  return units.isEmpty ? kDefaultProductUnits : units;
+});
 
 final inventoryApiProvider = Provider<InventoryApi>((ref) {
   return InventoryApi(ref.watch(apiClientProvider));
 });
 
-final productsProvider = FutureProvider.autoDispose
-    .family<ProductPage, String>((ref, query) {
-  return ref.watch(inventoryApiProvider).search(q: query);
-});
+final productsProvider = FutureProvider.autoDispose.family<ProductPage, String>(
+  (ref, query) {
+    return ref.watch(inventoryApiProvider).search(q: query);
+  },
+);
 
 /// POS catalog: always browsable (empty query shows the catalog) and filtered
 /// server-side by kind and availability.
 final posProductsProvider = FutureProvider.autoDispose
     .family<ProductPage, CatalogFilter>((ref, filter) {
-  return ref.watch(inventoryApiProvider).search(
-        q: filter.query,
-        kind: filter.kind,
-        stockStatus: filter.stock,
-      );
-});
+      return ref
+          .watch(inventoryApiProvider)
+          .search(
+            q: filter.query,
+            kind: filter.kind,
+            stockStatus: filter.stock,
+          );
+    });
 
 final productProvider = FutureProvider.autoDispose
     .family<ProductSummary, String>((ref, id) {
-  return ref.watch(inventoryApiProvider).byId(id);
-});
+      return ref.watch(inventoryApiProvider).byId(id);
+    });

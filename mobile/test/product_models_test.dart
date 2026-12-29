@@ -24,6 +24,45 @@ void main() {
       expect(product.isActive, isTrue);
     });
 
+    test('parses the fields needed to edit a product', () {
+      final product = ProductSummary.fromJson({
+        'id': 'p-1',
+        'name': 'Harina PAN',
+        'sku': 'PAN-1KG',
+        'description': 'Paquete de 1 kg',
+        'color': '#f4c542',
+        'categoryId': 'c-1',
+        'category': {'id': 'c-1', 'name': 'Víveres'},
+        'supplierId': 's-1',
+        'supplier': {'id': 's-1', 'name': 'Distribuidora Norte'},
+        'salePriceUSD': '1.20',
+        'costPriceUSD': '0.85',
+        'wholesalePriceUSD': '0.99',
+        'wholesaleMinQuantity': '12.00',
+        'stock': '8.00',
+        'minStock': '5.00',
+        'taxRate': '16.00',
+        'unit': 'kg',
+        'isPublic': true,
+        'madeToOrder': true,
+        'durationMinutes': 45,
+      });
+
+      expect(product.description, 'Paquete de 1 kg');
+      expect(product.color, '#f4c542');
+      expect(product.categoryId, 'c-1');
+      expect(product.supplierId, 's-1');
+      expect(product.supplierName, 'Distribuidora Norte');
+      expect(product.costPriceUSD, 0.85);
+      expect(product.wholesalePriceUSD, 0.99);
+      expect(product.wholesaleMinQuantity, 12);
+      expect(product.taxRate, 16);
+      expect(product.unit, 'kg');
+      expect(product.isPublic, isTrue);
+      expect(product.madeToOrder, isTrue);
+      expect(product.durationMinutes, 45);
+    });
+
     test('flags low stock at or below the minimum', () {
       final product = ProductSummary.fromJson({
         'id': 'p-1',

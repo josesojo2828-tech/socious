@@ -15,6 +15,8 @@ class TenantSettingsView {
     this.showUSDT = false,
     this.useRawMaterials = false,
     this.useServices = true,
+    this.wholesaler = false,
+    this.planModules = const [],
   });
 
   final bool shiftControl;
@@ -23,11 +25,16 @@ class TenantSettingsView {
   final bool showUSDT;
   final bool useRawMaterials;
   final bool useServices;
+  final bool wholesaler;
+  final List<String> planModules;
+
+  bool get hasCatalogOnline => planModules.contains('CATALOG_ONLINE');
 
   factory TenantSettingsView.fromJson(Map<String, dynamic> json) {
     final cash = _map(json['cash']);
     final currencies = _map(json['currencies']);
     final inventory = _map(json['inventory']);
+    final modules = json['planModules'];
 
     return TenantSettingsView(
       shiftControl: _bool(cash['shiftControl'], fallback: true),
@@ -36,6 +43,10 @@ class TenantSettingsView {
       showUSDT: _bool(currencies['showUSDT'], fallback: false),
       useRawMaterials: _bool(inventory['useRawMaterials'], fallback: false),
       useServices: _bool(inventory['useServices'], fallback: true),
+      wholesaler: json['wholesaler'] == true,
+      planModules: modules is List
+          ? modules.map((module) => '$module').toList()
+          : const [],
     );
   }
 
@@ -68,7 +79,8 @@ final settingsApiProvider = Provider<SettingsApi>((ref) {
   return SettingsApi(ref.watch(apiClientProvider));
 });
 
-final tenantSettingsProvider =
-    FutureProvider.autoDispose<TenantSettingsView>((ref) {
+final tenantSettingsProvider = FutureProvider.autoDispose<TenantSettingsView>((
+  ref,
+) {
   return ref.watch(settingsApiProvider).get();
 });

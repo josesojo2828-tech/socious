@@ -55,14 +55,14 @@ class SupplierDraft {
   final String? notes;
 
   Map<String, dynamic> toJson() => {
-        'name': name.trim(),
-        if (_filled(taxId)) 'taxId': taxId!.trim(),
-        if (_filled(contactName)) 'contactName': contactName!.trim(),
-        if (_filled(phone)) 'phone': phone!.trim(),
-        if (_filled(email)) 'email': email!.trim(),
-        if (_filled(address)) 'address': address!.trim(),
-        if (_filled(notes)) 'notes': notes!.trim(),
-      };
+    'name': name.trim(),
+    if (_filled(taxId)) 'taxId': taxId!.trim(),
+    if (_filled(contactName)) 'contactName': contactName!.trim(),
+    if (_filled(phone)) 'phone': phone!.trim(),
+    if (_filled(email)) 'email': email!.trim(),
+    if (_filled(address)) 'address': address!.trim(),
+    if (_filled(notes)) 'notes': notes!.trim(),
+  };
 
   static bool _filled(String? value) =>
       value != null && value.trim().isNotEmpty;
@@ -126,5 +126,12 @@ final suppliersApiProvider = Provider<SuppliersApi>((ref) {
 
 final suppliersProvider = FutureProvider.autoDispose
     .family<Paged<SupplierSummary>, String>((ref, query) {
-  return ref.watch(suppliersApiProvider).search(q: query);
-});
+      return ref.watch(suppliersApiProvider).search(q: query);
+    });
+
+/// Active suppliers for the product form picker.
+final supplierOptionsProvider =
+    FutureProvider.autoDispose<List<SupplierSummary>>((ref) async {
+      final page = await ref.watch(suppliersApiProvider).search(limit: 100);
+      return page.items.where((supplier) => supplier.isActive).toList();
+    });
