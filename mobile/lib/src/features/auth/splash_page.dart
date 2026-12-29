@@ -1,11 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../auth/auth_controller.dart';
 
-/// First frame: branded launch screen shown while the stored session is
-/// validated; the router then decides between login and home.
+/// How long the splash stays on screen even when there is no saved session,
+/// so a cold start never jumps straight to login before the first paint.
+const Duration kSplashMinimumDuration = Duration(milliseconds: 1800);
+
+/// First frame: branded collage of the three Socius verticals (small
+/// businesses, salons, online stores) over a neutral radial-gray vignette,
+/// shown while the stored session is validated.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
@@ -24,18 +31,24 @@ class _SplashPageState extends ConsumerState<SplashPage>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 750),
     )..forward();
     final curve = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutCubic,
     );
     _fade = curve;
-    _scale = Tween<double>(begin: 0.92, end: 1).animate(curve);
+    _scale = Tween<double>(begin: 0.95, end: 1).animate(curve);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(authControllerProvider.notifier).bootstrap();
+      unawaited(_bootstrapAfterSplash());
     });
+  }
+
+  Future<void> _bootstrapAfterSplash() async {
+    await Future<void>.delayed(kSplashMinimumDuration);
+    if (!mounted) return;
+    await ref.read(authControllerProvider.notifier).bootstrap();
   }
 
   @override
@@ -47,115 +60,88 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.indigo,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Same flat indigo as the native Android/iOS launch screens so the
-          // handoff from the OS splash to Flutter is seamless.
-          const ColoredBox(color: AppTheme.indigo),
-          Positioned(
-            top: -140,
-            right: -120,
-            child: IgnorePointer(
-              child: Container(
-                width: 340,
-                height: 340,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppTheme.orange.withValues(alpha: 0.20),
-                      AppTheme.orange.withValues(alpha: 0),
-                    ],
-                  ),
+      backgroundColor: const Color(0xFF1A1C20),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.05),
+            radius: 0.95,
+            colors: [Color(0xFF363940), Color(0xFF272A2F), Color(0xFF1A1C20)],
+            stops: [0, 0.55, 1],
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Feather-edged artwork blends into the radial gradient above on
+            // any aspect ratio; it never crops the three cards.
+            FadeTransition(
+              opacity: _fade,
+              child: ScaleTransition(
+                scale: _scale,
+                child: Image.asset(
+                  'assets/brand/splash_socius_cards.png',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  semanticLabel:
+                      'Pequeños negocios, salones y tiendas online con Socius',
                 ),
               ),
             ),
-          ),
-          Positioned(
-            bottom: -170,
-            left: -140,
-            child: IgnorePointer(
-              child: Container(
-                width: 360,
-                height: 360,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.07),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: FadeTransition(
-                      opacity: _fade,
-                      child: ScaleTransition(
-                        scale: _scale,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Image.asset(
-                              'assets/brand/socius_lockup_white.png',
-                              height: 220,
-                              fit: BoxFit.contain,
-                              semanticLabel: 'Socius',
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'GESTIÓN COMERCIAL',
-                              style: TextStyle(
-                                color: AppTheme.cream.withValues(alpha: 0.72),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 2.6,
-                              ),
-                            ),
-                          ],
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 34,
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/brand/socius_bombillo_white.png',
+                          height: 22,
+                          fit: BoxFit.contain,
                         ),
+                        const SizedBox(width: 9),
+                        Text(
+                          'SOCIUS',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 4.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppTheme.orange,
+                        backgroundColor: Color(0x26FFFFFF),
                       ),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 36),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
-                          color: AppTheme.orange,
-                          backgroundColor: Color(0x26FFFFFF),
-                        ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Cargando tu sesión…',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'Cargando tu sesión…',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.74),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
