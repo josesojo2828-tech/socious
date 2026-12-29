@@ -5,14 +5,10 @@ import '../../core/theme/app_theme.dart';
 import 'auth_controller.dart';
 import 'login_form.dart';
 
-const Color _kLoginInk = Color(0xFF1B1436);
-const Color _kLoginMuted = Color(0xFF6B7080);
-const Color _kLoginBorder = Color(0xFFE2E5EE);
-const Color _kLoginFieldFill = Color(0xFFF7F8FC);
-
-/// Email + password. Top indigo area (web structural blue) and a white
-/// rounded-top sheet with the bulb logo, "Bienvenido a Socius", the form,
-/// placeholder recovery link and social placeholders.
+/// Email + password. Top indigo area (web structural blue) with the bulb
+/// logo, and a rounded-top sheet colored from the active device theme
+/// (light/dark) with "Bienvenido a Socius", the form, placeholder recovery
+/// link and social placeholders.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -62,6 +58,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     String? errorText,
     Widget? suffixIcon,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -70,29 +67,33 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFFA0A5B1),
+      hintStyle: TextStyle(
+        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
         fontSize: 13.5,
         fontWeight: FontWeight.w400,
       ),
-      prefixIcon: Icon(icon, size: 20, color: const Color(0xFF8A8F9F)),
+      prefixIcon: Icon(icon, size: 20, color: scheme.onSurfaceVariant),
       prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 52),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: _kLoginFieldFill,
+      fillColor: scheme.surfaceContainerLow,
       contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
       errorText: errorText,
       errorStyle: const TextStyle(fontSize: 11.5, height: 1.2),
-      enabledBorder: border(_kLoginBorder),
-      focusedBorder: border(AppTheme.indigo, 1.6),
-      errorBorder: border(AppTheme.error.withValues(alpha: 0.65)),
-      focusedErrorBorder: border(AppTheme.error, 1.6),
+      enabledBorder: border(scheme.outlineVariant),
+      focusedBorder: border(scheme.primary, 1.6),
+      errorBorder: border(scheme.error.withValues(alpha: 0.65)),
+      focusedErrorBorder: border(scheme.error, 1.6),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final linkColor = isDark ? scheme.primary : scheme.secondary;
 
     return Scaffold(
       backgroundColor: AppTheme.indigo,
@@ -172,27 +173,52 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           LayoutBuilder(
             builder: (context, constraints) {
-              final headerHeight = (constraints.maxHeight * 0.24).clamp(
-                96.0,
-                210.0,
+              final headerHeight = (constraints.maxHeight * 0.26).clamp(
+                116.0,
+                216.0,
               );
               return SafeArea(
                 bottom: false,
                 child: Column(
                   children: [
-                    SizedBox(height: headerHeight),
+                    SizedBox(
+                      height: headerHeight,
+                      child: Center(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withValues(alpha: 0.10),
+                                blurRadius: 28,
+                                spreadRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: Image.asset(
+                            'assets/brand/socius_bombillo_white.png',
+                            height: (headerHeight * 0.34).clamp(54.0, 80.0),
+                            fit: BoxFit.contain,
+                            semanticLabel: 'Socius',
+                          ),
+                        ),
+                      ),
+                    ),
                     Expanded(
                       child: Container(
+                        key: const Key('login-sheet'),
                         width: double.infinity,
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: scheme.surface,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(34),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.18),
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.35 : 0.18,
+                              ),
                               blurRadius: 30,
                               offset: const Offset(0, -6),
                             ),
@@ -212,35 +238,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     width: 42,
                                     height: 4,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFD9DCE7),
+                                      color: scheme.outlineVariant.withValues(
+                                        alpha: 0.85,
+                                      ),
                                       borderRadius: BorderRadius.circular(99),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                                Center(
-                                  child: Container(
-                                    width: 78,
-                                    height: 78,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFF1F0FA),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Image.asset(
-                                      'assets/brand/socius_bombillo_indigo.png',
-                                      height: 46,
-                                      fit: BoxFit.contain,
-                                      semanticLabel: 'Socius',
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
+                                const SizedBox(height: 10),
+                                Text(
                                   'Bienvenido a Socius',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: _kLoginInk,
+                                    color: scheme.onSurface,
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.4,
@@ -248,11 +258,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 5),
-                                const Text(
+                                Text(
                                   'Iniciá sesión para gestionar tu negocio.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: _kLoginMuted,
+                                    color: scheme.onSurfaceVariant,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w500,
                                     height: 1.35,
@@ -263,10 +273,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   _ErrorBox(message: auth.error!),
                                   const SizedBox(height: 14),
                                 ],
-                                const Text(
+                                Text(
                                   'Correo electrónico',
                                   style: TextStyle(
-                                    color: Color(0xFF4E5360),
+                                    color: scheme.onSurfaceVariant,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -278,9 +288,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   keyboardType: TextInputType.emailAddress,
                                   autocorrect: false,
                                   textInputAction: TextInputAction.next,
-                                  cursorColor: AppTheme.indigo,
-                                  style: const TextStyle(
-                                    color: _kLoginInk,
+                                  cursorColor: scheme.primary,
+                                  style: TextStyle(
+                                    color: scheme.onSurface,
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -297,10 +307,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   spacing: 12,
                                   runSpacing: 2,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Contraseña',
                                       style: TextStyle(
-                                        color: Color(0xFF4E5360),
+                                        color: scheme.onSurfaceVariant,
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -314,7 +324,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                         minimumSize: Size.zero,
                                         tapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
-                                        foregroundColor: AppTheme.indigo,
+                                        foregroundColor: linkColor,
                                         textStyle: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -333,9 +343,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   obscureText: _obscure,
                                   textInputAction: TextInputAction.done,
                                   onSubmitted: (_) => _submit(),
-                                  cursorColor: AppTheme.indigo,
-                                  style: const TextStyle(
-                                    color: _kLoginInk,
+                                  cursorColor: scheme.primary,
+                                  style: TextStyle(
+                                    color: scheme.onSurface,
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -350,7 +360,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                             ? Icons.visibility_outlined
                                             : Icons.visibility_off_outlined,
                                         size: 20,
-                                        color: const Color(0xFF8A8F9F),
+                                        color: scheme.onSurfaceVariant,
                                       ),
                                       onPressed: () =>
                                           setState(() => _obscure = !_obscure),
@@ -364,11 +374,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     key: const Key('login-submit'),
                                     onPressed: auth.submitting ? null : _submit,
                                     style: FilledButton.styleFrom(
-                                      backgroundColor: AppTheme.orange,
-                                      foregroundColor: AppTheme.ink,
-                                      disabledBackgroundColor: AppTheme.orange
+                                      backgroundColor: scheme.primary,
+                                      foregroundColor: scheme.onPrimary,
+                                      disabledBackgroundColor: scheme.primary
                                           .withValues(alpha: 0.55),
-                                      disabledForegroundColor: AppTheme.ink
+                                      disabledForegroundColor: scheme.onPrimary
                                           .withValues(alpha: 0.7),
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
@@ -380,7 +390,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                       ),
                                     ),
                                     child: auth.submitting
-                                        ? const Row(
+                                        ? Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
@@ -390,11 +400,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                                 child:
                                                     CircularProgressIndicator(
                                                       strokeWidth: 2,
-                                                      color: AppTheme.ink,
+                                                      color: scheme.onPrimary,
                                                     ),
                                               ),
-                                              SizedBox(width: 10),
-                                              Text('Entrando…'),
+                                              const SizedBox(width: 10),
+                                              const Text('Entrando…'),
                                             ],
                                           )
                                         : const Row(
@@ -412,22 +422,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 18),
-                                const Row(
+                                Row(
                                   children: [
                                     Expanded(
                                       child: Divider(
                                         height: 1,
-                                        color: _kLoginBorder,
+                                        color: scheme.outlineVariant,
                                       ),
                                     ),
                                     Padding(
-                                      padding: EdgeInsets.symmetric(
+                                      padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
                                       ),
                                       child: Text(
                                         'o seguinos en',
                                         style: TextStyle(
-                                          color: Color(0xFF9A9FAE),
+                                          color: scheme.onSurfaceVariant
+                                              .withValues(alpha: 0.8),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.4,
@@ -437,7 +448,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     Expanded(
                                       child: Divider(
                                         height: 1,
-                                        color: _kLoginBorder,
+                                        color: scheme.outlineVariant,
                                       ),
                                     ),
                                   ],
@@ -470,11 +481,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                const Text(
+                                Text(
                                   'Socius · Gestión comercial',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: Color(0xFFA8ADBA),
+                                    color: scheme.onSurfaceVariant.withValues(
+                                      alpha: 0.65,
+                                    ),
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -509,11 +522,12 @@ class _SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Material(
-          color: _kLoginFieldFill,
+          color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: onTap,
@@ -524,7 +538,7 @@ class _SocialButton extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _kLoginBorder),
+                border: Border.all(color: scheme.outlineVariant),
               ),
               child: child,
             ),
@@ -533,8 +547,8 @@ class _SocialButton extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(
-            color: _kLoginMuted,
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
@@ -672,27 +686,28 @@ class _ErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDECEC),
+        color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF7C9C9)),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFB42318),
+            color: scheme.onErrorContainer,
             size: 20,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Color(0xFFB42318),
+              style: TextStyle(
+                color: scheme.onErrorContainer,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 height: 1.3,

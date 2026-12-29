@@ -30,9 +30,55 @@ void main() {
     expect(find.text('Instagram'), findsOneWidget);
     expect(find.text('Facebook'), findsOneWidget);
 
+    // Logo lives in the blue header; the sheet uses the light theme surface.
+    final headerBulb = tester.widget<Image>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/brand/socius_bombillo_white.png',
+      ),
+    );
+    expect(headerBulb, isNotNull);
+    final sheet = tester.widget<Container>(
+      find.byKey(const Key('login-sheet')),
+    );
+    expect(
+      (sheet.decoration as BoxDecoration).color,
+      AppTheme.light().colorScheme.surface,
+    );
+
     await tester.ensureVisible(find.byKey(const Key('login-forgot')));
     await tester.tap(find.byKey(const Key('login-forgot')));
     await tester.pump();
     expect(find.textContaining('próximamente'), findsOneWidget);
+  });
+
+  testWidgets('login sheet follows the device dark theme', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.dark,
+          home: const LoginPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final sheet = tester.widget<Container>(
+      find.byKey(const Key('login-sheet')),
+    );
+    expect(
+      (sheet.decoration as BoxDecoration).color,
+      AppTheme.dark().colorScheme.surface,
+    );
   });
 }
