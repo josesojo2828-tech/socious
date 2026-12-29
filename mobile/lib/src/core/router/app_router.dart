@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/login_page.dart';
+import '../../features/auth/showcase_state.dart';
 import '../../features/auth/splash_page.dart';
+import '../../features/onboarding/pos_showcase_page.dart';
+import '../../features/onboarding/security_showcase_page.dart';
 import '../../features/shell/home_shell.dart';
 
 /// Routing and the session guard.
@@ -25,29 +28,36 @@ final routerProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       final atSplash = location == '/splash';
       final atLogin = location == '/login';
+      final atShowcase = location == '/pos-showcase';
+      final atSecurity = location == '/security-showcase';
 
       switch (auth.status) {
         case AuthStatus.unknown:
           return atSplash ? null : '/splash';
         case AuthStatus.unauthenticated:
-          return atLogin ? null : '/login';
+          if (atLogin || atShowcase || atSecurity) return null;
+          if (atSplash && !ref.read(showcaseSeenProvider)) {
+            return '/pos-showcase';
+          }
+          return '/login';
         case AuthStatus.authenticated:
-          return (atSplash || atLogin) ? '/home' : null;
+          return (atSplash || atLogin || atShowcase || atSecurity)
+              ? '/home'
+              : null;
       }
     },
     routes: [
+      GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
       GoRoute(
-        path: '/splash',
-        builder: (context, state) => const SplashPage(),
+        path: '/pos-showcase',
+        builder: (context, state) => const PosShowcasePage(),
       ),
       GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginPage(),
+        path: '/security-showcase',
+        builder: (context, state) => const SecurityShowcasePage(),
       ),
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const HomeShell(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(path: '/home', builder: (context, state) => const HomeShell()),
     ],
   );
 });
