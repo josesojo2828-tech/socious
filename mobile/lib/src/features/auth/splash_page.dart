@@ -4,17 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../auth/auth_controller.dart';
 import 'showcase_state.dart';
 
-/// How long the splash stays on screen even when there is no saved session,
-/// so a cold start never jumps straight to login before the first paint.
-const Duration kSplashMinimumDuration = Duration(milliseconds: 1800);
-
-/// First frame: branded collage of the three Socius verticals (small
-/// businesses, salons, online stores) over a neutral radial-gray vignette,
-/// shown while the stored session is validated.
+/// Pantalla #1 of the intro: branded collage of the three Socius verticals
+/// (small businesses, salons, online stores) over a neutral radial-gray
+/// vignette. It stays on screen until the user taps "Siguiente" (or "Saltar");
+/// it is not a transient loading screen.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
@@ -43,25 +39,19 @@ class _SplashPageState extends ConsumerState<SplashPage>
     _scale = Tween<double>(begin: 0.95, end: 1).animate(curve);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_bootstrapAfterSplash());
+      // Runs in the background: a saved session goes straight home; without a
+      // session the first screen stays right here waiting for "Siguiente".
+      unawaited(ref.read(authControllerProvider.notifier).bootstrap());
     });
   }
 
-  Future<void> _bootstrapAfterSplash() async {
-    await Future<void>.delayed(kSplashMinimumDuration);
-    if (!mounted) return;
-    await ref.read(authControllerProvider.notifier).bootstrap();
-    if (!mounted) return;
+  void _next() {
+    if (context.mounted) context.go('/pos-showcase');
+  }
 
-    final status = ref.read(authControllerProvider).status;
-    if (status == AuthStatus.authenticated) {
-      context.go('/home');
-      return;
-    }
-    if (status == AuthStatus.unauthenticated) {
-      final seen = ref.read(showcaseSeenProvider);
-      context.go(seen ? '/login' : '/pos-showcase');
-    }
+  void _skip() {
+    ref.read(showcaseSeenProvider.notifier).state = true;
+    if (context.mounted) context.go('/login');
   }
 
   @override
@@ -102,9 +92,27 @@ class _SplashPageState extends ConsumerState<SplashPage>
               ),
             ),
             Positioned(
+              top: 8,
+              right: 8,
+              child: SafeArea(
+                bottom: false,
+                child: TextButton(
+                  onPressed: _skip,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white.withValues(alpha: 0.68),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: const Text('Saltar'),
+                ),
+              ),
+            ),
+            Positioned(
               left: 0,
               right: 0,
-              bottom: 34,
+              bottom: 28,
               child: SafeArea(
                 top: false,
                 child: Column(
@@ -131,22 +139,13 @@ class _SplashPageState extends ConsumerState<SplashPage>
                       ],
                     ),
                     const SizedBox(height: 16),
-                    const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppTheme.orange,
-                        backgroundColor: Color(0x26FFFFFF),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Cargando tu sesión…',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.72),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
+                    SizedBox(
+                      width: 230,
+                      child: FilledButton.icon(
+                        key: const Key('splash-next'),
+                        onPressed: _next,
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                        label: const Text('Siguiente'),
                       ),
                     ),
                   ],

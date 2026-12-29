@@ -17,8 +17,8 @@ User (verbatim): "quiero tener plantallas splash"
 - iOS: `LaunchScreen.storyboard` background is `#261A66`; `LaunchImage.imageset` 1x/2x/3x now hold the white bulb instead of the 1×1 placeholder.
 - Brand raster assets are derived from `identidad/` (bulb SVG + vertical lockup): `mobile/assets/brand/socius_bombillo_white.png` and `mobile/assets/brand/socius_lockup_white.png`.
 
-### S2 — In-app splash page
-- `SplashPage` keeps the existing `authControllerProvider.bootstrap()` kick-off, now delayed by `kSplashMinimumDuration` (1.8 s) so a cold start always shows the splash instead of jumping straight to login when there is no saved session.
+### S2 — Pantalla #1 (onboarding, not transient loading)
+- `SplashPage` stays on screen as the first onboarding page until the user taps **Siguiente** (goes to `/pos-showcase`) or **Saltar** (goes to `/login`). `authControllerProvider.bootstrap()` runs in the background: a saved session still redirects to `/home`, but logged-out users are never auto-advanced.
 - A test asserts the splash brand assets are bundled.
 
 ### S3 — Cards collage redesign (reference `splash-socius-1.jpg`)
@@ -40,7 +40,7 @@ User (verbatim): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado 
 
 - `SecurityShowcasePage` (`/security-showcase`) is a code-driven security storyboard: concentric radar rings, rotating dashed arcs, orbiting data dots, floating cloud/shield badges and a custom-painted padlock whose shackle floats up while open then snaps shut with a shockwave and green check badge.
 - Three cream-card reassurance rows slide in: **Respaldo automático**, **Acceso protegido** and **Siempre disponible**, plus a "Protegido y respaldado" pill.
-- Intro flow (unauthenticated cold start): Splash #1 → 1.8 s → POS #2 → Security #3 → Login. `showcaseSeenProvider` keeps later sign-outs on login; authenticated starts go Splash → Home. Saltar skips the remaining intro; **Repetir on #2/#3 navigates back to `/splash`** so the intro replays from Pantalla #1 (the router keeps `/splash` open for unauthenticated users and `SplashPage` decides the next route after its 1.8 s minimum); Empezar closes #3 into login.
+- Intro flow (unauthenticated cold start): **Pantalla #1 waits for Siguiente** → POS #2 (Siguiente) → Security #3 (Empezar) → Login. `showcaseSeenProvider` keeps later sign-outs on login; authenticated starts go Splash → Home. Saltar skips the intro; **Repetir on #2/#3 navigates back to `/splash`** so the intro replays from Pantalla #1 and waits for Siguiente again; Empezar closes #3 into login.
 
 ---
 
@@ -64,3 +64,4 @@ User (verbatim): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado 
 - **L5** (user): "Pantalla #2. una pantalla donde por medio de animaciones se vaya haciendo el flujo en la caja..." → added the code-animated POS storyboard (`PosShowcasePage`) and shared `ShowcaseShell`.
 - **L6** (user): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado o algo asi que demuestre robuztes y seguridad" → added the animated padlock/security storyboard (`SecurityShowcasePage`) and chained the intro to Login.
 - **L7** (user): "veo es el pos, no veo la primera que te dije. y el boton de Repetir debe hacer es ver el splash desde el inicio" → routed Repetir on #2/#3 back to `/splash` and moved the post-splash decision into `SplashPage` so #1 always runs first.
+- **L8** (user): "bien bro, veo la imagen pero solo cuando carga, pero que sea la primera pantalla, y aja uno le de siguiente" → `SplashPage` is now a real first onboarding screen that waits for **Siguiente** (or Saltar) instead of auto-advancing; #2 button renamed to Siguiente.

@@ -34,8 +34,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         case AuthStatus.unknown:
           return atSplash ? null : '/splash';
         case AuthStatus.unauthenticated:
-          // `/splash` stays while SplashPage runs its minimum duration and
-          // decides where to go next (it also re-runs on Repetir from #2/#3).
+          // `/splash` is the first onboarding screen (it waits for Siguiente;
+          // Repetir on #2/#3 also returns here). The other intro routes stay
+          // reachable until the user skips or finishes them.
           if (atSplash || atLogin || atShowcase || atSecurity) return null;
           return '/login';
         case AuthStatus.authenticated:

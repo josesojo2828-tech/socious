@@ -180,7 +180,7 @@ class _PosShowcasePageState extends ConsumerState<PosShowcasePage>
       eyebrow: 'PUNTO DE VENTA',
       title: 'Cobrá en segundos',
       subtitle: 'Elegí productos y mirá el total en USDT, BCV y Bolívares.',
-      continueLabel: 'Continuar',
+      continueLabel: 'Siguiente',
       onSkip: _skipIntro,
       onRepeat: _replayFromSplash,
       onContinue: _continueToSecurity,
