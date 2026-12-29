@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 /// Socius palette — same 60/30/10 tokens as the web (`webapp/src/app/globals.css`):
 /// indigo `#261A66` for structure, cream `#E5E8EF` for the canvas and orange
-/// `#EF5F18` for actions. Dark mode lifts orange to `#FF7A3D` and indigo to
-/// `#2F2380`, matching the web dark theme.
+/// `#EF5F18` for actions.
+///
+/// Dark mode keeps the orange action but drops the purple: the structural
+/// color becomes a neutral slate gray (`#3A414D`) and the surfaces go from
+/// purple-tinted to graphite (`#1B1F24` / `#14171B`), so the phone reads as
+/// "dark gray app with orange accents" instead of a purple app.
 class AppTheme {
   const AppTheme._();
 
@@ -23,12 +27,13 @@ class AppTheme {
   static const Color success = Color(0xFF059669);
   static const Color error = Color(0xFFDC2626);
 
-  // Dark tokens (web daisy dark theme)
+  // Dark tokens (graphite instead of purple)
   static const Color darkPrimary = Color(0xFFFF7A3D);
-  static const Color darkSecondary = Color(0xFF2F2380);
-  static const Color darkSurface = Color(0xFF1A1230);
-  static const Color darkCanvas = Color(0xFF120C24);
-  static const Color darkBorder = Color(0xFF2E2352);
+  static const Color darkSecondary = Color(0xFF3A414D);
+  static const Color darkSecondaryHover = Color(0xFF4B5462);
+  static const Color darkSurface = Color(0xFF1B1F24);
+  static const Color darkCanvas = Color(0xFF14171B);
+  static const Color darkBorder = Color(0xFF2C323A);
   static const Color darkInk = Color(0xFFEEF0F6);
 
   static ThemeData light() => _build(Brightness.light);
@@ -46,7 +51,7 @@ class AppTheme {
     final canvasColor = isDark ? darkCanvas : canvas;
     final borderColor = isDark ? darkBorder : border;
     final inkColor = isDark ? darkInk : ink;
-    final muted = isDark ? const Color(0xFFB8BCD0) : const Color(0xFF5B5E73);
+    final muted = isDark ? const Color(0xFFAEB5C0) : const Color(0xFF5B5E73);
 
     final scheme =
         ColorScheme.fromSeed(
@@ -63,8 +68,8 @@ class AppTheme {
               : const Color(0xFF5A2208),
           secondary: secondary,
           onSecondary: onSecondary,
-          secondaryContainer: isDark ? const Color(0xFF3A2E8C) : indigo,
-          onSecondaryContainer: cream,
+          secondaryContainer: isDark ? darkSecondary : indigo,
+          onSecondaryContainer: isDark ? Colors.white : cream,
           tertiary: isDark ? darkPrimary : indigo,
           onTertiary: isDark ? ink : cream,
           error: error,
@@ -77,12 +82,12 @@ class AppTheme {
           surfaceTint: Colors.transparent,
           surfaceContainerLowest: surfaceColor,
           surfaceContainerLow: isDark
-              ? const Color(0xFF16102B)
+              ? const Color(0xFF171B20)
               : const Color(0xFFF7F8FB),
           surfaceContainer: isDark ? darkSurface : canvas,
-          surfaceContainerHigh: isDark ? const Color(0xFF22183C) : canvas,
+          surfaceContainerHigh: isDark ? const Color(0xFF232830) : canvas,
           surfaceContainerHighest: isDark
-              ? const Color(0xFF2A1F47)
+              ? const Color(0xFF2B313A)
               : const Color(0xFFD7DCE7),
         );
 
@@ -113,7 +118,7 @@ class AppTheme {
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? secondary : muted,
+            color: selected ? (isDark ? Colors.white : secondary) : muted,
           );
         }),
       ),

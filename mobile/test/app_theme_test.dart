@@ -19,18 +19,26 @@ void main() {
     expect(scheme.outlineVariant, const Color(0xFFCCD2E0)); // base-300
   });
 
-  test('dark theme matches the Socius web dark palette', () {
+  test('dark theme keeps the orange action and drops the purple', () {
     final theme = AppTheme.dark();
     final scheme = theme.colorScheme;
 
-    expect(scheme.primary, const Color(0xFFFF7A3D)); // dark #ff7a3d
-    expect(scheme.secondary, const Color(0xFF2F2380)); // dark #2f2380
-    expect(scheme.surface, const Color(0xFF1A1230)); // dark base-100
+    expect(scheme.primary, const Color(0xFFFF7A3D)); // orange action
+    expect(scheme.secondary, const Color(0xFF3A414D)); // neutral slate
+    expect(scheme.secondaryContainer, const Color(0xFF3A414D));
+    expect(scheme.surface, const Color(0xFF1B1F24)); // graphite surface
     expect(
       theme.scaffoldBackgroundColor,
-      const Color(0xFF120C24),
-    ); // dark base-200
-    expect(scheme.onSurface, const Color(0xFFEEF0F6)); // dark base-content
-    expect(scheme.outlineVariant, const Color(0xFF2E2352)); // dark base-300
+      const Color(0xFF14171B),
+    ); // graphite canvas
+    expect(scheme.onSurface, const Color(0xFFEEF0F6));
+    expect(scheme.outlineVariant, const Color(0xFF2C323A));
+    // No purple left in the dark surfaces: red is the strongest channel.
+    expect(scheme.surface.red, lessThan(scheme.surface.blue));
+    expect(scheme.outlineVariant.red, lessThan(scheme.outlineVariant.blue));
+    expect(
+      scheme.secondaryContainer.red,
+      lessThan(scheme.secondaryContainer.blue),
+    );
   });
 }
