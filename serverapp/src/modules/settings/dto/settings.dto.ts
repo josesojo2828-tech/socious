@@ -231,6 +231,12 @@ export class StorefrontSettingsDto {
   whatsapp?: string;
 }
 
+export class BookingSettingsDto {
+  @IsOptional()
+  @IsBoolean({ message: "booking.enabled debe ser verdadero o falso." })
+  enabled?: boolean;
+}
+
 export class UpdateTenantSettingsDto {
   @IsOptional()
   @ValidateNested()
@@ -296,6 +302,11 @@ export class UpdateTenantSettingsDto {
   @ValidateNested()
   @Type(() => StorefrontSettingsDto)
   storefront?: StorefrontSettingsDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => BookingSettingsDto)
+  booking?: BookingSettingsDto;
 }
 
 /** The visibility keys the DTO accepts, exported for the controller's docs. */

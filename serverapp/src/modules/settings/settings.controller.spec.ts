@@ -311,6 +311,35 @@ describe("SettingsController — public checkout config (S12)", () => {
     expect(config.agencies).toEqual([{ id: "a1", key: "ZOOM", name: "Zoom" }]);
   });
 
+  it("advertises public booking only when enabled and services are on", async () => {
+    const { controller, tenantSettings } = makeController([], null, null);
+    const baseSettings = {
+      fulfillment: {
+        enabledTypes: ["PICKUP"],
+        coordination: "WHATSAPP",
+      },
+      shipping: { enabledAgencies: [] },
+      delivery: { enabled: false, feeUSD: 0 },
+      storefront: { whatsapp: "" },
+    };
+
+    tenantSettings.get.mockResolvedValue({
+      ...baseSettings,
+      booking: { enabled: true },
+      inventory: { useServices: true },
+    });
+    const on = await controller.getPublicCheckoutConfig("socius-demo");
+    expect(on.booking).toEqual({ enabled: true });
+
+    tenantSettings.get.mockResolvedValue({
+      ...baseSettings,
+      booking: { enabled: true },
+      inventory: { useServices: false },
+    });
+    const off = await controller.getPublicCheckoutConfig("socius-demo");
+    expect(off.booking).toEqual({ enabled: false });
+  });
+
   it("answers 404 for an unknown or inactive shop", async () => {
     const { controller, prisma } = makeController([], null, null);
     prisma.organization.findUnique.mockResolvedValueOnce(null);

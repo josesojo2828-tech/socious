@@ -24,6 +24,11 @@ import {
   UpdateAppointmentDto,
   UpdateStationDto,
 } from "./dto/studio.dto";
+import {
+  AcceptBookingRequestDto,
+  ListBookingRequestsQueryDto,
+  RejectBookingRequestDto,
+} from "./dto/booking.dto";
 
 /** Studio plan: mesas/sillas CRUD and the daily agenda. */
 @Controller("api/studio")
@@ -134,5 +139,58 @@ export class StudioController {
   ) {
     const scope = await this.resolveScope(request);
     return this.studioService.cancelAppointment(scope, id);
+  }
+
+  // --- Solicitudes de cita (reserva pública) --------------------------------
+
+  @Get("booking-requests/pending-count")
+  async pendingBookingCount(@Req() request: RequestWithUser) {
+    const scope = await this.resolveScope(request);
+    return this.studioService.getPendingBookingCount(scope);
+  }
+
+  @Get("booking-requests/staff")
+  async listBookingStaff(@Req() request: RequestWithUser) {
+    const scope = await this.resolveScope(request);
+    return this.studioService.listBookingStaff(scope);
+  }
+
+  @Get("booking-requests")
+  async listBookingRequests(
+    @Req() request: RequestWithUser,
+    @Query() query: ListBookingRequestsQueryDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.studioService.listBookingRequests(scope, query);
+  }
+
+  @Patch("booking-requests/:id/accept")
+  async acceptBookingRequest(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: AcceptBookingRequestDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.studioService.acceptBookingRequest(
+      scope,
+      id,
+      body,
+      request.user?.id ?? null,
+    );
+  }
+
+  @Patch("booking-requests/:id/reject")
+  async rejectBookingRequest(
+    @Req() request: RequestWithUser,
+    @Param("id") id: string,
+    @Body() body: RejectBookingRequestDto,
+  ) {
+    const scope = await this.resolveScope(request);
+    return this.studioService.rejectBookingRequest(
+      scope,
+      id,
+      body,
+      request.user?.id ?? null,
+    );
   }
 }

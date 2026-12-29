@@ -3,10 +3,12 @@ import {
   IsBoolean,
   IsEnum,
   IsIn,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
   Min,
   ValidateIf,
@@ -116,6 +118,14 @@ export class CreateProductDto {
   @IsOptional()
   @IsBoolean()
   isService?: boolean;
+
+  /** Duración del servicio en minutos (bloque de agenda / reserva pública). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: "La duración del servicio debe ser un número entero de minutos." })
+  @Min(5, { message: "La duración del servicio debe ser de al menos 5 minutos." })
+  @Max(480, { message: "La duración del servicio no puede superar 480 minutos." })
+  durationMinutes?: number;
 
   /** Allows selling without stock (made-to-order / bajo pedido). */
   @IsOptional()
@@ -245,6 +255,14 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isService?: boolean;
+
+  /** Duración del servicio en minutos (bloque de agenda / reserva pública). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: "La duración del servicio debe ser un número entero de minutos." })
+  @Min(5, { message: "La duración del servicio debe ser de al menos 5 minutos." })
+  @Max(480, { message: "La duración del servicio no puede superar 480 minutos." })
+  durationMinutes?: number;
 
   /** Allows selling without stock (made-to-order / bajo pedido). */
   @IsOptional()

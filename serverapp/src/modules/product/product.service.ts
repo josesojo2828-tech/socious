@@ -308,6 +308,7 @@ export class ProductService {
         unit: data.unit?.trim() || "UND",
         taxRate: data.taxRate ?? 0,
         isService: data.isService ?? false,
+        durationMinutes: data.durationMinutes ?? 30,
         madeToOrder: data.madeToOrder ?? false,
         isPublic: data.isPublic ?? false,
         isRawMaterial: data.isRawMaterial ?? false,
@@ -398,6 +399,9 @@ export class ProductService {
         ...(data.unit !== undefined && { unit: data.unit?.trim() || "UND" }),
         ...(data.taxRate !== undefined && { taxRate: data.taxRate }),
         ...(data.isService !== undefined && { isService: data.isService }),
+        ...(data.durationMinutes !== undefined && {
+          durationMinutes: data.durationMinutes,
+        }),
         ...(data.madeToOrder !== undefined && {
           madeToOrder: data.madeToOrder,
         }),

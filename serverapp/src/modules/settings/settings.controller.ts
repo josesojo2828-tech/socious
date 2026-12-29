@@ -241,6 +241,11 @@ export class SettingsController {
       agencies: agencies.filter((agency) =>
         settings.shipping.enabledAgencies.includes(agency.key),
       ),
+      booking: {
+        enabled: Boolean(
+          settings.booking?.enabled && settings.inventory?.useServices,
+        ),
+      },
     };
   }
 

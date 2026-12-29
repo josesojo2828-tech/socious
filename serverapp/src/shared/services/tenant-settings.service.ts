@@ -577,6 +577,19 @@ export class TenantSettingsService {
       }
     }
 
+    if (input.booking !== undefined) {
+      const booking = input.booking as Record<string, unknown>;
+      assertKnownKeys("booking", booking, ["enabled"]);
+      if (booking.enabled !== undefined) {
+        if (typeof booking.enabled !== "boolean") {
+          throw new BadRequestException(
+            "booking.enabled debe ser verdadero o falso.",
+          );
+        }
+        result.booking = { enabled: booking.enabled };
+      }
+    }
+
     if (input.inventory !== undefined) {
       const inventory = input.inventory as Record<string, unknown>;
       assertKnownKeys("inventory", inventory, [
@@ -692,5 +705,6 @@ export function mergeTenantSettings(
     purchases: { ...base.purchases, ...(patch.purchases ?? {}) },
     inventory: { ...base.inventory, ...(patch.inventory ?? {}) },
     storefront: { ...base.storefront, ...(patch.storefront ?? {}) },
+    booking: { ...base.booking, ...(patch.booking ?? {}) },
   });
 }

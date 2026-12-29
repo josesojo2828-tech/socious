@@ -175,6 +175,28 @@ describe("TenantSettingsService", () => {
       { inventory: { rawMaterialMode: true } },
       /desconocida/i,
     );
+
+    it("persists the public booking toggle (Studio)", async () => {
+      const { service } = makeService();
+
+      const settings = await service.update(ORG, {
+        booking: { enabled: true },
+      });
+
+      expect(settings.booking.enabled).toBe(true);
+      expect(settings.inventory).toEqual(DEFAULT_TENANT_SETTINGS.inventory);
+    });
+
+    rejects(
+      "rejects a non-boolean booking flag",
+      { booking: { enabled: "yes" } },
+      /verdadero o falso/i,
+    );
+    rejects(
+      "rejects an unknown booking key",
+      { booking: { open: true } },
+      /desconocida/i,
+    );
     it("accepts an empty fulfillment list so every type can be turned off", async () => {
       const { service } = makeService();
       const settings = await service.update(ORG, {

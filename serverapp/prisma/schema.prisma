@@ -103,6 +103,8 @@ model User {
   createdStockMovements       StockMovement[]     @relation("CreatedStockMovementRecords")
   createdExchangeRates        ExchangeRate[]      @relation("CreatedExchangeRateRecords")
   studioAppointments          StudioAppointment[] @relation("StudioStaffAppointments")
+  bookingRequestsAsStaff      BookingRequest[]     @relation("BookingRequestStaff")
+  bookingRequestsDecided      BookingRequest[]     @relation("BookingRequestDecidedBy")
 
   @@index([isDemo])
 }
@@ -599,6 +601,7 @@ model Organization {
   deliveryRoutes           DeliveryRoute[]
   studioStations           StudioStation[]
   studioAppointments       StudioAppointment[]
+  bookingRequests          BookingRequest[]
   meatCarcasses            MeatCarcass[]
   meatDeconstructionOrders MeatDeconstructionOrder[]
 }
@@ -857,10 +860,51 @@ model StudioAppointment {
   station      StudioStation? @relation(fields: [stationId], references: [id], onDelete: SetNull)
   staff        User?          @relation("StudioStaffAppointments", fields: [staffId], references: [id], onDelete: SetNull)
 
+  bookingRequest BookingRequest?
+
   @@index([organizationId, startAt])
   @@index([organizationId, stationId, startAt])
   @@index([organizationId, staffId, startAt])
   @@index([clientId])
+}
+
+/**
+ * Public booking request (Studio / services): a visitor of the public page
+ * asks for a slot without an account and the merchant accepts or rejects it.
+ * Pending requests do not occupy the agenda; accepting creates the real
+ * StudioAppointment after the overlap check. `token` is the opaque public
+ * tracking id, never the internal id.
+ */
+model BookingRequest {
+  id             String    @id @default(uuid())
+  organizationId String
+  token          String    @unique @default(uuid())
+  clientName     String
+  clientPhone    String
+  serviceId      String?
+  staffId        String?
+  startAt        DateTime
+  endAt          DateTime
+  status         String    @default("PENDING") // PENDING | ACCEPTED | REJECTED
+  notes          String?
+  responseNote   String?
+  appointmentId  String?   @unique
+  clientId       String?
+  decidedById    String?
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization?      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  service      Product?           @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  staff        User?              @relation("BookingRequestStaff", fields: [staffId], references: [id], onDelete: SetNull)
+  decidedBy    User?              @relation("BookingRequestDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  appointment  StudioAppointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  client       Client?            @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, startAt])
+  @@index([serviceId])
 }
 
 // ======================================
@@ -892,6 +936,7 @@ model Client {
   orders             Order[]
   saleReturns        SaleReturn[]
   studioAppointments StudioAppointment[]
+  bookingRequests    BookingRequest[]
 
   @@index([organizationId])
   @@index([taxId])
@@ -1061,6 +1106,8 @@ model Product {
   unit                 String        @default("UND")
   taxRate              Decimal       @default(0.00) @db.Decimal(5, 2)
   isService            Boolean       @default(false)
+  /** Duración del servicio en minutos (agenda / reservas públicas). */
+  durationMinutes      Int           @default(30)
   /// Permite vender sin stock: producto hecho a pedido / bajo pedido.
   madeToOrder          Boolean       @default(false)
   /**
@@ -1104,6 +1151,7 @@ model Product {
   components              ProductComponent[]       @relation("CompositeComponents")
   componentsUsedIn        ProductComponent[]       @relation("RawMaterialOf")
   studioAppointments      StudioAppointment[]
+  bookingRequests         BookingRequest[]
   meatDeconstructionItems MeatDeconstructionItem[]
 
   @@index([organizationId])

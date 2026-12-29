@@ -96,6 +96,14 @@ export interface TenantSettings {
     /** Digits only, with country code (e.g. 584241234567). Empty = hidden. */
     whatsapp: string;
   };
+  /**
+   * Public booking requests (Studio): when enabled, the public page `/<slug>`
+   * shows a "Reservar cita" tab that lands pending requests in the merchant's
+   * inbox for accept/reject. Pending requests never block the agenda.
+   */
+  booking: {
+    enabled: boolean;
+  };
   /** Logic-only notification switches (CRM S2); nothing is sent yet. */
   notifications: {
     lowStock: boolean;
@@ -210,6 +218,7 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },
   storefront: { whatsapp: "" },
+  booking: { enabled: false },
   notifications: {
     lowStock: true,
     creditDue: true,
@@ -414,6 +423,7 @@ export function normalizeTenantSettings(raw: unknown): TenantSettings {
   const purchases = isPlainObject(source.purchases) ? source.purchases : {};
   const inventory = isPlainObject(source.inventory) ? source.inventory : {};
   const storefront = isPlainObject(source.storefront) ? source.storefront : {};
+  const booking = isPlainObject(source.booking) ? source.booking : {};
 
   const defaults = DEFAULT_TENANT_SETTINGS;
 
@@ -500,6 +510,9 @@ export function normalizeTenantSettings(raw: unknown): TenantSettings {
         storefront?.whatsapp,
         defaults.storefront.whatsapp,
       ),
+    },
+    booking: {
+      enabled: asBool(booking.enabled, defaults.booking.enabled),
     },
     notifications: {
       lowStock: asBool(notifications.lowStock, defaults.notifications.lowStock),
