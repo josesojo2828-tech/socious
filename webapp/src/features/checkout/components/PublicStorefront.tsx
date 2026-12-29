@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CalendarDays,
   CheckCircle2,
   Loader2,
   MapPin,
@@ -45,6 +46,7 @@ import {
 import { ExchangeEndpoints } from "@/features/exchange/services/exchange.endpoints";
 import { publicFileUrl } from "@/features/products/lib/product-images";
 import { resolveIdentityLogoSrc } from "@/features/identity/lib/identity-logo";
+import { PublicBooking } from "@/features/studio/components/PublicBooking";
 
 /**
  * Public storefront (`/{slug}`): catalog, cart and an order flow with no
@@ -101,6 +103,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
   const [storeMissing, setStoreMissing] = useState<boolean>(false);
   const [rateBcv, setRateBcv] = useState<number>(0);
 
+  const [tab, setTab] = useState<"store" | "booking">("store");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   const totals = useMemo(() => cartTotals(cart), [cart]);
   const whatsapp = config?.store.whatsapp ?? null;
+  const bookingEnabled = Boolean(config?.booking?.enabled);
   const fulfillmentTypes = config?.fulfillmentTypes ?? [];
   const needsFulfillmentStep = fulfillmentTypes.length > 0;
   const needsAddress =
@@ -141,6 +145,12 @@ export function PublicStorefront({ slug }: { slug: string }) {
         setConfig(configResponse.data);
         setProducts(catalog.data.list);
         setRateBcv(Number(bcv.data?.rate) || 0);
+        if (
+          configResponse.data.booking?.enabled &&
+          (catalog.data.list?.length ?? 0) === 0
+        ) {
+          setTab("booking");
+        }
         setForm((current) => ({
           ...current,
           fulfillmentType: configResponse.data.fulfillmentTypes[0] ?? "PICKUP",
@@ -265,7 +275,40 @@ export function PublicStorefront({ slug }: { slug: string }) {
           </div>
         ) : null}
 
-        {created ? (
+        {bookingEnabled ? (
+          <div className="mb-5 inline-flex rounded-xl border border-[#261a66]/15 bg-white/70 p-0.5 dark:border-white/15 dark:bg-slate-900/60">
+            <button
+              type="button"
+              onClick={() => setTab("store")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                tab === "store"
+                  ? "bg-[#261a66] text-[#e5e8ef] dark:bg-white/15 dark:text-slate-100"
+                  : "text-slate-600 hover:bg-[#261a66]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
+              }`}
+            >
+              <ShoppingBag className="h-4 w-4" /> Tienda
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("booking")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                tab === "booking"
+                  ? "bg-[#261a66] text-[#e5e8ef] dark:bg-white/15 dark:text-slate-100"
+                  : "text-slate-600 hover:bg-[#261a66]/[0.05] dark:text-slate-300 dark:hover:bg-white/5"
+              }`}
+            >
+              <CalendarDays className="h-4 w-4" /> Reservar cita
+            </button>
+          </div>
+        ) : null}
+
+        {tab === "booking" && bookingEnabled ? (
+          <PublicBooking
+            slug={slug}
+            storeName={storeName}
+            whatsapp={whatsapp}
+          />
+        ) : created ? (
           <Receipt
             created={created}
             cart={cart}
@@ -578,7 +621,9 @@ export function PublicStorefront({ slug }: { slug: string }) {
         <a
           href={whatsappHref(
             whatsapp,
-            `Hola ${storeName}, quiero hacer un pedido.`,
+            tab === "booking"
+              ? `Hola ${storeName}, quiero reservar una cita.`
+              : `Hola ${storeName}, quiero hacer un pedido.`,
           )}
           target="_blank"
           rel="noopener noreferrer"

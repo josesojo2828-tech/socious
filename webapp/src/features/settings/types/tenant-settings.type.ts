@@ -73,6 +73,8 @@ export interface TenantSettings {
   inventory: { useRawMaterials: boolean; useServices: boolean };
   /** Public storefront contact: digits with country code. */
   storefront: { whatsapp: string };
+  /** Public booking requests: enables the "Reservar cita" tab on `/<slug>`. */
+  booking: { enabled: boolean };
   /**
    * Module keys of the active plan (entitlements). Básico lacks SHIPPING,
    * ROUTES, ORDERS and CATALOG_ONLINE — the settings screen hides the

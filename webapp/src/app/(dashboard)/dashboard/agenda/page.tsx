@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Loader2,
   Plus,
   X,
@@ -114,6 +116,7 @@ export default function StudioAgendaPage() {
   const [clients, setClients] = useState<AgendaClientOption[]>([]);
   const [services, setServices] = useState<AgendaServiceOption[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [pendingRequests, setPendingRequests] = useState<number>(0);
   const [form, setForm] = useState<AppointmentForm | null>(null);
   const [saving, setSaving] = useState<boolean>(false);
 
@@ -141,6 +144,21 @@ export default function StudioAgendaPage() {
   useEffect(() => {
     void loadRange();
   }, [loadRange]);
+
+  useEffect(() => {
+    let alive = true;
+    void apiClient
+      .get<{ count: number }>(StudioEndpoints.pendingBookingCount)
+      .then(({ data }) => {
+        if (alive) setPendingRequests(Number(data?.count) || 0);
+      })
+      .catch(() => {
+        if (alive) setPendingRequests(0);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -320,9 +338,26 @@ export default function StudioAgendaPage() {
             Tus citas por día y por espacio.
           </p>
         </div>
-        <button type="button" className={CTA_BRASS} onClick={() => openCreate()}>
-          <Plus className="h-4 w-4" /> Crear
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/agenda/solicitudes"
+            className={`${BTN_GHOST} relative`}
+          >
+            <ClipboardList className="h-4 w-4" /> Solicitudes
+            {pendingRequests > 0 ? (
+              <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-[#ef5f18] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                {pendingRequests}
+              </span>
+            ) : null}
+          </Link>
+          <button
+            type="button"
+            className={CTA_BRASS}
+            onClick={() => openCreate()}
+          >
+            <Plus className="h-4 w-4" /> Crear
+          </button>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

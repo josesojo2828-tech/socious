@@ -55,6 +55,7 @@ export function applySettingsPatch(
     purchases: { ...current.purchases, ...(patch.purchases ?? {}) },
     inventory: { ...current.inventory, ...(patch.inventory ?? {}) },
     storefront: { ...current.storefront, ...(patch.storefront ?? {}) },
+    booking: { ...current.booking, ...(patch.booking ?? {}) },
   };
 }
 
@@ -92,6 +93,13 @@ export function patchInventoryUseServices(
 /** Public storefront: the WhatsApp number customers write to. */
 export function patchStorefrontWhatsapp(whatsapp: string): TenantSettingsPatch {
   return { storefront: { whatsapp: whatsapp.replace(/[^0-9]/g, "") } };
+}
+
+/** Public booking: enables the "Reservar cita" tab on the business page. */
+export function patchBookingEnabled(
+  current: TenantSettings,
+): TenantSettingsPatch {
+  return { booking: { enabled: !current.booking.enabled } };
 }
 
 export function patchCurrency(

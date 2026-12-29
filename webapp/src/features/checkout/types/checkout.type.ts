@@ -17,6 +17,8 @@ export interface CheckoutConfig {
   coordination: string;
   delivery: { enabled: boolean; feeUSD: number };
   agencies: { id: string; key: string; name: string }[];
+  /** Enabled when the business takes public booking requests (Studio). */
+  booking?: { enabled: boolean };
 }
 
 /** Shape GET /api/products/public returns per item (money as strings). */

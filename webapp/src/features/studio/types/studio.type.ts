@@ -64,3 +64,115 @@ export interface AgendaServiceOption {
   name: string;
   salePriceUSD?: string | number;
 }
+
+// --- Public booking requests ------------------------------------------------
+
+export type BookingStatus = "PENDING" | "ACCEPTED" | "REJECTED";
+
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
+  PENDING: "Pendiente",
+  ACCEPTED: "Aceptada",
+  REJECTED: "Rechazada",
+};
+
+export interface BookingStaffOption {
+  id: string;
+  fullName: string;
+  email?: string | null;
+}
+
+export interface BookingRequestStaff {
+  id: string;
+  fullName?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+}
+
+export interface BookingRequestAppointment {
+  id: string;
+  startAt: string;
+  endAt: string;
+  status: AppointmentStatus;
+}
+
+export interface BookingRequest {
+  id: string;
+  organizationId: string;
+  token: string;
+  clientName: string;
+  clientPhone: string;
+  serviceId: string | null;
+  staffId: string | null;
+  startAt: string;
+  endAt: string;
+  status: BookingStatus;
+  notes: string | null;
+  responseNote: string | null;
+  appointmentId: string | null;
+  clientId: string | null;
+  decidedById: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  service: {
+    id: string;
+    name: string;
+    salePriceUSD?: string | number;
+    durationMinutes?: number;
+  } | null;
+  staff: BookingRequestStaff | null;
+  appointment: BookingRequestAppointment | null;
+}
+
+export interface PublicBookingService {
+  id: string;
+  name: string;
+  description: string | null;
+  salePriceUSD: string | number;
+  durationMinutes: number;
+  imageUrl: string | null;
+}
+
+export interface PublicBookingStaff {
+  id: string;
+  name: string;
+}
+
+export interface PublicBookingOptions {
+  services: PublicBookingService[];
+  staff: PublicBookingStaff[];
+}
+
+export interface PublicBookingCreated {
+  token: string;
+  status: BookingStatus;
+  startAt: string;
+  endAt: string;
+}
+
+export interface PublicBookingRequestStatus {
+  token: string;
+  status: BookingStatus;
+  clientName: string;
+  service: {
+    id: string;
+    name: string;
+    durationMinutes: number;
+  } | null;
+  staff: { id: string; name: string } | null;
+  startAt: string;
+  endAt: string;
+  notes: string | null;
+  responseNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  organization: {
+    name: string;
+    slug: string | null;
+    logoUrl: string | null;
+    brandPrimary: string | null;
+    brandAccent: string | null;
+    whatsapp: string | null;
+  };
+}

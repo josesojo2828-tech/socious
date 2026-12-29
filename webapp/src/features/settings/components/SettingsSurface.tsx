@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
   Bell,
+  CalendarDays,
   Loader2,
   Save,
   Settings2,
@@ -87,6 +88,7 @@ import {
   patchCoordination,
   patchCurrency,
   patchFulfillmentType,
+  patchBookingEnabled,
   patchInventoryUseRawMaterials,
   patchInventoryUseServices,
   patchStorefrontWhatsapp,
@@ -108,6 +110,7 @@ type SettingsTabKey =
   | "identity"
   | "organization"
   | "store"
+  | "booking"
   | "inventory"
   | "payments"
   | "cashea"
@@ -172,6 +175,7 @@ export function SettingsSurface({
           "identity",
           "organization",
           "store",
+          "booking",
           "inventory",
           "payments",
           "cashea",
@@ -360,6 +364,8 @@ export function SettingsSurface({
   // The public storefront is AVANZADO+ (`CATALOG_ONLINE`); Básico must not
   // see the tab at all, not even a disabled one.
   const canManageStore = planModules.includes("CATALOG_ONLINE");
+  // Public booking requests belong to the AGENDA module (STUDIO plan).
+  const canManageBooking = planModules.includes("AGENDA");
   // Identity belongs to the active workspace. When an admin configures another
   // client's organization from the user detail, that panel is not available
   // here (its endpoints are scoped to the active workspace, not X-Workspace-Id).
@@ -457,6 +463,9 @@ export function SettingsSurface({
     { key: "organization", label: "Organización y Equipo", icon: Building2 },
     ...(canManageStore && canSeeSettingsSection("store", platformAdmin)
       ? [{ key: "store" as const, label: "Tienda", icon: Store }]
+      : []),
+    ...(canManageBooking
+      ? [{ key: "booking" as const, label: "Reservas", icon: CalendarDays }]
       : []),
     { key: "inventory", label: "Inventario", icon: Boxes },
     { key: "payments", label: "Pagos", icon: Wallet },
@@ -921,6 +930,39 @@ export function SettingsSurface({
       </SectionPanel>
 
         </>
+      ) : null}
+
+      {tab === "booking" && canManageBooking && settings ? (
+        <SectionPanel
+          icon={<CalendarDays className="h-5 w-5" />}
+          title="Reservas en línea"
+          description={`Los clientes piden cita desde la página pública /${organizationSlug ?? activeWorkspace?.slug ?? "tu-negocio"} en la pestaña «Reservar cita». Las solicitudes llegan pendientes y el negocio las acepta o rechaza.`}
+        >
+          <SectionRow
+            label="Recibir solicitudes de cita"
+            hint="Activo: los servicios activos aparecen en la reserva pública y las solicitudes entran a la bandeja. Aceptar crea la cita confirmada en la Agenda; rechazar la descarta con un motivo opcional. No ocupa horario hasta que se acepta."
+          >
+            <Toggle
+              checked={settings.booking.enabled}
+              disabled={saving}
+              onChange={() => void save((current) => patchBookingEnabled(current))}
+            />
+          </SectionRow>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Link
+              href="/dashboard/agenda/solicitudes"
+              className={`inline-flex items-center gap-2 text-sm ${BTN_GHOST}`}
+            >
+              <CalendarDays className="h-4 w-4" /> Ver solicitudes de cita
+            </Link>
+            <Link
+              href="/dashboard/agenda"
+              className="text-sm font-medium text-[#ef5f18] hover:underline"
+            >
+              Ir a la agenda
+            </Link>
+          </div>
+        </SectionPanel>
       ) : null}
 
       {tab === "inventory" ? (

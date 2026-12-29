@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applySettingsPatch,
   patchAgency,
+  patchBookingEnabled,
   patchCashShiftControl,
   patchCoordination,
   patchCurrency,
@@ -54,6 +55,7 @@ const base: TenantSettings = {
   purchases: { onlySupplierProducts: false },
   inventory: { useRawMaterials: false, useServices: false },
   storefront: { whatsapp: "" },
+  booking: { enabled: false },
 };
 
 describe("settings-form (S4)", () => {
@@ -140,6 +142,18 @@ describe("settings-form (S4)", () => {
       expect(
         patchInventoryUseServices(on),
       ).toEqual({ inventory: { useServices: false } });
+    });
+  });
+
+  describe("public booking", () => {
+    it("flips the booking enabled flag", () => {
+      expect(patchBookingEnabled(base)).toEqual({
+        booking: { enabled: true },
+      });
+      const on = applySettingsPatch(base, patchBookingEnabled(base));
+      expect(on.booking.enabled).toBe(true);
+      expect(on.inventory).toEqual(base.inventory);
+      expect(patchBookingEnabled(on)).toEqual({ booking: { enabled: false } });
     });
   });
 
