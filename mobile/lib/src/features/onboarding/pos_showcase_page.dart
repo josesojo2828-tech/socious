@@ -170,6 +170,10 @@ class _PosShowcasePageState extends ConsumerState<PosShowcasePage>
     if (context.mounted) context.go('/security-showcase');
   }
 
+  void _replayFromSplash() {
+    if (context.mounted) context.go('/splash');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ShowcaseShell(
@@ -178,7 +182,7 @@ class _PosShowcasePageState extends ConsumerState<PosShowcasePage>
       subtitle: 'Elegí productos y mirá el total en USDT, BCV y Bolívares.',
       continueLabel: 'Continuar',
       onSkip: _skipIntro,
-      onRepeat: () => _controller.forward(from: 0),
+      onRepeat: _replayFromSplash,
       onContinue: _continueToSecurity,
       child: SizedBox(
         width: 380,

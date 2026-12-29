@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/login_page.dart';
-import '../../features/auth/showcase_state.dart';
 import '../../features/auth/splash_page.dart';
 import '../../features/onboarding/pos_showcase_page.dart';
 import '../../features/onboarding/security_showcase_page.dart';
@@ -35,10 +34,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         case AuthStatus.unknown:
           return atSplash ? null : '/splash';
         case AuthStatus.unauthenticated:
-          if (atLogin || atShowcase || atSecurity) return null;
-          if (atSplash && !ref.read(showcaseSeenProvider)) {
-            return '/pos-showcase';
-          }
+          // `/splash` stays while SplashPage runs its minimum duration and
+          // decides where to go next (it also re-runs on Repetir from #2/#3).
+          if (atSplash || atLogin || atShowcase || atSecurity) return null;
           return '/login';
         case AuthStatus.authenticated:
           return (atSplash || atLogin || atShowcase || atSecurity)

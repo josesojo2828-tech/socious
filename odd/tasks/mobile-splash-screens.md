@@ -40,7 +40,7 @@ User (verbatim): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado 
 
 - `SecurityShowcasePage` (`/security-showcase`) is a code-driven security storyboard: concentric radar rings, rotating dashed arcs, orbiting data dots, floating cloud/shield badges and a custom-painted padlock whose shackle floats up while open then snaps shut with a shockwave and green check badge.
 - Three cream-card reassurance rows slide in: **Respaldo automático**, **Acceso protegido** and **Siempre disponible**, plus a "Protegido y respaldado" pill.
-- Intro flow (unauthenticated cold start): Splash #1 → 1.8 s → POS #2 → Security #3 → Login. `showcaseSeenProvider` keeps later sign-outs on login; authenticated starts go Splash → Home. Saltar skips the remaining intro; Repetir replays the current screen; Empezar closes #3 into login.
+- Intro flow (unauthenticated cold start): Splash #1 → 1.8 s → POS #2 → Security #3 → Login. `showcaseSeenProvider` keeps later sign-outs on login; authenticated starts go Splash → Home. Saltar skips the remaining intro; **Repetir on #2/#3 navigates back to `/splash`** so the intro replays from Pantalla #1 (the router keeps `/splash` open for unauthenticated users and `SplashPage` decides the next route after its 1.8 s minimum); Empezar closes #3 into login.
 
 ---
 
@@ -63,3 +63,4 @@ User (verbatim): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado 
 - **L4** (user): "Y, como veo la pantallas splash?? reinie la app y no veo nada, me lleva directo al login." → added the 1.8 s minimum splash duration before `bootstrap()` so the splash is always visible on cold start.
 - **L5** (user): "Pantalla #2. una pantalla donde por medio de animaciones se vaya haciendo el flujo en la caja..." → added the code-animated POS storyboard (`PosShowcasePage`) and shared `ShowcaseShell`.
 - **L6** (user): "Pantalla #3. Repaldo y seguridad de los datos. aca un candado o algo asi que demuestre robuztes y seguridad" → added the animated padlock/security storyboard (`SecurityShowcasePage`) and chained the intro to Login.
+- **L7** (user): "veo es el pos, no veo la primera que te dije. y el boton de Repetir debe hacer es ver el splash desde el inicio" → routed Repetir on #2/#3 back to `/splash` and moved the post-splash decision into `SplashPage` so #1 always runs first.

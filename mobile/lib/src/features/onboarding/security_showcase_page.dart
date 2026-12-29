@@ -62,6 +62,10 @@ class _SecurityShowcasePageState extends ConsumerState<SecurityShowcasePage>
     if (context.mounted) context.go('/login');
   }
 
+  void _replayFromSplash() {
+    if (context.mounted) context.go('/splash');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ShowcaseShell(
@@ -71,7 +75,7 @@ class _SecurityShowcasePageState extends ConsumerState<SecurityShowcasePage>
           'Cada venta se respalda automáticamente y solo vos entrás a tu negocio.',
       continueLabel: 'Empezar',
       onSkip: _finishIntro,
-      onRepeat: () => _controller.forward(from: 0),
+      onRepeat: _replayFromSplash,
       onContinue: _finishIntro,
       child: SizedBox(
         width: 380,

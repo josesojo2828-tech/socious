@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../auth/auth_controller.dart';
+import 'showcase_state.dart';
 
 /// How long the splash stays on screen even when there is no saved session,
 /// so a cold start never jumps straight to login before the first paint.
@@ -49,6 +51,17 @@ class _SplashPageState extends ConsumerState<SplashPage>
     await Future<void>.delayed(kSplashMinimumDuration);
     if (!mounted) return;
     await ref.read(authControllerProvider.notifier).bootstrap();
+    if (!mounted) return;
+
+    final status = ref.read(authControllerProvider).status;
+    if (status == AuthStatus.authenticated) {
+      context.go('/home');
+      return;
+    }
+    if (status == AuthStatus.unauthenticated) {
+      final seen = ref.read(showcaseSeenProvider);
+      context.go(seen ? '/login' : '/pos-showcase');
+    }
   }
 
   @override
