@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:socius_mobile/src/core/theme/app_theme.dart';
+
+/// Locks the mobile palette to the web tokens in `webapp/src/app/globals.css`.
+void main() {
+  test('light theme matches the Socius web palette', () {
+    final theme = AppTheme.light();
+    final scheme = theme.colorScheme;
+
+    expect(scheme.primary, const Color(0xFFEF5F18)); // web #ef5f18
+    expect(scheme.onPrimary, const Color(0xFF1B1436)); // brand-primary-contrast
+    expect(scheme.secondary, const Color(0xFF261A66)); // web #261a66
+    expect(scheme.secondaryContainer, const Color(0xFF261A66));
+    expect(scheme.surface, const Color(0xFFFFFFFF)); // base-100
+    expect(scheme.onSurface, const Color(0xFF1B1436)); // base-content
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFE5E8EF)); // base-200
+    expect(scheme.outlineVariant, const Color(0xFFCCD2E0)); // base-300
+  });
+
+  test('dark theme matches the Socius web dark palette', () {
+    final theme = AppTheme.dark();
+    final scheme = theme.colorScheme;
+
+    expect(scheme.primary, const Color(0xFFFF7A3D)); // dark #ff7a3d
+    expect(scheme.secondary, const Color(0xFF2F2380)); // dark #2f2380
+    expect(scheme.surface, const Color(0xFF1A1230)); // dark base-100
+    expect(
+      theme.scaffoldBackgroundColor,
+      const Color(0xFF120C24),
+    ); // dark base-200
+    expect(scheme.onSurface, const Color(0xFFEEF0F6)); // dark base-content
+    expect(scheme.outlineVariant, const Color(0xFF2E2352)); // dark base-300
+  });
+}

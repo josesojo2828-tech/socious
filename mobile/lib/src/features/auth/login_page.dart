@@ -148,13 +148,13 @@ class _Brand extends StatelessWidget {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: AppTheme.navy,
+            color: AppTheme.indigo,
             borderRadius: BorderRadius.circular(20),
           ),
           alignment: Alignment.center,
           child: const Icon(
             Icons.storefront,
-            color: AppTheme.gold,
+            color: AppTheme.orange,
             size: 32,
           ),
         ),

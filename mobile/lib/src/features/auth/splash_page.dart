@@ -34,13 +34,13 @@ class _SplashPageState extends ConsumerState<SplashPage> {
               height: 72,
               width: 72,
               decoration: BoxDecoration(
-                color: AppTheme.navy,
+                color: AppTheme.indigo,
                 borderRadius: BorderRadius.circular(22),
               ),
               alignment: Alignment.center,
               child: const Icon(
                 Icons.storefront,
-                color: AppTheme.gold,
+                color: AppTheme.orange,
                 size: 36,
               ),
             ),

@@ -86,7 +86,7 @@ class DashboardPage extends ConsumerWidget {
                     label: 'USDT',
                     value: snapshot.rateUsdt,
                     suffix: 'Bs / USDT',
-                    accent: AppTheme.gold,
+                    accent: AppTheme.orange,
                   ),
                 ),
               ],
