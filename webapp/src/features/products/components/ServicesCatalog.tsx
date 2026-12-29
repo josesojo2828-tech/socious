@@ -205,6 +205,9 @@ export function ServicesCatalog() {
                   <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">Servicio</th>
                   <th scope="col" className="px-3.5 py-2.5.5 text-left font-medium">SKU</th>
                   <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
+                    Duración
+                  </th>
+                  <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
                     Precio de venta
                   </th>
                   <th scope="col" className="px-3.5 py-2.5.5 text-right font-medium">
@@ -225,6 +228,9 @@ export function ServicesCatalog() {
                     </td>
                     <td className="px-3.5 py-2.5.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {row.sku}
+                    </td>
+                    <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {row.durationMinutes ?? 30} min
                     </td>
                     <td className="px-3.5 py-2.5.5 text-right font-mono tabular-nums font-medium text-[#0f0a26] dark:text-slate-100">
                       ${Number(row.salePriceUSD || 0).toFixed(2)}{" "}

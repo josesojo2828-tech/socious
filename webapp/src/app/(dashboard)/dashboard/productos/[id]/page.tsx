@@ -263,7 +263,9 @@ export default function ProductDetailPage() {
           <h1 className={PAGE_TITLE}>{product.name}</h1>
           <p className="mt-2 font-mono text-sm text-slate-500 dark:text-slate-400">
             {product.sku}
-            {product.isService ? " · servicio" : ` · ${product.unit}`}
+            {product.isService
+              ? ` · servicio · ${product.durationMinutes ?? 30} min`
+              : ` · ${product.unit}`}
             {product.color ? (
               <span className="ml-2 inline-flex items-center gap-1.5 align-middle">
                 <span

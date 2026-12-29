@@ -37,6 +37,8 @@ export interface Product {
   unit: string;
   taxRate: string | number;
   isService: boolean;
+  /** Duración del servicio en minutos (agenda / reserva pública). */
+  durationMinutes?: number;
   isPublic: boolean;
   /** Bajo pedido: se vende sin stock (el backend lo mantiene ACTIVE). */
   madeToOrder: boolean;

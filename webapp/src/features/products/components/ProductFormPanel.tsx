@@ -375,6 +375,30 @@ export function ProductFormPanel({
             }
           />
         </label>
+        {form.isService ? (
+          <label className={LABEL_SM}>
+            Duración del servicio (min)
+            <input
+              type="number"
+              min={5}
+              max={480}
+              step={5}
+              className={`mt-1 font-mono tabular-nums ${INPUT}`}
+              value={form.durationMinutes ?? 30}
+              onChange={(event) =>
+                patchForm({
+                  durationMinutes: Math.max(
+                    5,
+                    Math.min(480, Number(event.target.value) || 30),
+                  ),
+                })
+              }
+            />
+            <span className="mt-1 block text-xs text-slate-400">
+              Bloque que ocupa en la agenda y las reservas.
+            </span>
+          </label>
+        ) : null}
         {!editing ? (
           <label className={LABEL_SM}>
             Stock inicial

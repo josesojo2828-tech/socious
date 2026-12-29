@@ -25,6 +25,8 @@ export interface ProductForm {
   unit?: string;
   taxRate?: number;
   isService: boolean;
+  /** Duración del servicio en minutos (agenda / reserva pública). */
+  durationMinutes: number;
   isPublic: boolean;
   /** Bajo pedido: se puede vender sin stock (el backend lo deja ACTIVE). */
   madeToOrder: boolean;
@@ -62,6 +64,7 @@ export const EMPTY_PRODUCT_FORM: ProductForm = {
   unit: "UND",
   taxRate: 0,
   isService: false,
+  durationMinutes: 30,
   isPublic: false,
   madeToOrder: false,
   status: "ACTIVE",
@@ -104,6 +107,7 @@ export function toForm(product: Product): ProductForm {
     unit: product.unit,
     taxRate: Number(product.taxRate),
     isService: product.isService,
+    durationMinutes: product.durationMinutes ?? 30,
     isPublic: product.isPublic,
     madeToOrder: product.madeToOrder ?? false,
     status: product.status,
@@ -186,6 +190,10 @@ export function buildProductPayload(
     unit: trim(form.unit) ?? "UND",
     taxRate: Number(form.taxRate) || 0,
     isService: form.isService,
+    durationMinutes: Math.max(
+      5,
+      Math.min(480, Math.round(Number(form.durationMinutes) || 30)),
+    ),
     isPublic: form.isPublic,
     madeToOrder: form.madeToOrder,
     tracksLots: form.tracksLots,

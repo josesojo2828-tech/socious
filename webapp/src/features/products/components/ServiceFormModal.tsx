@@ -54,6 +54,7 @@ export function ServiceFormModal({
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
   const [unit, setUnit] = useState("UND");
+  const [durationMinutes, setDurationMinutes] = useState("30");
   const [costPriceUSD, setCostPriceUSD] = useState("");
   const [salePriceUSD, setSalePriceUSD] = useState("");
   const [busy, setBusy] = useState(false);
@@ -148,6 +149,15 @@ export function ServiceFormModal({
     if (costNumber === null) return;
     const saleNumber = parseAmount(salePriceUSD, "El precio de venta");
     if (saleNumber === null) return;
+    const durationNumber = Math.round(Number(durationMinutes));
+    if (
+      !Number.isFinite(durationNumber) ||
+      durationNumber < 5 ||
+      durationNumber > 480
+    ) {
+      setError("La duración debe ser un número entero entre 5 y 480 minutos.");
+      return;
+    }
 
     // BOM: a service consumes materials without holding stock of its own.
     const bom = components.map((row) => ({
@@ -171,6 +181,7 @@ export function ServiceFormModal({
         name: trimmedName,
         costPriceUSD: costNumber,
         salePriceUSD: saleNumber,
+        durationMinutes: durationNumber,
         unit: unit.trim() || "UND",
         isService: true,
         ...(bom.length > 0 ? { components: bom } : {}),
@@ -248,6 +259,21 @@ export function ServiceFormModal({
               </>
             )}
           </select>
+        </label>
+        <label className={LABEL_SM}>
+          Duración del servicio (minutos)
+          <input
+            type="number"
+            min={5}
+            max={480}
+            step={5}
+            value={durationMinutes}
+            onChange={(event) => setDurationMinutes(event.target.value)}
+            className={`mt-1 font-mono tabular-nums ${INPUT}`}
+          />
+          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+            Bloque que ocupa en la agenda y en las reservas públicas.
+          </span>
         </label>
         <label className={LABEL_SM}>
           Precio de venta (moneda principal · USD)
