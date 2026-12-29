@@ -80,19 +80,16 @@ class _PosPageState extends ConsumerState<PosPage> {
   }
 
   double get _subtotal => _cart.fold(
-        0,
-        (sum, line) => sum + line.product.salePriceUSD * line.quantity,
-      );
+    0,
+    (sum, line) => sum + line.product.salePriceUSD * line.quantity,
+  );
 
   double get _tax => _cart.fold(
-        0,
-        (sum, line) =>
-            sum +
-            line.product.salePriceUSD *
-                line.quantity *
-                line.product.taxRate /
-                100,
-      );
+    0,
+    (sum, line) =>
+        sum +
+        line.product.salePriceUSD * line.quantity * line.product.taxRate / 100,
+  );
 
   double get _total => _subtotal + _tax;
 
@@ -101,8 +98,7 @@ class _PosPageState extends ConsumerState<PosPage> {
       _toast('"${product.name}" no tiene stock.');
       return;
     }
-    final index =
-        _cart.indexWhere((line) => line.product.id == product.id);
+    final index = _cart.indexWhere((line) => line.product.id == product.id);
     setState(() {
       if (index >= 0) {
         _cart[index].quantity += 1;
@@ -150,8 +146,7 @@ class _PosPageState extends ConsumerState<PosPage> {
     return _round(totalUSD * rates.rateBcv / usdt);
   }
 
-  static double _round(double value) =>
-      (value * 100).roundToDouble() / 100;
+  static double _round(double value) => (value * 100).roundToDouble() / 100;
 
   /// Create a product without leaving the sale; it lands straight in the cart.
   Future<void> _newProduct() async {
@@ -267,10 +262,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                 const SizedBox(height: 6),
                 SelectableText(
                   link,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -309,9 +301,9 @@ class _PosPageState extends ConsumerState<PosPage> {
 
   void _toast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -387,8 +379,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                           selected: _stock == entry.key,
                           showCheckmark: false,
                           visualDensity: VisualDensity.compact,
-                          onSelected: (_) =>
-                              setState(() => _stock = entry.key),
+                          onSelected: (_) => setState(() => _stock = entry.key),
                         ),
                       ),
                   ],
@@ -420,10 +411,10 @@ class _PosPageState extends ConsumerState<PosPage> {
                   final stock = product.isService
                       ? 'Servicio'
                       : product.madeToOrder
-                          ? 'Bajo pedido'
-                          : product.isOutOfStock
-                              ? 'Sin stock'
-                              : '${product.stock.toStringAsFixed(product.stock == product.stock.roundToDouble() ? 0 : 2)} ${product.unit}';
+                      ? 'Bajo pedido'
+                      : product.isOutOfStock
+                      ? 'Sin stock'
+                      : '${product.stock.toStringAsFixed(product.stock == product.stock.roundToDouble() ? 0 : 2)} ${product.unit}';
                   return ListTile(
                     dense: true,
                     leading: Icon(
@@ -509,37 +500,42 @@ class _PosPageState extends ConsumerState<PosPage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: options.when(
-                            loading: () => const LinearProgressIndicator(
-                              minHeight: 2,
+                    // The method label can be long ("Transferencia bancaria"),
+                    // so it gets its own full-width row and the amount field
+                    // sits below it.
+                    options.when(
+                      loading: () =>
+                          const LinearProgressIndicator(minHeight: 2),
+                      error: (error, _) => Text('$error'),
+                      data: (list) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            key: ValueKey(method?.code),
+                            initialValue: method?.code,
+                            isDense: true,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Cobro',
                             ),
-                            error: (error, _) => Text('$error'),
-                            data: (list) => DropdownButtonFormField<String>(
-                              key: ValueKey(method?.code),
-                              initialValue: method?.code,
-                              isDense: true,
-                              decoration:
-                                  const InputDecoration(labelText: 'Cobro'),
-                              items: [
-                                for (final option in list)
-                                  DropdownMenuItem(
-                                    value: option.code,
-                                    child: Text(option.label),
+                            items: [
+                              for (final option in list)
+                                DropdownMenuItem(
+                                  value: option.code,
+                                  child: Text(
+                                    option.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _methodCode = value);
-                                _syncAmount();
-                              },
-                            ),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              setState(() => _methodCode = value);
+                              _syncAmount();
+                            },
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
+                          const SizedBox(height: 8),
+                          TextField(
                             controller: _amount,
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
@@ -548,8 +544,8 @@ class _PosPageState extends ConsumerState<PosPage> {
                               labelText: 'Monto ${method?.currency ?? ''}',
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -562,6 +558,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                               key: ValueKey(_clientId),
                               initialValue: _clientId,
                               isDense: true,
+                              isExpanded: true,
                               decoration: const InputDecoration(
                                 labelText: 'Cliente (opcional)',
                               ),
@@ -573,7 +570,11 @@ class _PosPageState extends ConsumerState<PosPage> {
                                 for (final client in page.items)
                                   DropdownMenuItem<String?>(
                                     value: client.id,
-                                    child: Text(client.name),
+                                    child: Text(
+                                      client.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                               ],
                               onChanged: (value) =>

@@ -22,7 +22,10 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
   late final TextEditingController _email;
   late final TextEditingController _address;
   late final TextEditingController _city;
+  late final TextEditingController _state;
+  late final TextEditingController _notes;
   late final TextEditingController _creditLimit;
+  late bool _isActive;
 
   bool get _isEdit => widget.initial != null;
 
@@ -36,12 +39,16 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
     _email = TextEditingController(text: initial?.email ?? '');
     _address = TextEditingController(text: initial?.address ?? '');
     _city = TextEditingController(text: initial?.city ?? '');
+    _state = TextEditingController(text: initial?.state ?? '');
+    _notes = TextEditingController(text: initial?.notes ?? '');
     _creditLimit = TextEditingController(
       text: initial?.creditLimitUSD == null
           ? ''
           : initial!.creditLimitUSD!.toStringAsFixed(2),
     );
+    _isActive = initial?.isActive ?? true;
   }
+
   bool _saving = false;
   String? _error;
 
@@ -54,6 +61,8 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
       _email,
       _address,
       _city,
+      _state,
+      _notes,
       _creditLimit,
     ]) {
       controller.dispose();
@@ -78,6 +87,7 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
       address: _address.text,
       city: _city.text,
       creditLimitUSD: limit.isEmpty ? null : double.tryParse(limit),
+      isActive: _isActive,
     );
 
     try {
@@ -102,9 +112,7 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEdit ? 'Editar cliente' : 'Nuevo cliente'),
-      ),
+      appBar: AppBar(title: Text(_isEdit ? 'Editar cliente' : 'Nuevo cliente')),
       body: Form(
         key: _form,
         child: ListView(
@@ -115,17 +123,14 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(labelText: 'Nombre *'),
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty)
-                      ? 'El nombre es obligatorio.'
-                      : null,
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? 'El nombre es obligatorio.'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _taxId,
-              decoration: const InputDecoration(
-                labelText: 'Documento / RIF',
-              ),
+              decoration: const InputDecoration(labelText: 'Documento / RIF'),
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -152,10 +157,32 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              controller: _state,
+              decoration: const InputDecoration(labelText: 'Estado'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Notas'),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Cliente activo'),
+              subtitle: const Text('Un cliente inactivo no aparece en el POS.'),
+              value: _isActive,
+              onChanged: (value) => setState(() => _isActive = value),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
               controller: _creditLimit,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Límite de crédito (USD)'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Límite de crédito (USD)',
+              ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),

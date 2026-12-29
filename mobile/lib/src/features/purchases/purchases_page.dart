@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../shared/widgets/states.dart';
 import 'data/purchases_api.dart';
+import 'purchase_form_page.dart';
 import 'purchase_detail_page.dart';
 import 'purchase_import_page.dart';
 
@@ -41,6 +42,17 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
     );
   }
 
+  Future<void> _openCreate() async {
+    final purchaseNumber = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const PurchaseFormPage()));
+    if (!mounted || purchaseNumber == null) return;
+    ref.invalidate(purchasesProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Compra $purchaseNumber registrada.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final purchases = ref.watch(purchasesProvider(_query));
@@ -62,14 +74,23 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.tonalIcon(
-              key: const Key('purchase-import-button'),
-              onPressed: _openImport,
-              icon: const Icon(Icons.link),
-              label: const Text('Importar factura'),
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              FilledButton.tonalIcon(
+                key: const Key('purchase-import-button'),
+                onPressed: _openImport,
+                icon: const Icon(Icons.link),
+                label: const Text('Importar factura'),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonalIcon(
+                key: const Key('purchase-create-button'),
+                onPressed: _openCreate,
+                icon: const Icon(Icons.add),
+                label: const Text('Nueva'),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -111,8 +132,9 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
                             if (purchase.supplierName != null)
                               purchase.supplierName!,
                             if (purchase.issueDate != null)
-                              DateFormat('dd/MM/yyyy')
-                                  .format(purchase.issueDate!),
+                              DateFormat(
+                                'dd/MM/yyyy',
+                              ).format(purchase.issueDate!),
                             '${purchase.itemsCount} línea(s)',
                           ].join(' · '),
                         ),

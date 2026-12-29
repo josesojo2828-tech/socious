@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../shared/widgets/states.dart';
+import 'client_detail_page.dart';
 import 'client_form_page.dart';
 import 'data/clients_api.dart';
 
@@ -50,9 +51,9 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
       if (saved != null) ref.invalidate(clientsProvider);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
     }
   }
 
@@ -114,7 +115,13 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                       final client = page.items[index];
                       return Card(
                         child: ListTile(
-                          onTap: () => _edit(client),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ClientDetailPage(clientId: client.id),
+                            ),
+                          ),
+                          onLongPress: () => _edit(client),
                           leading: CircleAvatar(
                             child: Text(_initial(client.name)),
                           ),
@@ -135,9 +142,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                                 _money.format(client.balanceUSD),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontFeatures: [
-                                    FontFeature.tabularFigures()
-                                  ],
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
                               const Text(
