@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Socius web structural indigo (#261A66) for both launch splash modes. -->
+    <color name="splash_background">#261A66</color>
+</resources>

@@ -1,0 +1,17 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('splash brand assets are bundled', () async {
+    final lockup = await rootBundle.load(
+      'assets/brand/socius_lockup_white.png',
+    );
+    final bulb = await rootBundle.load(
+      'assets/brand/socius_bombillo_white.png',
+    );
+    expect(lockup.lengthInBytes, greaterThan(0));
+    expect(bulb.lengthInBytes, greaterThan(0));
+  });
+}
