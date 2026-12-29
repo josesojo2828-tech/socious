@@ -1,29 +1,31 @@
-/// ⚙️ EDITÁ ESTE ARCHIVO para apuntar la app a tu servidor.
+/// ⚙️ Configuración del servidor al que apunta la app.
 ///
-/// Poné acá el DNS o la IP y el puerto del backend. Es el único lugar que hay
-/// que tocar para el build normal (sin `--dart-define`).
+/// Por defecto apunta a **producción** (`https://api.sociusve.com`), así que
+/// `flutter run` / `flutter build` funcionan contra el backend real sin tocar
+/// nada.
 ///
-/// Ejemplos:
-/// - Emulador Android: `10.0.2.2` (la máquina host vista desde el emulador).
-/// - Teléfono en la misma red: la IP LAN de tu máquina, ej. `192.168.1.10`.
-/// - Producción: el dominio, ej. `api.socius.app` con `useHttps = true`.
-///
-/// Si compilás con `--dart-define=API_BASE_URL=https://...`, ese valor manda
-/// sobre lo que esté escrito acá.
+/// Para desarrollo local podés editar este archivo o, mejor, usar
+/// `--dart-define` (tiene prioridad sobre lo que esté acá):
+/// - Emulador Android contra backend local:
+///   `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001`
+/// - Teléfono en la misma red:
+///   `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3001`
 class ApiHost {
   const ApiHost._();
 
   /// DNS o IP del backend (sin `http://` ni puerto).
-  static const String host = '10.0.2.2';
+  static const String host = 'api.sociusve.com';
 
-  /// Puerto del backend (NestJS escucha en 3001 por defecto).
-  static const int port = 3001;
+  /// Puerto del backend (443 para HTTPS de producción).
+  static const int port = 443;
 
   /// `true` para https (producción). `false` para http local.
-  static const bool useHttps = false;
+  static const bool useHttps = true;
 
   static String get baseUrl {
     final scheme = useHttps ? 'https' : 'http';
-    return '$scheme://$host:$port';
+    final isDefaultPort =
+        (useHttps && port == 443) || (!useHttps && port == 80);
+    return isDefaultPort ? '$scheme://$host' : '$scheme://$host:$port';
   }
 }
