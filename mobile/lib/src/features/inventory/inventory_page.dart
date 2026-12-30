@@ -4,16 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../orders/orders_tab.dart';
+import '../settings/data/settings_api.dart';
 import 'data/inventory_api.dart';
 import 'data/product_models.dart';
+import 'materials_tab.dart';
 import 'product_detail_page.dart';
 import 'product_form_page.dart';
+import 'recipes_tab.dart';
 import 'scan_page.dart';
+import 'services_tab.dart';
 
-/// Product list with keyboard and barcode search.
-///
-/// The server matches name, SKU and barcode with the same `q`, so scanning is
-/// just another way to fill the search box.
+/// Inventory tab host: Productos plus the feature-gated catalogs. Materiales
+/// and Recetas only exist when `inventory.useRawMaterials` is on, Servicios
+/// when `inventory.useServices` is on and Pedidos only with the ORDERS module;
+/// disabled features are hidden, not shown as empty tabs. Tabs are built
+/// lazily on first visit.
 class InventoryPage extends ConsumerStatefulWidget {
   const InventoryPage({super.key});
 
@@ -22,6 +28,96 @@ class InventoryPage extends ConsumerStatefulWidget {
 }
 
 class _InventoryPageState extends ConsumerState<InventoryPage> {
+  String _selectedKey = 'productos';
+  final Set<String> _visitedKeys = {'productos'};
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(tenantSettingsProvider).valueOrNull;
+    final useRawMaterials = settings?.useRawMaterials ?? false;
+    final useServices = settings?.useServices ?? false;
+    final hasOrders = settings?.planModules.contains('ORDERS') ?? false;
+
+    final tabs = <({String key, String label, IconData icon})>[
+      (key: 'productos', label: 'Productos', icon: Icons.inventory_2_outlined),
+      if (useRawMaterials)
+        (
+          key: 'materiales',
+          label: 'Materiales',
+          icon: Icons.category_outlined,
+        ),
+      if (useServices)
+        (key: 'servicios', label: 'Servicios', icon: Icons.handyman_outlined),
+      if (useRawMaterials)
+        (key: 'recetas', label: 'Recetas', icon: Icons.menu_book_outlined),
+      if (hasOrders)
+        (key: 'pedidos', label: 'Pedidos', icon: Icons.receipt_long_outlined),
+    ];
+    final selectedIndex = tabs.indexWhere((tab) => tab.key == _selectedKey);
+    final index = selectedIndex < 0 ? 0 : selectedIndex;
+
+    return Column(
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Row(
+            children: [
+              for (final tab in tabs)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    key: Key('inventory-tab-${tab.key}'),
+                    label: Text(tab.label),
+                    avatar: Icon(tab.icon, size: 17),
+                    showCheckmark: false,
+                    selected: tab.key == tabs[index].key,
+                    onSelected: (_) => setState(() {
+                      _selectedKey = tab.key;
+                      _visitedKeys.add(tab.key);
+                    }),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: IndexedStack(
+            index: index,
+            children: [
+              for (final tab in tabs)
+                if (_visitedKeys.contains(tab.key))
+                  _bodyFor(tab.key)
+                else
+                  const SizedBox.shrink(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _bodyFor(String key) => switch (key) {
+    'materiales' => const MaterialsTab(),
+    'servicios' => const ServicesTab(),
+    'recetas' => const RecipesTab(),
+    'pedidos' => const OrdersTab(),
+    _ => const _ProductsTab(),
+  };
+}
+
+/// Product list with keyboard and barcode search.
+///
+/// The server matches name, SKU and barcode with the same `q`, so scanning is
+/// just another way to fill the search box.
+class _ProductsTab extends ConsumerStatefulWidget {
+  const _ProductsTab();
+
+  @override
+  ConsumerState<_ProductsTab> createState() => _ProductsTabState();
+}
+
+class _ProductsTabState extends ConsumerState<_ProductsTab> {
   final _search = TextEditingController();
   Timer? _debounce;
   String _query = '';

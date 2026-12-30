@@ -31,6 +31,9 @@ class ProductSummary {
     this.isPublic = false,
     this.tracksLots = false,
     this.isComposite = false,
+    this.components = const [],
+    this.usedIn,
+    this.usedInNames = const [],
   });
 
   final String id;
@@ -60,6 +63,13 @@ class ProductSummary {
   final bool isPublic;
   final bool tracksLots;
   final bool isComposite;
+
+  /// BOM rows ("receta"): only the detail endpoint includes them.
+  final List<ProductComponentRow> components;
+
+  /// `GET /api/products/raw-materials` adds how many recipes consume it.
+  final int? usedIn;
+  final List<String> usedInNames;
 
   bool get isActive => status == 'ACTIVE';
 
@@ -102,8 +112,55 @@ class ProductSummary {
       isPublic: json['isPublic'] == true,
       tracksLots: json['tracksLots'] == true,
       isComposite: json['isComposite'] == true,
+      components: _parseComponents(json['components']),
+      usedIn: _toInt(json['usedIn']),
+      usedInNames: json['usedInNames'] is List
+          ? (json['usedInNames'] as List).map((name) => '$name').toList(growable: false)
+          : const [],
     );
   }
+}
+
+/// One BOM row: how much of a raw material a composite product consumes per
+/// sold unit (`GET /api/products/:id` embeds the component summary).
+class ProductComponentRow {
+  const ProductComponentRow({
+    required this.componentId,
+    required this.quantity,
+    this.componentName = '',
+    this.sku = '',
+    this.unit = '',
+    this.stock = 0,
+  });
+
+  final String componentId;
+  final double quantity;
+  final String componentName;
+  final String sku;
+  final String unit;
+  final double stock;
+
+  factory ProductComponentRow.fromJson(Map<String, dynamic> json) {
+    final component = json['component'];
+    return ProductComponentRow(
+      componentId: '${json['componentId'] ?? (component is Map ? component['id'] : '')}',
+      quantity: _toDouble(json['quantity']),
+      componentName: component is Map
+          ? '${component['name'] ?? ''}'
+          : '${json['componentName'] ?? ''}',
+      sku: component is Map ? '${component['sku'] ?? ''}' : '',
+      unit: component is Map ? '${component['unit'] ?? ''}' : '',
+      stock: component is Map ? _toDouble(component['stock']) : 0,
+    );
+  }
+}
+
+List<ProductComponentRow> _parseComponents(dynamic value) {
+  if (value is! List) return const [];
+  return value
+      .whereType<Map<String, dynamic>>()
+      .map(ProductComponentRow.fromJson)
+      .toList(growable: false);
 }
 
 class ProductPage {

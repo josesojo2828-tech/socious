@@ -6,6 +6,7 @@ ProductDraft _draft({
   int? durationMinutes,
   String? categoryId = 'cat-1',
   String? supplierId = 'sup-1',
+  List<ProductDraftComponent>? components,
 }) {
   return ProductDraft(
     name: '  Harina PAN ',
@@ -29,6 +30,7 @@ ProductDraft _draft({
     durationMinutes: durationMinutes,
     categoryId: categoryId,
     supplierId: supplierId,
+    components: components,
   );
 }
 
@@ -109,5 +111,21 @@ void main() {
     // Default/omitted duration is not sent, keeping compatibility.
     final plain = _draft(isService: true).toJson(editing: false);
     expect(plain.containsKey('durationMinutes'), isFalse);
+  });
+
+  test('components (recipe) is sent only when loaded; empty list clears it', () {
+    expect(_draft().toJson(editing: true).containsKey('components'), isFalse);
+
+    final withRecipe = _draft(
+      components: const [
+        ProductDraftComponent(componentId: 'mat-1', quantity: 2.5),
+      ],
+    ).toJson(editing: true);
+    expect(withRecipe['components'], [
+      {'componentId': 'mat-1', 'quantity': 2.5},
+    ]);
+
+    final cleared = _draft(components: const []).toJson(editing: true);
+    expect(cleared['components'], isEmpty);
   });
 }

@@ -40,6 +40,9 @@ class ProductDetailPage extends ConsumerWidget {
                 if (saved != null) {
                   ref.invalidate(productProvider(productId));
                   ref.invalidate(productsProvider);
+                  ref.invalidate(servicesProvider);
+                  ref.invalidate(rawMaterialsProvider);
+                  ref.invalidate(recipesProvider);
                 }
               },
               child: const Icon(Icons.edit_outlined),
@@ -124,6 +127,33 @@ class ProductDetailPage extends ConsumerWidget {
                 ],
               ),
             ),
+            if (item.components.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'RECETA / COMPONENTES',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  letterSpacing: 1.0,
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Card(
+                child: Column(
+                  children: [
+                    for (final component in item.components)
+                      _Row(
+                        label: component.componentName.isEmpty
+                            ? 'Componente'
+                            : component.componentName,
+                        value:
+                            '${_trim(component.quantity)}'
+                            '${component.unit.isEmpty ? '' : ' ${component.unit}'}',
+                      ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Text(
               'Kardex, ajustes de stock y presentaciones llegan en la próxima '

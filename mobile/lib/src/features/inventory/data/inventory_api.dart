@@ -39,6 +39,9 @@ class InventoryApi {
     String? q,
     String? kind,
     String? stockStatus,
+    bool? excludeRawMaterials,
+    bool? isService,
+    bool? isRawMaterial,
     int page = 1,
     int limit = 30,
   }) async {
@@ -46,6 +49,9 @@ class InventoryApi {
       if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
       'page': page,
       'limit': limit,
+      'excludeRawMaterials': ?excludeRawMaterials,
+      'isService': ?isService,
+      'isRawMaterial': ?isRawMaterial,
     };
     switch (kind) {
       case 'producto':
@@ -69,6 +75,58 @@ class InventoryApi {
       query: query,
     );
     return ProductPage.fromJson(data);
+  }
+
+  /// Raw materials (Materiales tab): flagged `isRawMaterial` plus anything
+  /// already used as a BOM component.
+  Future<List<ProductSummary>> rawMaterials() async {
+    final data = await _client.get<Map<String, dynamic>>(
+      '/api/products/raw-materials',
+    );
+    final list = data['list'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(ProductSummary.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Composite products ("recetas"): the server list has no `isComposite`
+  /// filter, so catalog pages are scanned and filtered client-side.
+  Future<List<ProductSummary>> recipes() async {
+    const limit = 100;
+    final first = await _client.get<Map<String, dynamic>>(
+      '/api/products',
+      query: {'page': 1, 'limit': limit},
+    );
+    final recipes = <ProductSummary>[];
+    void collect(Map<String, dynamic> page) {
+      final list = page['list'];
+      if (list is! List) return;
+      recipes.addAll(
+        list
+            .whereType<Map<String, dynamic>>()
+            .map(ProductSummary.fromJson)
+            .where((product) => product.isComposite),
+      );
+    }
+
+    collect(first);
+    final totalPages = (first['totalPages'] as num?)?.toInt() ?? 1;
+    final extraPages = (totalPages - 1).clamp(0, 4);
+    if (extraPages > 0) {
+      final pages = await Future.wait([
+        for (var page = 2; page <= extraPages + 1; page += 1)
+          _client.get<Map<String, dynamic>>(
+            '/api/products',
+            query: {'page': page, 'limit': limit},
+          ),
+      ]);
+      for (final page in pages) {
+        collect(page);
+      }
+    }
+    return recipes;
   }
 
   Future<ProductSummary> create(Map<String, dynamic> body) async {
@@ -141,11 +199,36 @@ final inventoryApiProvider = Provider<InventoryApi>((ref) {
   return InventoryApi(ref.watch(apiClientProvider));
 });
 
+/// Catalog tab: plain products only (services and raw materials have their
+/// own tabs, matching the webapp `ProductsCatalog` filters).
 final productsProvider = FutureProvider.autoDispose.family<ProductPage, String>(
   (ref, query) {
-    return ref.watch(inventoryApiProvider).search(q: query);
+    return ref
+        .watch(inventoryApiProvider)
+        .search(q: query, excludeRawMaterials: true, isService: false);
   },
 );
+
+/// Services tab: products flagged `isService` (the web loads up to 200).
+final servicesProvider = FutureProvider.autoDispose.family<ProductPage, String>(
+  (ref, query) {
+    return ref
+        .watch(inventoryApiProvider)
+        .search(q: query, isService: true, limit: 200);
+  },
+);
+
+/// Materials tab (and the recipe editor picker).
+final rawMaterialsProvider = FutureProvider.autoDispose<List<ProductSummary>>((
+  ref,
+) {
+  return ref.watch(inventoryApiProvider).rawMaterials();
+});
+
+/// Recipes tab: composite products (BOM with components).
+final recipesProvider = FutureProvider.autoDispose<List<ProductSummary>>((ref) {
+  return ref.watch(inventoryApiProvider).recipes();
+});
 
 /// POS catalog: always browsable (empty query shows the catalog) and filtered
 /// server-side by kind and availability.

@@ -1,9 +1,27 @@
+/// One BOM row sent to `POST/PATCH /api/products`.
+class ProductDraftComponent {
+  const ProductDraftComponent({
+    required this.componentId,
+    required this.quantity,
+  });
+
+  final String componentId;
+  final double quantity;
+
+  Map<String, dynamic> toJson() => {
+    'componentId': componentId,
+    'quantity': quantity,
+  };
+}
+
 /// Payload for `POST /api/products` (create) and `PATCH /api/products/:id`.
 ///
 /// Pure so the create/edit differences are unit-tested:
 ///  - `stock` is only sent on create; on edit the Kardex owns the stock.
 ///  - nullable text/relations clear with `null` on edit so the merchant can
 ///    remove a barcode, color, category or supplier.
+///  - `components` (the recipe/BOM) is only sent when the caller loaded the
+///    section: absent leaves the BOM untouched, an empty list clears it.
 class ProductDraft {
   const ProductDraft({
     required this.name,
@@ -27,6 +45,7 @@ class ProductDraft {
     required this.durationMinutes,
     required this.categoryId,
     required this.supplierId,
+    this.components,
   });
 
   final String name;
@@ -53,6 +72,7 @@ class ProductDraft {
   final int? durationMinutes;
   final String? categoryId;
   final String? supplierId;
+  final List<ProductDraftComponent>? components;
 
   static String _clean(String value) => value.trim();
 
@@ -84,6 +104,8 @@ class ProductDraft {
       'supplierId': supplierId,
       if (durationMinutes != null) 'durationMinutes': durationMinutes,
       if (!editing && !isService) 'stock': stock ?? 0,
+      if (components != null)
+        'components': [for (final row in components!) row.toJson()],
     };
   }
 }

@@ -17,11 +17,26 @@ const _statusOptions = <({String value, String label})>[
   (value: 'OUT_OF_STOCK', label: 'Sin stock'),
 ];
 
+/// Which catalog opened the form: pre-seeds the type flags on create.
+enum ProductPreset { standard, material, service }
+
+class _ComponentEntry {
+  _ComponentEntry({required this.componentId, required this.quantity});
+
+  String componentId;
+  final TextEditingController quantity;
+}
+
 class ProductFormPage extends ConsumerStatefulWidget {
-  const ProductFormPage({super.key, this.initial});
+  const ProductFormPage({
+    super.key,
+    this.initial,
+    this.preset = ProductPreset.standard,
+  });
 
   /// `null` creates; a product edits it with PATCH semantics.
   final ProductSummary? initial;
+  final ProductPreset preset;
 
   @override
   ConsumerState<ProductFormPage> createState() => _ProductFormPageState();
@@ -52,6 +67,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
   String? _supplierId;
   bool _saving = false;
   String? _error;
+  final List<_ComponentEntry> _components = [];
 
   bool get _isEdit => widget.initial != null;
 
@@ -94,12 +110,22 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     );
     _unit = initial?.unit ?? 'UND';
     _status = initial?.status ?? 'ACTIVE';
-    _isService = initial?.isService ?? false;
+    _isService =
+        initial?.isService ?? widget.preset == ProductPreset.service;
     _isPublic = initial?.isPublic ?? false;
     _madeToOrder = initial?.madeToOrder ?? false;
-    _isRawMaterial = initial?.isRawMaterial ?? false;
+    _isRawMaterial =
+        initial?.isRawMaterial ?? widget.preset == ProductPreset.material;
     _categoryId = initial?.categoryId;
     _supplierId = initial?.supplierId;
+    for (final row in initial?.components ?? const <ProductComponentRow>[]) {
+      _components.add(
+        _ComponentEntry(
+          componentId: row.componentId,
+          quantity: TextEditingController(text: _plain(row.quantity)),
+        ),
+      );
+    }
   }
 
   static String _plain(double value) {
@@ -125,6 +151,9 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       _duration,
     ]) {
       controller.dispose();
+    }
+    for (final entry in _components) {
+      entry.quantity.dispose();
     }
     super.dispose();
   }
@@ -176,6 +205,20 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     final includeDuration =
         _isService && (duration != 30 || initialDuration != 30);
 
+    // The recipe/BOM section only exists when the tenant enabled raw
+    // materials; when hidden the PATCH must not touch the stored components.
+    final includeComponents =
+        ref.read(tenantSettingsProvider).valueOrNull?.useRawMaterials == true;
+    final draftComponents = includeComponents
+        ? [
+            for (final entry in _components)
+              ProductDraftComponent(
+                componentId: entry.componentId,
+                quantity: _number(entry.quantity) ?? 0,
+              ),
+          ]
+        : null;
+
     final draft = ProductDraft(
       name: _name.text,
       sku: _sku.text,
@@ -198,6 +241,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       durationMinutes: includeDuration ? duration : null,
       categoryId: _categoryId,
       supplierId: _supplierId,
+      components: draftComponents,
     );
 
     try {
@@ -205,6 +249,8 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       final saved = _isEdit
           ? await api.update(widget.initial!.id, draft.toJson(editing: true))
           : await api.create(draft.toJson(editing: false));
+      ref.invalidate(rawMaterialsProvider);
+      ref.invalidate(recipesProvider);
       if (mounted) Navigator.of(context).pop(saved);
     } on ApiException catch (error) {
       setState(() {
@@ -247,6 +293,115 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
+    );
+  }
+
+  void _addComponent(List<ProductSummary> materials) {
+    if (materials.isEmpty) return;
+    setState(() {
+      _components.add(
+        _ComponentEntry(
+          componentId: materials.first.id,
+          quantity: TextEditingController(text: '1'),
+        ),
+      );
+    });
+  }
+
+  Widget _componentRow(
+    BuildContext context,
+    int index,
+    List<ProductSummary> materials,
+  ) {
+    final entry = _components[index];
+    final options = [...materials];
+    if (entry.componentId.isNotEmpty &&
+        !options.any((material) => material.id == entry.componentId)) {
+      // The stored component stays selectable even if the picker slice lacks it.
+      final known = widget.initial?.components
+          .where((row) => row.componentId == entry.componentId)
+          .firstOrNull;
+      options.insert(
+        0,
+        ProductSummary(
+          id: entry.componentId,
+          name: known?.componentName.isNotEmpty == true
+              ? known!.componentName
+              : 'Materia prima',
+          sku: known?.sku ?? '',
+          unit: known?.unit ?? 'UND',
+          salePriceUSD: 0,
+          stock: known?.stock ?? 0,
+          taxRate: 0,
+          minStock: 0,
+          status: 'ACTIVE',
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<String>(
+              key: ObjectKey(entry),
+              initialValue: entry.componentId.isEmpty
+                  ? null
+                  : entry.componentId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Materia prima'),
+              items: [
+                for (final material in options)
+                  DropdownMenuItem(
+                    value: material.id,
+                    child: Text(
+                      material.sku.isEmpty
+                          ? material.name
+                          : '${material.name} (${material.sku})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => entry.componentId = value);
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 92,
+            child: TextFormField(
+              key: ObjectKey(entry.quantity),
+              controller: entry.quantity,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Cantidad'),
+              validator: (value) {
+                final parsed = double.tryParse(
+                  (value ?? '').trim().replaceAll(',', '.'),
+                );
+                if (parsed == null || parsed <= 0) return '> 0';
+                return null;
+              },
+            ),
+          ),
+          IconButton(
+            tooltip: 'Quitar componente',
+            onPressed: () {
+              final removed = _components[index];
+              setState(() => _components.removeAt(index));
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => removed.quantity.dispose(),
+              );
+            },
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
+      ),
     );
   }
 
@@ -295,15 +450,28 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     final showWholesale = settings?.wholesaler ?? false;
     final showRawMaterialToggle =
         settings?.useRawMaterials == true || _isRawMaterial;
+    final showComponents = settings?.useRawMaterials == true;
     final showPublicToggle =
         settings == null || settings.hasCatalogOnline || _isPublic;
+    final materials =
+        ref.watch(rawMaterialsProvider).valueOrNull ??
+        const <ProductSummary>[];
 
     final previewColor = _parseColor(_color.text);
+    final materialPreset =
+        (widget.initial?.isRawMaterial ?? false) ||
+        widget.preset == ProductPreset.material;
+    final salePriceRequired = !materialPreset || _isService;
+    final appBarTitle = _isEdit
+        ? 'Editar ${widget.initial!.isService ? 'servicio' : widget.initial!.isRawMaterial ? 'material' : 'producto'}'
+        : switch (widget.preset) {
+            ProductPreset.material => 'Nuevo material',
+            ProductPreset.service => 'Nuevo servicio',
+            ProductPreset.standard => 'Nuevo producto',
+          };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEdit ? 'Editar producto' : 'Nuevo producto'),
-      ),
+      appBar: AppBar(title: Text(appBarTitle)),
       body: Form(
         key: _form,
         child: ListView(
@@ -419,11 +587,13 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Precio venta USD *',
+                    decoration: InputDecoration(
+                      labelText: salePriceRequired
+                          ? 'Precio venta USD *'
+                          : 'Precio venta USD',
                     ),
                     validator: (value) =>
-                        _nonNegative(_salePrice, required: true),
+                        _nonNegative(_salePrice, required: salePriceRequired),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -605,6 +775,62 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                 onChanged: (value) => setState(() => _isPublic = value),
               ),
 
+            if (showComponents) ...[
+              _sectionTitle(context, 'Componentes (receta)'),
+              Text(
+                'Al vender este producto se descuentan del stock, uno por unidad '
+                'vendida.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (materials.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'No hay materiales cargados. Crealos en la pestaña '
+                    'Materiales y volvé a editar este producto.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const Key('product-add-component'),
+                    onPressed: () => _addComponent(materials),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Agregar componente'),
+                  ),
+                ),
+                if (_components.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      'Sin componentes: este producto se vende sin consumir '
+                      'inventario.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                for (var i = 0; i < _components.length; i += 1)
+                  _componentRow(context, i, materials),
+              ],
+            ],
+
             if (!_isService) ...[
               _sectionTitle(context, 'Inventario'),
               if (_isEdit) ...[
@@ -684,7 +910,15 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(_isEdit ? 'Guardar cambios' : 'Crear producto'),
+                  : Text(
+                      _isEdit
+                          ? 'Guardar cambios'
+                          : switch (widget.preset) {
+                              ProductPreset.material => 'Crear material',
+                              ProductPreset.service => 'Crear servicio',
+                              ProductPreset.standard => 'Crear producto',
+                            },
+                    ),
             ),
           ],
         ),
