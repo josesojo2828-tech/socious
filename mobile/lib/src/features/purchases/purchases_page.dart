@@ -74,19 +74,26 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               FilledButton.tonalIcon(
                 key: const Key('purchase-import-button'),
                 onPressed: _openImport,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                ),
                 icon: const Icon(Icons.link),
                 label: const Text('Importar factura'),
               ),
-              const SizedBox(width: 8),
               FilledButton.tonalIcon(
                 key: const Key('purchase-create-button'),
                 onPressed: _openCreate,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                ),
                 icon: const Icon(Icons.add),
                 label: const Text('Nueva'),
               ),
