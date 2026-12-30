@@ -16,7 +16,7 @@
 
 /** Panel de cristal (claro + oscuro en un solo string). */
 export const GLASS =
-  "bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_40px_-16px_rgba(26,42,70,0.25)]";
+  "bg-white/60 dark:bg-[#1b1f24]/80 backdrop-blur-xl border border-white/70 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_40px_-16px_rgba(26,42,70,0.25)]";
 
 /** CTA principal en latón (crear / confirmar / cobrar). */
 export const CTA_BRASS =
@@ -66,6 +66,6 @@ export const TABLE_ROW =
 
 /** Inputs (select/input) en lenguaje navy. */
 export const INPUT =
-  "w-full rounded-xl border border-[var(--brand-accent)]/15 dark:border-white/15 bg-white/70 dark:bg-slate-950/40 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
+  "w-full rounded-xl border border-[var(--brand-accent)]/15 dark:border-white/15 bg-white/70 dark:bg-[#14171b]/60 px-3 py-2 text-sm text-[#0f0a26] dark:text-slate-100";
 
 export const LABEL_SM = "block text-xs text-slate-500 dark:text-slate-400";

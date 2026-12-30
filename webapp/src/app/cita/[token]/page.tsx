@@ -96,7 +96,7 @@ export default function BookingRequestStatusPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 dark:bg-[#0b0718]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 dark:bg-[#14171b]">
         <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
       </div>
     );
@@ -104,7 +104,7 @@ export default function BookingRequestStatusPage() {
 
   if (missing || !request) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 px-4 dark:bg-[#0b0718]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 px-4 dark:bg-[#14171b]">
         <div className={`${CARD} max-w-md p-8 text-center`}>
           <h1 className={PAGE_TITLE}>Solicitud no encontrada</h1>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
@@ -130,7 +130,7 @@ export default function BookingRequestStatusPage() {
 
   return (
     <TenantTheme accent={org.brandAccent}>
-      <div className="min-h-screen bg-[#e5e8ef]/50 pb-16 dark:bg-[#0b0718]">
+      <div className="min-h-screen bg-[#e5e8ef]/50 pb-16 dark:bg-[#14171b]">
         <header
           className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}
         >

@@ -14,7 +14,7 @@ export const AuthHeroSlider = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#120c24] p-10 text-[#e5e8ef] select-none lg:p-14">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#14171b] p-10 text-[#e5e8ef] select-none lg:p-14">
       {/* Accent: a single quiet brass edge instead of gradients */}
       <div className="absolute inset-y-0 left-0 w-1 bg-[#ef5f18]" />
 

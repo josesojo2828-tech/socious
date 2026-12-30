@@ -148,7 +148,7 @@ function TutorialCard({
         ) : null}
 
         {published ? (
-          <span className="absolute inset-0 flex items-center justify-center bg-[#0b0718]/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <span className="absolute inset-0 flex items-center justify-center bg-[#14171b]/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ef5f18] text-[#0f0a26] shadow-2xl">
               <Play className="ml-1 h-6 w-6" />
             </span>
@@ -315,7 +315,7 @@ export function TutorialsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#e5e8ef]/50 pb-20 dark:bg-[#0b0718]">
+    <div className="min-h-screen bg-[#e5e8ef]/50 pb-20 dark:bg-[#14171b]">
       <header
         className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}
       >
@@ -395,7 +395,7 @@ export function TutorialsPage() {
         </section>
 
         {/* Category bar: sticky so the filter follows the scroll. */}
-        <nav className="sticky top-[57px] z-20 -mx-4 mb-8 border-y border-[#261a66]/10 bg-[#e5e8ef]/90 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0b0718]/90">
+        <nav className="sticky top-[57px] z-20 -mx-4 mb-8 border-y border-[#261a66]/10 bg-[#e5e8ef]/90 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#14171b]/90">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

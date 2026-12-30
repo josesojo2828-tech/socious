@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#e5e8ef]/50 dark:bg-[#0b0718] text-[#0f0a26] dark:text-[#e5e8ef] font-sans antialiased selection:bg-[#ef5f18] selection:text-[#0f0a26]">
+    <div className="min-h-screen flex flex-col bg-[#e5e8ef]/50 dark:bg-[#14171b] text-[#0f0a26] dark:text-[#e5e8ef] font-sans antialiased selection:bg-[#ef5f18] selection:text-[#0f0a26]">
       {/* Auth Navigation Header */}
       <AuthHeader />
 

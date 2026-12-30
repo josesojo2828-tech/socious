@@ -215,7 +215,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 dark:bg-[#0b0718]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 dark:bg-[#14171b]">
         <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
       </div>
     );
@@ -223,7 +223,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   if (storeMissing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 px-4 dark:bg-[#0b0718]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5e8ef]/50 px-4 dark:bg-[#14171b]">
         <div className={`${CARD} max-w-md p-8 text-center`}>
           <h1 className={PAGE_TITLE}>Tienda no encontrada</h1>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
@@ -238,7 +238,7 @@ export function PublicStorefront({ slug }: { slug: string }) {
 
   return (
     <TenantTheme accent={config?.store.brandAccent}>
-    <div className="min-h-screen bg-[#e5e8ef]/50 dark:bg-[#0b0718] pb-24">
+    <div className="min-h-screen bg-[#e5e8ef]/50 dark:bg-[#14171b] pb-24">
       <header className={`${GLASS} sticky top-0 z-30 border-b border-white/60 dark:border-white/10`}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">

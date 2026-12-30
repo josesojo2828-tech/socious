@@ -88,18 +88,20 @@
 @plugin "daisyui/theme" {
   name: "dark";
   color-scheme: "dark";
-  --color-base-100: #1a1230;
-  --color-base-200: #120c24;
-  --color-base-300: #2e2352;
+  /* Graphite dark theme (same ramp as the mobile app): neutral gray surfaces
+   * instead of purple, with the orange action untouched. */
+  --color-base-100: #1b1f24; /* cards, tables, inputs */
+  --color-base-200: #14171b; /* canvas */
+  --color-base-300: #2c323a; /* borders, dividers */
   --color-base-content: #eef0f6;
   --color-primary: #ff7a3d; /* orange lifted for dark contrast */
   --color-primary-content: #1b1436;
-  --color-secondary: #2f2380; /* indigo lifted for dark */
+  --color-secondary: #3a414d; /* neutral slate structural */
   --color-secondary-content: #e5e8ef;
-  --color-accent: #2f2380;
+  --color-accent: #3a414d;
   --color-accent-content: #e5e8ef;
-  --color-neutral: oklch(30% 0.03 265);
-  --color-neutral-content: oklch(96% 0.01 265);
+  --color-neutral: #3a414d;
+  --color-neutral-content: #eef0f6;
   --color-info: oklch(70% 0.16 250);
   --color-info-content: oklch(15% 0.03 265);
   --color-success: #34d399;

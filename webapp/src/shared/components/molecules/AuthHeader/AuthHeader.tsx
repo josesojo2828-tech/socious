@@ -26,7 +26,7 @@ export const AuthHeader = () => {
   const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <header className="w-full bg-[#e5e8ef]/95 dark:bg-[#120c24]/95 backdrop-blur-md border-b border-[#261a66]/10 dark:border-white/10 px-4 sm:px-8 py-3.5 flex items-center justify-between z-30 transition-colors">
+    <header className="w-full bg-[#e5e8ef]/95 dark:bg-[#14171b]/95 backdrop-blur-md border-b border-[#261a66]/10 dark:border-white/10 px-4 sm:px-8 py-3.5 flex items-center justify-between z-30 transition-colors">
       {/* Brand mark — Socius lightbulb pure vector (no background) */}
       <Link
         href="/"
