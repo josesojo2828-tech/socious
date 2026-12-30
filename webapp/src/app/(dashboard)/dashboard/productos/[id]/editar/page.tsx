@@ -122,7 +122,7 @@ export default function EditProductPage() {
     try {
       await apiClient.patch(
         ProductEndpoints.detail(productId),
-        buildProductPayload(form, "update"),
+        buildProductPayload(form, "update", product?.durationMinutes),
       );
       addToast({
         type: "success",

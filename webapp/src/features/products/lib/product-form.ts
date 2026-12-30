@@ -164,11 +164,27 @@ const trim = (value: string | undefined): string | undefined => {
   return value_ ? value_ : undefined;
 };
 
-/** Create sends the opening stock; update must not send `stock` at all. */
+/**
+ * Create sends the opening stock; update must not send `stock` at all.
+ *
+ * `durationMinutes` is only sent for services and only when it adds
+ * information: non-services never carry it, and a default 30-minute service
+ * omits it unless the stored duration was non-default (so changing 45 → 30 on
+ * edit still reaches an updated backend, while older backends without the DTO
+ * field keep accepting ordinary product/service writes).
+ */
 export function buildProductPayload(
   form: ProductForm,
   mode: "create" | "update",
+  previousDurationMinutes?: number,
 ): Record<string, unknown> {
+  const duration = Math.max(
+    5,
+    Math.min(480, Math.round(Number(form.durationMinutes) || 30)),
+  );
+  const includeDuration =
+    form.isService && (duration !== 30 || (previousDurationMinutes ?? 30) !== 30);
+
   const payload: Record<string, unknown> = {
     sku: form.sku.trim(),
     name: form.name.trim(),
@@ -190,10 +206,7 @@ export function buildProductPayload(
     unit: trim(form.unit) ?? "UND",
     taxRate: Number(form.taxRate) || 0,
     isService: form.isService,
-    durationMinutes: Math.max(
-      5,
-      Math.min(480, Math.round(Number(form.durationMinutes) || 30)),
-    ),
+    ...(includeDuration ? { durationMinutes: duration } : {}),
     isPublic: form.isPublic,
     madeToOrder: form.madeToOrder,
     tracksLots: form.tracksLots,

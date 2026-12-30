@@ -92,6 +92,35 @@ describe("product-form (S7)", () => {
       ).toBe(true);
     });
 
+    it("only sends durationMinutes for services when it adds information", () => {
+      expect(buildProductPayload(form(), "create")).not.toHaveProperty(
+        "durationMinutes",
+      );
+      expect(
+        buildProductPayload(form({ isService: true }), "create"),
+      ).not.toHaveProperty("durationMinutes");
+      expect(
+        buildProductPayload(
+          form({ isService: true, durationMinutes: 45 }),
+          "create",
+        ).durationMinutes,
+      ).toBe(45);
+      expect(
+        buildProductPayload(
+          form({ isService: true, durationMinutes: 30 }),
+          "update",
+          45,
+        ).durationMinutes,
+      ).toBe(30);
+      expect(
+        buildProductPayload(
+          form({ isService: true, durationMinutes: 45 }),
+          "update",
+          30,
+        ).durationMinutes,
+      ).toBe(45);
+    });
+
     it("forces zero stock for services", () => {
       const payload = buildProductPayload(
         form({ isService: true, stock: 12 }),
