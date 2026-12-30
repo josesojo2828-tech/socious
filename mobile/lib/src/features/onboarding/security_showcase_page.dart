@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class _SecurityShowcasePageState extends ConsumerState<SecurityShowcasePage>
   }
 
   void _finishIntro() {
-    ref.read(showcaseSeenProvider.notifier).state = true;
+    unawaited(ref.read(introSeenProvider.notifier).markSeen());
     if (context.mounted) context.go('/login');
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -162,7 +163,7 @@ class _PosShowcasePageState extends ConsumerState<PosShowcasePage>
   }
 
   void _skipIntro() {
-    ref.read(showcaseSeenProvider.notifier).state = true;
+    unawaited(ref.read(introSeenProvider.notifier).markSeen());
     if (context.mounted) context.go('/login');
   }
 

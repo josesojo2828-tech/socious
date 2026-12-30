@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../auth/auth_controller.dart';
 import 'showcase_state.dart';
 
 /// Pantalla #1 of the intro: branded collage of the three Socius verticals
@@ -37,12 +34,6 @@ class _SplashPageState extends ConsumerState<SplashPage>
     );
     _fade = curve;
     _scale = Tween<double>(begin: 0.95, end: 1).animate(curve);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Runs in the background: a saved session goes straight home; without a
-      // session the first screen stays right here waiting for "Siguiente".
-      unawaited(ref.read(authControllerProvider.notifier).bootstrap());
-    });
   }
 
   void _next() {
@@ -50,7 +41,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   }
 
   void _skip() {
-    ref.read(showcaseSeenProvider.notifier).state = true;
+    ref.read(introSeenProvider.notifier).markSeen();
     if (context.mounted) context.go('/login');
   }
 
