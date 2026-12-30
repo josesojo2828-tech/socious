@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/theme_controller.dart';
 import '../../shared/widgets/states.dart';
 import 'data/settings_api.dart';
 
@@ -46,90 +47,181 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               )
             : null,
       ),
-      body: settings.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorRetry(
-          message: '$error',
-          onRetry: () => ref.invalidate(tenantSettingsProvider),
-        ),
-        data: (value) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _SectionTitle('Caja'),
-            Card(
-              child: SwitchListTile(
-                title: const Text('Control de turnos'),
-                subtitle: const Text(
-                  'La venta se ata a un turno de caja abierto.',
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const _SectionTitle('Apariencia'),
+          const _AppearanceCard(),
+          const SizedBox(height: 16),
+          ...settings.when(
+            loading: () => const [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ],
+            error: (error, _) => [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: ErrorRetry(
+                  message: '$error',
+                  onRetry: () => ref.invalidate(tenantSettingsProvider),
                 ),
-                value: value.shiftControl,
-                onChanged: (next) =>
-                    _patch({'cash': {'shiftControl': next}}),
               ),
-            ),
-            const SizedBox(height: 16),
-            _SectionTitle('Monedas visibles'),
-            Card(
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    title: const Text('USD'),
-                    value: value.showUSD,
-                    onChanged: (next) =>
-                        _patch({'currencies': {'showUSD': next}}),
+            ],
+            data: (value) => [
+              const _SectionTitle('Caja'),
+              Card(
+                child: SwitchListTile(
+                  title: const Text('Control de turnos'),
+                  subtitle: const Text(
+                    'La venta se ata a un turno de caja abierto.',
                   ),
-                  SwitchListTile(
-                    title: const Text('Bs (VES)'),
-                    value: value.showVES,
-                    onChanged: (next) =>
-                        _patch({'currencies': {'showVES': next}}),
-                  ),
-                  SwitchListTile(
-                    title: const Text('USDT'),
-                    value: value.showUSDT,
-                    onChanged: (next) =>
-                        _patch({'currencies': {'showUSDT': next}}),
-                  ),
-                ],
+                  value: value.shiftControl,
+                  onChanged: (next) =>
+                      _patch({'cash': {'shiftControl': next}}),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _SectionTitle('Inventario'),
-            Card(
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    title: const Text('Materia prima (BOM)'),
-                    subtitle: const Text(
-                      'Productos compuestos y componentes.',
+              const SizedBox(height: 16),
+              const _SectionTitle('Monedas visibles'),
+              Card(
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      title: const Text('USD'),
+                      value: value.showUSD,
+                      onChanged: (next) =>
+                          _patch({'currencies': {'showUSD': next}}),
                     ),
-                    value: value.useRawMaterials,
-                    onChanged: (next) =>
-                        _patch({'inventory': {'useRawMaterials': next}}),
-                  ),
-                  SwitchListTile(
-                    title: const Text('Servicios'),
-                    subtitle: const Text(
-                      'El negocio vende servicios además de productos.',
+                    SwitchListTile(
+                      title: const Text('Bs (VES)'),
+                      value: value.showVES,
+                      onChanged: (next) =>
+                          _patch({'currencies': {'showVES': next}}),
                     ),
-                    value: value.useServices,
-                    onChanged: (next) =>
-                        _patch({'inventory': {'useServices': next}}),
-                  ),
-                ],
+                    SwitchListTile(
+                      title: const Text('USDT'),
+                      value: value.showUSDT,
+                      onChanged: (next) =>
+                          _patch({'currencies': {'showUSDT': next}}),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              const _SectionTitle('Inventario'),
+              Card(
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      title: const Text('Materia prima (BOM)'),
+                      subtitle: const Text(
+                        'Productos compuestos y componentes.',
+                      ),
+                      value: value.useRawMaterials,
+                      onChanged: (next) =>
+                          _patch({'inventory': {'useRawMaterials': next}}),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Servicios'),
+                      subtitle: const Text(
+                        'El negocio vende servicios además de productos.',
+                      ),
+                      value: value.useServices,
+                      onChanged: (next) =>
+                          _patch({'inventory': {'useServices': next}}),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Los cambios se guardan al instante.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Device-local appearance: light, dark or follow the system.
+class _AppearanceCard extends ConsumerWidget {
+  const _AppearanceCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeControllerProvider);
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Tema de la app', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
             Text(
-              'Los cambios se guardan al instante.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              'Elegí claro, oscuro o dejá que siga el sistema.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _modeChip(
+                  ref,
+                  mode,
+                  ThemeMode.light,
+                  'Claro',
+                  Icons.light_mode_outlined,
+                ),
+                _modeChip(
+                  ref,
+                  mode,
+                  ThemeMode.dark,
+                  'Oscuro',
+                  Icons.dark_mode_outlined,
+                ),
+                _modeChip(
+                  ref,
+                  mode,
+                  ThemeMode.system,
+                  'Sistema',
+                  Icons.brightness_auto_outlined,
+                ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _modeChip(
+    WidgetRef ref,
+    ThemeMode current,
+    ThemeMode value,
+    String label,
+    IconData icon,
+  ) {
+    return ChoiceChip(
+      key: Key('theme-mode-${themeModeName(value)}'),
+      label: Text(label),
+      avatar: Icon(icon, size: 18),
+      showCheckmark: false,
+      selected: current == value,
+      onSelected: (_) =>
+          ref.read(themeControllerProvider.notifier).setMode(value),
     );
   }
 }
