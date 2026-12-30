@@ -241,6 +241,25 @@ describe("OrderService", () => {
       ).resolves.toBeDefined();
     });
 
+    it("lets an internal POS order go without email or phone (client only)", async () => {
+      const { service, tx } = makeService();
+      publishShop(tx);
+      tx.client.findFirst.mockResolvedValue({ id: "client-1" });
+
+      await expect(
+        service.createPublicOrder(
+          {
+            organizationSlug: "tienda",
+            customerName: "Ana",
+            clientId: "client-1",
+            items: [{ productId: "prod-1", quantity: 1 }],
+          } as any,
+          { internalOk: true },
+        ),
+      ).resolves.toBeDefined();
+      expect(tx.order.create.mock.calls[0][0].data.clientId).toBe("client-1");
+    });
+
     it("links the order to the client that already matches by email", async () => {
       const { service, tx } = makeService();
       publishShop(tx);

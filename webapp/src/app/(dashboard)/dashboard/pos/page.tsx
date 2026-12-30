@@ -52,6 +52,7 @@ import {
   downloadSaleInvoiceExcelFile,
 } from "@/features/sales/lib/sale-invoice-excel";
 import { OrderEndpoints } from "@/features/orders/services/orders.endpoints";
+import { buildPosOrderPayload } from "@/features/orders/lib/pos-order";
 import { ClientEndpoints } from "@/features/clients/services/clients.endpoints";
 import { ClientQuickCreateModal } from "@/features/clients/components/ClientQuickCreateModal";
 import type { Client } from "@/features/clients/types/client.type";
@@ -734,14 +735,6 @@ export default function PosPage() {
         });
         return;
       }
-      if (!client.email) {
-        addToast({
-          type: "warning",
-          title: "Pedido",
-          message: `${client.name} no tiene correo: completalo en Clientes.`,
-        });
-        return;
-      }
       if (!activeWorkspace?.slug) {
         addToast({
           type: "error",
@@ -750,20 +743,16 @@ export default function PosPage() {
         });
         return;
       }
-      const orderPayload = {
+      const orderPayload = buildPosOrderPayload({
         organizationSlug: activeWorkspace.slug,
-        customerName: client.name,
-        customerEmail: client.email,
-        clientId: client.id,
-        ...(settings?.fulfillment?.coordination
-          ? { coordination: settings.fulfillment.coordination }
-          : {}),
+        client,
+        coordination: settings?.fulfillment?.coordination,
         items: cart.map((line) => ({
           productId: line.productId,
           quantity: line.quantity,
           priceUSD: line.unitPriceUSD,
         })),
-      };
+      });
       setBusy(true);
       try {
         const { data } = await apiClient.post<{ orderNumber: string }>(
@@ -1551,8 +1540,8 @@ export default function PosPage() {
             <div className="mt-4 space-y-3">
               {mode === "order" ? (
                 <p className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-xs text-sky-800 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-300">
-                  Se creará un pedido en la bandeja (sin cobro ahora). Elegí un
-                  cliente con correo para poder registrarlo.
+                  Se creará un pedido en la bandeja (sin cobro ahora). Elegí el
+                  cliente del pedido.
                 </p>
               ) : null}
 

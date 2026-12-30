@@ -108,7 +108,10 @@ export class OrderService {
     if (!customerName) {
       throw new BadRequestException("El nombre del cliente es obligatorio.");
     }
-    if (!customerEmail && !customerPhone) {
+    // The public storefront needs a way to contact the visitor. An internal
+    // POS order is anchored to the selected client instead: email and phone
+    // are optional there.
+    if (!options.internalOk && !customerEmail && !customerPhone) {
       throw new BadRequestException(
         "Dejanos un WhatsApp o un correo para contactarte.",
       );
