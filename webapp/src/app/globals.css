@@ -5,8 +5,8 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-  --font-sans: var(--font-inter), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   /* ---- SOCIUS BRAND ---- */
   --color-brand-ink: #0f172a;
   --color-brand-indigo: #4f46e5;
@@ -304,9 +304,8 @@ body {
 }
 
 
-/* Display serif (mockup Maison Lévrier): Fraunces self-hosted vía fontsource. */
+/* Display: Poppins, la misma familia geométrica del resto de la marca. */
 .font-display {
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
+  font-family: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.02em;
 }

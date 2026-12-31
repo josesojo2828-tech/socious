@@ -7,7 +7,7 @@ import { useTranslation } from "@/context/i18n.context";
 /**
  * Brand panel shared by the five auth screens (login, registro, recuperación,
  * verificación). Maison Lévrier language: deep navy field, brass edge and
- * mark, pearl type, Fraunces display — same palette as the landing and the
+ * mark, pearl type, Poppins display — same palette as the landing and the
  * sidebar. No imagery; the product speaks through what it does.
  */
 export const AuthHeroSlider = () => {

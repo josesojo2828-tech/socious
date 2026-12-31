@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
-// Display serif self-hosted (sin red en runtime): Fraunces como en el mockup.
-import "@fontsource/fraunces/latin-500.css";
-import "@fontsource/fraunces/latin-500-italic.css";
-import "@fontsource/fraunces/latin-600.css";
 import { ModalRoot } from "@/shared/components/organisms/Modal";
 import { ToastRegion } from "@/shared/components/organisms/ToastRegion/ToastRegion";
 import { I18nProvider } from "@/context/i18n.context";
@@ -13,19 +9,15 @@ import QueryProvider from "@/shared/providers/QueryProvider";
 import { ClientErrorMonitor } from "@/shared/components/providers/ClientErrorMonitor";
 import { ClientPortal } from "@/shared/components/providers/ClientPortal";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   display: "swap",
 });
 
@@ -59,7 +51,7 @@ export default function RootLayout({
         <meta name="google" content="notranslate" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}
+        className={`${poppins.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider
