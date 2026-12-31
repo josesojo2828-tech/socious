@@ -94,6 +94,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: 'Poppins',
       colorScheme: scheme,
       scaffoldBackgroundColor: canvasColor,
       appBarTheme: AppBarTheme(

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:socius_mobile/src/core/theme/app_theme.dart';
 
 /// Locks the mobile palette to the web tokens in `webapp/src/app/globals.css`.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('light theme matches the Socius web palette', () {
     final theme = AppTheme.light();
     final scheme = theme.colorScheme;
@@ -40,5 +43,26 @@ void main() {
       scheme.secondaryContainer.red,
       lessThan(scheme.secondaryContainer.blue),
     );
+  });
+
+  test('typography uses Poppins across the theme', () {
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Poppins');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Poppins');
+      expect(theme.textTheme.labelLarge?.fontFamily, 'Poppins');
+    }
+  });
+
+  test('Poppins font files are bundled', () async {
+    for (final weight in [
+      'Regular',
+      'Medium',
+      'SemiBold',
+      'Bold',
+      'ExtraBold',
+    ]) {
+      final data = await rootBundle.load('assets/fonts/Poppins-$weight.ttf');
+      expect(data.lengthInBytes, greaterThan(1000));
+    }
   });
 }
